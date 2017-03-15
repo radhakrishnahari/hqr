@@ -70,14 +70,14 @@
  *     high level tree to reduce communications.
  *     These lines are defined by (i-k)/p = 0.
  */
-#include "parsec.h"
-#include "dplasma.h"
-#include "dplasma_qr_param.h"
-
+#include "libhqr.h"
+#include <assert.h>
+#include <stdlib.h>
+#include <stdio.h>
 #include <math.h>
-#if defined(PARSEC_HAVE_STRING_H)
+//#if defined(LIBHQR_HAVE_STRING_H)
 #include <string.h>
-#endif  /* defined(PARSEC_HAVE_STRING_H) */
+//#endif  /* defined(PARSEC_HAVE_STRING_H) */
 
 #define PRINT_PIVGEN 0
 #ifdef PRINT_PIVGEN
@@ -145,14 +145,14 @@ struct hqr_subpiv_s {
 /*
  * Common functions
  */
-static int hqr_getnbgeqrf( const dplasma_qrtree_t *qrtree, int k );
-static int hqr_getm(       const dplasma_qrtree_t *qrtree, int k, int i   );
-static int hqr_geti(       const dplasma_qrtree_t *qrtree, int k, int m   );
-static int hqr_gettype(    const dplasma_qrtree_t *qrtree, int k, int m   );
+static int hqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k );
+static int hqr_getm(       const libhqr_tree_t *qrtree, int k, int i   );
+static int hqr_geti(       const libhqr_tree_t *qrtree, int k, int m   );
+static int hqr_gettype(    const libhqr_tree_t *qrtree, int k, int m   );
 
 /* Permutation */
-static void hqr_genperm   (       dplasma_qrtree_t *qrtree );
-static int  hqr_getinvperm( const dplasma_qrtree_t *qrtree, int k, int m );
+static void hqr_genperm   (       libhqr_tree_t *qrtree );
+static int  hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m );
 
 /*
  * Subtree for low-level
@@ -181,7 +181,7 @@ static void hqr_low_fibonacci_init(hqr_subpiv_t *arg, int minMN);
  * Return:
  *    The number of geqrt to execute in the panel k
  */
-static int hqr_getnbgeqrf( const dplasma_qrtree_t *qrtree, int k ) {
+static int hqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k ) {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int a = qrtree->a;
     int p = qrtree->p;
@@ -216,9 +216,9 @@ static int hqr_getnbgeqrf( const dplasma_qrtree_t *qrtree, int k ) {
     nb_1 = (nb_12 - nb_11) / a;
 
     /* Add leftover */
-    nb_1 += dplasma_imin( p, gmt - nb_12 );
+    nb_1 += libhqr_imin( p, gmt - nb_12 );
 
-    return dplasma_imin( nb_1 + nb_2 + nb_3, gmt - k);
+    return libhqr_imin( nb_1 + nb_2 + nb_3, gmt - k);
 }
 
 /*
@@ -227,7 +227,7 @@ static int hqr_getnbgeqrf( const dplasma_qrtree_t *qrtree, int k ) {
  * Return:
  *    The global indice m of the i th geqrt in the panel k
  */
-static int hqr_getm( const dplasma_qrtree_t *qrtree, int k, int i )
+static int hqr_getm( const libhqr_tree_t *qrtree, int k, int i )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int a = qrtree->a;
@@ -261,7 +261,7 @@ static int hqr_getm( const dplasma_qrtree_t *qrtree, int k, int i )
  * Return:
  *    The index i of the geqrt in the panel k
  */
-static int hqr_geti( const dplasma_qrtree_t *qrtree, int k, int m )
+static int hqr_geti( const libhqr_tree_t *qrtree, int k, int m )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int a = qrtree->a;
@@ -298,7 +298,7 @@ static int hqr_geti( const dplasma_qrtree_t *qrtree, int k, int m )
  *      2 - if m is reduced thanks to the bubble tree
  *      3 - if m is reduced in distributed
  */
-static int hqr_gettype( const dplasma_qrtree_t *qrtree, int k, int m ) {
+static int hqr_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int a = qrtree->a;
     int p = qrtree->p;
@@ -602,7 +602,7 @@ static void hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN){
         int j, k, height, start, end, firstk = 0;
         int *nT, *nZ;
 
-        arg->minMN =  dplasma_imin( minMN, mt*a );
+        arg->minMN =  libhqr_imin( minMN, mt*a );
         minMN = arg->minMN;
 
         arg->ipiv = (int*)malloc( mt * minMN * sizeof(int) );
@@ -673,7 +673,7 @@ static void hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN){
             nT[0] = mt;
 
             for(k=0; k<lminMN; k++) {
-                nT2DO[k] = dplasma_imax( mt - ((k + p - 1 - myrank) / pa), 0 );
+                nT2DO[k] = libhqr_imax( mt - ((k + p - 1 - myrank) / pa), 0 );
                 if ( nT2DO[k] == 0 ) {
                     lminMN = k;
                     break;
@@ -806,7 +806,7 @@ static void hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN){
     /* This section has not been coded yet, and will perform a classic greedy */
     if ( domino )
     {
-        arg->minMN =  dplasma_imin( minMN, mt*a );
+        arg->minMN =  libhqr_imin( minMN, mt*a );
         minMN = arg->minMN;
 
         arg->ipiv = (int*)malloc( mt * minMN * sizeof(int) );
@@ -818,7 +818,7 @@ static void hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN){
          */
         for(k=0; k<minMN; k++) {
             /* Number of tiles to factorized in this column on this rank */
-            nT = dplasma_imax( mt - (k / a), 0 );
+            nT = libhqr_imax( mt - (k / a), 0 );
             /* Number of tiles already killed */
             nZ = 0;
 
@@ -852,7 +852,7 @@ static void hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN){
              */
             for(k=0; k<minMN; k++) {
                 /* Number of tiles to factorized in this column on this rank */
-                nT = dplasma_imax( mt - ((k + p - 1 - myrank) / pa), 0 );
+                nT = libhqr_imax( mt - ((k + p - 1 - myrank) / pa), 0 );
                 /* Number of tiles already killed */
                 nZ = 0;
 
@@ -934,7 +934,7 @@ static int hqr_high_flat_prevpiv(const hqr_subpiv_t *arg, int k, int p, int star
     assert( arg->p > 1 );
     if ( p == k && arg->ldd > 1 ) {
         if ( start == p && p != arg->ldd-1 )
-            return dplasma_imin( p + arg->p - 1, arg->ldd - 1 );
+            return libhqr_imin( p + arg->p - 1, arg->ldd - 1 );
         else if ( start > p + 1 && (start-k < arg->p))
             return start-1;
     }
@@ -1000,7 +1000,7 @@ static int hqr_high_binary_prevpiv(const hqr_subpiv_t *arg, int k, int p, int st
     if ( (start == p) && ( offset%2 == 0 ) ) {
         int i, bit, tmp;
         if ( offset == 0 )
-            bit = (int)( log( (double)( dplasma_imin(arg->p, arg->ldd - k) ) ) / log( 2. ) );
+            bit = (int)( log( (double)( libhqr_imin(arg->p, arg->ldd - k) ) ) / log( 2. ) );
         else {
             bit = 0;
             while( (offset & (1 << bit )) == 0 )
@@ -1043,7 +1043,7 @@ inline static int hqr_high_fibonacci_prevpiv( const hqr_subpiv_t *qrpiv, int k, 
 
     int lp    = p - k;
     int lstart= start - k;
-    int end   = dplasma_imin(qrpiv->ldd-k, qrpiv->p);
+    int end   = libhqr_imin(qrpiv->ldd-k, qrpiv->p);
     for( i=lstart+1; i<end; i++ )
         if ( (qrpiv->ipiv)[i] == lp )
             return i+k;
@@ -1055,7 +1055,7 @@ inline static int hqr_high_fibonacci_nextpiv( const hqr_subpiv_t *qrpiv, int k, 
     int i;
     myassert( p>=k && (start == qrpiv->ldd || start-k <= qrpiv->p) );
 
-    for( i=dplasma_imin(start-k-1, qrpiv->p-1); i>0; i-- )
+    for( i=libhqr_imin(start-k-1, qrpiv->p-1); i>0; i-- )
         if ( (qrpiv->ipiv)[i] == (p-k) )
             return i + k;
     return (qrpiv->ldd);
@@ -1120,9 +1120,9 @@ static void hqr_high_greedy1p_init(hqr_subpiv_t *arg){
         memset( nZ, 0, minMN*sizeof(int));
 
         nT[0] = mt;
-        nZ[0] = dplasma_imax( mt - p, 0 );
+        nZ[0] = libhqr_imax( mt - p, 0 );
         for(k=1; k<minMN; k++) {
-            height = dplasma_imax(mt-k-p, 0);
+            height = libhqr_imax(mt-k-p, 0);
             nT[k] = height;
             nZ[k] = height;
         }
@@ -1173,7 +1173,7 @@ static int hqr_high_greedy_nextpiv(const hqr_subpiv_t *arg, int k, int p, int st
 {
     int i;
     myassert( (start >= k && start < k+arg->p) || start == arg->ldd );
-    for( i=dplasma_imin(start-1, k+arg->p-1); i > k; i-- )
+    for( i=libhqr_imin(start-1, k+arg->p-1); i > k; i-- )
         if ( (arg->ipiv)[i-k + k* (arg->p)] == p )
             return i;
     return (arg->ldd);
@@ -1212,9 +1212,9 @@ static void hqr_high_greedy_init(hqr_subpiv_t *arg, int minMN){
         memset( nZ, 0, minMN*sizeof(int));
 
         nT[0] = mt;
-        nZ[0] = dplasma_imax( mt - p, 0 );
+        nZ[0] = libhqr_imax( mt - p, 0 );
         for(k=1; k<minMN; k++) {
-            height = dplasma_imax(mt-k-p, 0);
+            height = libhqr_imax(mt-k-p, 0);
             nT[k] = height;
             nZ[k] = height;
         }
@@ -1257,7 +1257,7 @@ static void hqr_high_greedy_init(hqr_subpiv_t *arg, int minMN){
  *   Generic functions currpiv,prevpiv,nextpiv
  *
  ***************************************************/
-static int hqr_currpiv(const dplasma_qrtree_t *qrtree, int k, int m)
+static int hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int tmp, tmpk, perm_m;
@@ -1346,7 +1346,7 @@ static int hqr_currpiv(const dplasma_qrtree_t *qrtree, int k, int m)
  *   - -1 if start doesn't respect the previous conditions
  *   -  m, the following row killed by p if it exists, A->mt otherwise
  */
-static int hqr_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
+static int hqr_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int tmp, ls, lp, nextp;
@@ -1380,12 +1380,12 @@ static int hqr_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
         {
         case -1:
 
-            if ( lp == DPLASMA_QR_KILLED_BY_TS ) {
+            if ( lp == LIBHQR_KILLED_BY_TS ) {
                 myassert( start == gmt );
                 return gmt;
             }
 
-        case DPLASMA_QR_KILLED_BY_TS:
+        case LIBHQR_KILLED_BY_TS:
 
             /* If the tile is over the diagonal of step k, skip directly to type 2 */
             if ( arg->domino && lpivot < k )
@@ -1403,7 +1403,7 @@ static int hqr_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
             start = gmt;
             lstart = arg->llvl->ldd * a;
 
-        case DPLASMA_QR_KILLED_BY_LOCALTREE:
+        case LIBHQR_KILLED_BY_LOCALTREE:
 
             /* If the tile is over the diagonal of step k, skip directly to type 2 */
             if ( arg->domino && lpivot < k )
@@ -1424,9 +1424,9 @@ static int hqr_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
             start = gmt;
             lstart = arg->llvl->ldd * a;
 
-        case DPLASMA_QR_KILLED_BY_DOMINO:
+        case LIBHQR_KILLED_BY_DOMINO:
 
-            if ( lp < DPLASMA_QR_KILLED_BY_DOMINO ) {
+            if ( lp < LIBHQR_KILLED_BY_DOMINO ) {
                 return gmt;
             }
 
@@ -1442,9 +1442,9 @@ static int hqr_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
             start = gmt;
             lstart = arg->llvl->ldd * a;
 
-        case DPLASMA_QR_KILLED_BY_DISTTREE:
+        case LIBHQR_KILLED_BY_DISTTREE:
 
-            if ( lp < DPLASMA_QR_KILLED_BY_DISTTREE ) {
+            if ( lp < LIBHQR_KILLED_BY_DISTTREE ) {
                 return gmt;
             }
 
@@ -1478,7 +1478,7 @@ static int hqr_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
  *   -  m, the previous row killed by p if it exists, A->mt otherwise
  */
 static int
-hqr_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
+hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int tmp, ls, lp, nextp;
@@ -1505,13 +1505,13 @@ hqr_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
     ls = hqr_gettype( qrtree, k, ostart );
     lp = hqr_gettype( qrtree, k, opivot );
 
-    if ( lp == DPLASMA_QR_KILLED_BY_TS )
+    if ( lp == LIBHQR_KILLED_BY_TS )
       return gmt;
 
     myassert( lp >= ls );
     switch( ls )
         {
-        case DPLASMA_QR_KILLED_BY_DISTTREE:
+        case LIBHQR_KILLED_BY_DISTTREE:
             if( arg->hlvl != NULL ) {
                 tmp = arg->hlvl->prevpiv( arg->hlvl, k, pivot, start );
                 if ( tmp != gmt )
@@ -1521,7 +1521,7 @@ hqr_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
             start = pivot;
             lstart = pivot / p;
 
-        case DPLASMA_QR_KILLED_BY_DOMINO:
+        case LIBHQR_KILLED_BY_DOMINO:
             /* If the tile is over the diagonal of step k, process it as type 2 */
             if ( arg->domino && lpivot < k ) {
 
@@ -1529,7 +1529,7 @@ hqr_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
                      (start+p < gmt ) )
                     return perm[start+p];
 
-                if ( lp > DPLASMA_QR_KILLED_BY_LOCALTREE )
+                if ( lp > LIBHQR_KILLED_BY_LOCALTREE )
                     return gmt;
             }
 
@@ -1538,7 +1538,7 @@ hqr_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
 
             /* If it is the 'local' diagonal block, we go to 1 */
 
-        case DPLASMA_QR_KILLED_BY_LOCALTREE:
+        case LIBHQR_KILLED_BY_LOCALTREE:
             /* If the tile is over the diagonal of step k and is of type 2,
                it cannot annihilate type 0 or 1 */
             if ( arg->domino && lpivot < k )
@@ -1555,7 +1555,7 @@ hqr_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
 
             start = pivot;
 
-        case DPLASMA_QR_KILLED_BY_TS:
+        case LIBHQR_KILLED_BY_TS:
             /* Search for predecessor in TS tree */
             /* if ( ( start+p < gmt ) &&  */
             /*      ( (((start+p) / p) % a) != 0 ) ) */
@@ -1585,7 +1585,7 @@ hqr_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
  *
  ***************************************************/
 static void
-hqr_genperm( dplasma_qrtree_t *qrtree )
+hqr_genperm( libhqr_tree_t *qrtree )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int m = qrtree->mt;
@@ -1593,7 +1593,7 @@ hqr_genperm( dplasma_qrtree_t *qrtree )
     int a = qrtree->a;
     int p = qrtree->p;
     int domino = arg->domino;
-    int minMN = dplasma_imin( m, n );
+    int minMN = libhqr_imin( m, n );
     int pa = p * a;
     int i, j, k;
     int nbextra1;
@@ -1618,7 +1618,7 @@ hqr_genperm( dplasma_qrtree_t *qrtree )
 
             end2 = p + ( domino ? k*p : k + nbextra1 );
             end2 = (( end2 + pa - 1 ) / pa ) * pa;
-            end2 = dplasma_imin( end2, m );
+            end2 = libhqr_imin( end2, m );
 
             /*
              * All tiles of type 3, 2 and:
@@ -1656,7 +1656,7 @@ hqr_genperm( dplasma_qrtree_t *qrtree )
 }
 
 static int
-hqr_getinvperm( const dplasma_qrtree_t *qrtree, int k, int m )
+hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int gmt = qrtree->mt + 1;
@@ -1664,7 +1664,7 @@ hqr_getinvperm( const dplasma_qrtree_t *qrtree, int k, int m )
     int p = qrtree->p;
     int pa = p * a;
     int start = m / pa * pa;
-    int stop  = dplasma_imin( start + pa, gmt ) - start;
+    int stop  = libhqr_imin( start + pa, gmt ) - start;
     int *perm = arg->perm + gmt * k + start;
     int i;
 
@@ -1685,18 +1685,18 @@ hqr_getinvperm( const dplasma_qrtree_t *qrtree, int k, int m )
  *
  * @ingroup dplasma
  *
- * dplasma_hqr_init - Creates the tree structure that will describes the
+ * libhqr_hqr_init - Creates the tree structure that will describes the
  * operation performed during QR/LQ factorization with parameterized QR/LQ
  * algorithms family.
  *
  * Trees available parameters are described below. It is recommended to:
  *   - set p to the same value than the P-by-Q process grid used to distribute
  *     the data. (P for QR factorization, Q for LQ factorization).
- *   - set the low level tree to DPLASMA_GREEDY_TREE.
+ *   - set the low level tree to LIBHQR_GREEDY_TREE.
  *   - set the high level tree to:
- *         1) DPLASMA_FLAT_TREE when the problem is square, because it divides
+ *         1) LIBHQR_FLAT_TREE when the problem is square, because it divides
  *            by two the volume of communication of any other tree.
- *         2) DPLASMA_FIBONACCI_TREE when the problem is tall and skinny (QR) or
+ *         2) LIBHQR_FIBONACCI_TREE when the problem is tall and skinny (QR) or
  *            small and fat (LQ), because it reduces the critical path length.
  *   - Disable the domino effect when problem is square, to keep high efficiency
  *     kernel proportion high.
@@ -1729,27 +1729,27 @@ hqr_getinvperm( const dplasma_qrtree_t *qrtree, int k, int m )
  *          Defines the tree used to reduce the main tiles of each local domain
  *          together. The matrix of those tiles has a lower triangular structure
  *          with a diagonal by step a.
- *          @arg DPLASMA_FLAT_TREE: A Flat tree is used to reduce the local
+ *          @arg LIBHQR_FLAT_TREE: A Flat tree is used to reduce the local
  *          tiles.
- *          @arg DPLASMA_GREEDY_TREE: A Greedy tree is used to reduce the local
+ *          @arg LIBHQR_GREEDY_TREE: A Greedy tree is used to reduce the local
  *          tiles.
- *          @arg DPLASMA_FIBONACCI_TREE: A Fibonacci tree is used to reduce the
+ *          @arg LIBHQR_FIBONACCI_TREE: A Fibonacci tree is used to reduce the
  *          local tiles.
- *          @arg DPLASMA_BINARY_TREE: A Binary tree is used to reduce the local
+ *          @arg LIBHQR_BINARY_TREE: A Binary tree is used to reduce the local
  *          tiles.
- *          @arg -1: The default is used (DPLASMA_GREEDY_TREE)
+ *          @arg -1: The default is used (LIBHQR_GREEDY_TREE)
  *
  * @param[in] type_hlvl
  *          Defines the tree used to reduce the main tiles of each domain. This
  *          is a band lower diagonal matrix of width p.
- *          @arg DPLASMA_FLAT_TREE: A Flat tree is used to reduce the tiles.
- *          @arg DPLASMA_GREEDY_TREE: A Greedy tree is used to reduce the tiles.
- *          @arg DPLASMA_FIBONACCI_TREE: A Fibonacci tree is used to reduce the
+ *          @arg LIBHQR_FLAT_TREE: A Flat tree is used to reduce the tiles.
+ *          @arg LIBHQR_GREEDY_TREE: A Greedy tree is used to reduce the tiles.
+ *          @arg LIBHQR_FIBONACCI_TREE: A Fibonacci tree is used to reduce the
  *          tiles.
- *          @arg DPLASMA_BINARY_TREE: A Binary tree is used to reduce the tiles.
- *          @arg DPLASMA_GREEDY1P_TREE: A Greedy tree is computed for the first
+ *          @arg LIBHQR_BINARY_TREE: A Binary tree is used to reduce the tiles.
+ *          @arg LIBHQR_GREEDY1P_TREE: A Greedy tree is computed for the first
  *          column and then duplicated on all others.
- *          @arg -1: The default is used (DPLASMA_FIBONACCI_TREE)
+ *          @arg -1: The default is used (LIBHQR_FIBONACCI_TREE)
  *
  * @param[in] a
  *          Defines the size of the local domains on which a classic flat TS
@@ -1796,8 +1796,8 @@ hqr_getinvperm( const dplasma_qrtree_t *qrtree, int k, int m )
  *
  *******************************************************************************
  *
- * @sa dplasma_hqr_finalize
- * @sa dplasma_systolic_init
+ * @sa libhqr_hqr_finalize
+ * @sa libhqr_systolic_init
  * @sa dplasma_zgeqrf_param
  * @sa dplasma_cgeqrf_param
  * @sa dplasma_dgeqrf_param
@@ -1805,8 +1805,8 @@ hqr_getinvperm( const dplasma_qrtree_t *qrtree, int k, int m )
  *
  ******************************************************************************/
 int
-dplasma_hqr_init( dplasma_qrtree_t *qrtree,
-                  PLASMA_enum trans, tiled_matrix_desc_t *A,
+libhqr_hqr_init( libhqr_tree_t *qrtree,
+                  libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
                   int type_llvl, int type_hlvl,
                   int a, int p,
                   int domino, int tsrr )
@@ -1816,30 +1816,29 @@ dplasma_hqr_init( dplasma_qrtree_t *qrtree,
     hqr_args_t *arg;
 
     if (qrtree == NULL) {
-        dplasma_error("dplasma_hqr_init", "illegal value of qrtree");
-        return -1;
+      fprintf(stderr, "libhqr_hqr_init, illegal value of qrtree");
+      return -1;
     }
-    if ((trans != PlasmaNoTrans) &&
-        (trans != PlasmaTrans)   &&
-        (trans != PlasmaConjTrans)) {
-        dplasma_error("dplasma_hqr_init", "illegal value of trans");
-        return -2;
+    if ((trans != LIBHQR_QR) &&
+        (trans != LIBHQR_LQ)) {
+      fprintf(stderr, "libhqr_hqr_ini, illegal value of trans");
+      return -2;
     }
     if (A == NULL) {
-        dplasma_error("dplasma_hqr_init", "illegal value of A");
-        return -3;
+      fprintf(stderr, "libhqr_hqr_init, illegal value of A");
+      return -3;
     }
 
     /* Compute parameters */
-    a = (a == -1) ? 4 : dplasma_imax( a, 1 );
-    p = dplasma_imax( p, 1 );
+    a = (a == -1) ? 4 : libhqr_imax( a, 1 );
+    p = libhqr_imax( p, 1 );
 
     /* Domino */
     if ( domino >= 0 ) {
         domino = domino ? 1 : 0;
     }
     else {
-        if (trans == PlasmaNoTrans) {
+        if (trans == LIBHQR_QR) {
             ratio = ((double)(A->nt) / (double)(A->mt));
         } else {
             ratio = ((double)(A->mt) / (double)(A->nt));
@@ -1859,10 +1858,10 @@ dplasma_hqr_init( dplasma_qrtree_t *qrtree,
     qrtree->nextpiv    = hqr_nextpiv;
     qrtree->prevpiv    = hqr_prevpiv;
 
-    qrtree->mt   = (trans == PlasmaNoTrans) ? A->mt : A->nt;
-    qrtree->nt   = (trans == PlasmaNoTrans) ? A->nt : A->mt;
+    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
+    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
 
-    a = dplasma_imin( a, qrtree->mt );
+    a = libhqr_imin( a, qrtree->mt );
 
     qrtree->a    = a;
     qrtree->p    = p;
@@ -1876,7 +1875,7 @@ dplasma_hqr_init( dplasma_qrtree_t *qrtree,
     arg->llvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
     arg->hlvl = NULL;
 
-    minMN = dplasma_imin(A->mt, A->nt);
+    minMN = libhqr_imin(A->mt, A->nt);
     low_mt = (qrtree->mt + p * a - 1) / ( p * a );
 
     arg->llvl->minMN  = minMN;
@@ -1886,19 +1885,19 @@ dplasma_hqr_init( dplasma_qrtree_t *qrtree,
     arg->llvl->domino = domino;
 
     switch( type_llvl ) {
-    case DPLASMA_FLAT_TREE :
+    case LIBHQR_FLAT_TREE :
         hqr_low_flat_init(arg->llvl);
         break;
-    case DPLASMA_FIBONACCI_TREE :
+    case LIBHQR_FIBONACCI_TREE :
         hqr_low_fibonacci_init(arg->llvl, minMN);
         break;
-    case DPLASMA_BINARY_TREE :
+    case LIBHQR_BINARY_TREE :
         hqr_low_binary_init(arg->llvl);
         break;
-    case DPLASMA_GREEDY1P_TREE :
+    case LIBHQR_GREEDY1P_TREE :
         hqr_low_greedy1p_init(arg->llvl, minMN);
         break;
-    case DPLASMA_GREEDY_TREE :
+    case LIBHQR_GREEDY_TREE :
     default:
         hqr_low_greedy_init(arg->llvl, minMN);
     }
@@ -1913,19 +1912,19 @@ dplasma_hqr_init( dplasma_qrtree_t *qrtree,
         arg->hlvl->domino = domino;
 
         switch( type_hlvl ) {
-        case DPLASMA_FLAT_TREE :
+        case LIBHQR_FLAT_TREE :
             hqr_high_flat_init(arg->hlvl);
             break;
-        case DPLASMA_GREEDY_TREE :
+        case LIBHQR_GREEDY_TREE :
             hqr_high_greedy_init(arg->hlvl, minMN);
             break;
-        case DPLASMA_GREEDY1P_TREE :
+        case LIBHQR_GREEDY1P_TREE :
             hqr_high_greedy1p_init(arg->hlvl);
             break;
-        case DPLASMA_BINARY_TREE :
+        case LIBHQR_BINARY_TREE :
             hqr_high_binary_init(arg->hlvl);
             break;
-        case DPLASMA_FIBONACCI_TREE :
+        case LIBHQR_FIBONACCI_TREE :
             hqr_high_fibonacci_init(arg->hlvl);
             break;
         default:
@@ -1948,8 +1947,8 @@ dplasma_hqr_init( dplasma_qrtree_t *qrtree,
  *
  * @ingroup dplasma
  *
- * dplasma_hqr_finalize - Cleans the qrtree data structure allocated by call to
- * dplasma_hqr_init().
+ * libhqr_hqr_finalize - Cleans the qrtree data structure allocated by call to
+ * libhqr_hqr_init().
  *
  *******************************************************************************
  *
@@ -1959,11 +1958,11 @@ dplasma_hqr_init( dplasma_qrtree_t *qrtree,
  *
  *******************************************************************************
  *
- * @sa dplasma_hqr_init
+ * @sa libhqr_hqr_init
  *
  ******************************************************************************/
 void
-dplasma_hqr_finalize( dplasma_qrtree_t *qrtree )
+libhqr_hqr_finalize( libhqr_tree_t *qrtree )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
 
@@ -1991,10 +1990,10 @@ dplasma_hqr_finalize( dplasma_qrtree_t *qrtree )
 /*
  * Common functions
  */
-static int svd_getnbgeqrf( const dplasma_qrtree_t *qrtree, int k );
-static int svd_getm(       const dplasma_qrtree_t *qrtree, int k, int i   );
-static int svd_geti(       const dplasma_qrtree_t *qrtree, int k, int m   );
-static int svd_gettype(    const dplasma_qrtree_t *qrtree, int k, int m   );
+static int svd_getnbgeqrf( const libhqr_tree_t *qrtree, int k );
+static int svd_getm(       const libhqr_tree_t *qrtree, int k, int i   );
+static int svd_geti(       const libhqr_tree_t *qrtree, int k, int m   );
+static int svd_gettype(    const libhqr_tree_t *qrtree, int k, int m   );
 
 #define svd_getipiv( __qrtree, _k ) ((__qrtree)->llvl->ipiv + ((__qrtree)->llvl->ldd) * (_k) )
 #define svd_geta( __qrtree, _k ) ( (svd_getipiv( (__qrtree), (_k) ))[0] )
@@ -2006,7 +2005,7 @@ static int svd_gettype(    const dplasma_qrtree_t *qrtree, int k, int m   );
  *    The number of geqrt to execute in the panel k
  */
 static int
-svd_getnbgeqrf( const dplasma_qrtree_t *qrtree,
+svd_getnbgeqrf( const libhqr_tree_t *qrtree,
                 int k )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
@@ -2033,9 +2032,9 @@ svd_getnbgeqrf( const dplasma_qrtree_t *qrtree,
     nb_1 = (nb_12 - nb_11) / a;
 
     /* Add leftover */
-    nb_1 += dplasma_imin( p, gmt - nb_12 );
+    nb_1 += libhqr_imin( p, gmt - nb_12 );
 
-    return dplasma_imin( nb_1 + nb_2 + nb_3, gmt - k);
+    return libhqr_imin( nb_1 + nb_2 + nb_3, gmt - k);
 }
 
 /*
@@ -2045,7 +2044,7 @@ svd_getnbgeqrf( const dplasma_qrtree_t *qrtree,
  *    The global indice m of the i th geqrt in the panel k
  */
 static int
-svd_getm( const dplasma_qrtree_t *qrtree,
+svd_getm( const libhqr_tree_t *qrtree,
           int k, int i )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
@@ -2075,7 +2074,7 @@ svd_getm( const dplasma_qrtree_t *qrtree,
  *    The index i of the geqrt in the panel k
  */
 static int
-svd_geti( const dplasma_qrtree_t *qrtree,
+svd_geti( const libhqr_tree_t *qrtree,
           int k, int m )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
@@ -2109,7 +2108,7 @@ svd_geti( const dplasma_qrtree_t *qrtree,
  *      3 - if m is reduced in distributed
  */
 static int
-svd_gettype( const dplasma_qrtree_t *qrtree,
+svd_gettype( const libhqr_tree_t *qrtree,
              int k, int m )
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
@@ -2190,7 +2189,7 @@ svd_low_adaptiv_init(hqr_subpiv_t *arg,
     int *ipiv;
     int mt, a, p, pa, maxmt, myrank;
     int j, k, height, start, end, nT, nZ;
-    int minMN = dplasma_imin(gmt, gnt);
+    int minMN = libhqr_imin(gmt, gnt);
 
     arg->currpiv = svd_low_adaptiv_currpiv;
     arg->nextpiv = svd_low_adaptiv_nextpiv;
@@ -2212,16 +2211,16 @@ svd_low_adaptiv_init(hqr_subpiv_t *arg,
          * so,
          * a <= mt * (gnt-k) / (ratio * nbcores )
          */
-        height = dplasma_iceil( gmt-k, p );
-        a = dplasma_imax( height * (gnt-k) / (ratio * nbcores), 1 );
+        height = libhqr_iceil( gmt-k, p );
+        a = libhqr_imax( height * (gnt-k) / (ratio * nbcores), 1 );
 
         /* Now let's make sure all sub-parts are equilibrate */
-        j = dplasma_iceil( height, a );
-        a = dplasma_iceil( gmt-k, j );
+        j = libhqr_iceil( height, a );
+        a = libhqr_iceil( gmt-k, j );
 
         /* Compute max dimension of the tree */
-        mt = dplasma_iceil( gmt, p * a );
-        maxmt = dplasma_imax( mt, maxmt );
+        mt = libhqr_iceil( gmt, p * a );
+        maxmt = libhqr_imax( mt, maxmt );
     }
 
     arg->ldd = maxmt + 2;
@@ -2243,15 +2242,15 @@ svd_low_adaptiv_init(hqr_subpiv_t *arg,
              * so,
              * a <= mt * (gnt-k) / (ratio * nbcores )
              */
-            height = dplasma_iceil( gmt-k, p );
-            a = dplasma_imax( height * (gnt-k) / (ratio * nbcores), 1 );
+            height = libhqr_iceil( gmt-k, p );
+            a = libhqr_imax( height * (gnt-k) / (ratio * nbcores), 1 );
 
             /* Now let's make sure all sub-parts are equilibrate */
-            j = dplasma_iceil( height, a );
-            a = dplasma_iceil( gmt-k, j );
+            j = libhqr_iceil( height, a );
+            a = libhqr_iceil( gmt-k, j );
 
             pa = p * a;
-            mt = dplasma_iceil( gmt, pa );
+            mt = libhqr_iceil( gmt, pa );
             ipiv[0] = a;
             ipiv[1] = mt;
 
@@ -2259,7 +2258,7 @@ svd_low_adaptiv_init(hqr_subpiv_t *arg,
             assert( mt < arg->ldd-1 );
 
             /* Number of tiles to factorized in this column on this rank */
-            nT = dplasma_imax( mt - ((k + p - 1 - myrank) / pa), 0 );
+            nT = libhqr_imax( mt - ((k + p - 1 - myrank) / pa), 0 );
             /* Number of tiles already killed */
             nZ = 0;
 
@@ -2321,7 +2320,7 @@ svd_low_adaptiv_init(hqr_subpiv_t *arg,
  *   Generic functions currpiv,prevpiv,nextpiv
  *
  ***************************************************/
-static int svd_currpiv(const dplasma_qrtree_t *qrtree, int k, int m)
+static int svd_currpiv(const libhqr_tree_t *qrtree, int k, int m)
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int tmp, tmpk;
@@ -2379,7 +2378,7 @@ static int svd_currpiv(const dplasma_qrtree_t *qrtree, int k, int m)
  *   - -1 if start doesn't respect the previous conditions
  *   -  m, the following row killed by p if it exists, A->mt otherwise
  */
-static int svd_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
+static int svd_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int tmp, ls, lp, nextp;
@@ -2404,16 +2403,16 @@ static int svd_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
 
     switch( ls )
         {
-        case DPLASMA_QR_KILLED_BY_DOMINO:
+        case LIBHQR_KILLED_BY_DOMINO:
             assert(0);
         case -1:
 
-            if ( lp == DPLASMA_QR_KILLED_BY_TS ) {
+            if ( lp == LIBHQR_KILLED_BY_TS ) {
                 myassert( start == gmt );
                 return gmt;
             }
 
-        case DPLASMA_QR_KILLED_BY_TS:
+        case LIBHQR_KILLED_BY_TS:
             if ( start == gmt )
                 nextp = pivot + p;
             else
@@ -2426,7 +2425,7 @@ static int svd_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
             start = gmt;
             lstart = ldd * a;
 
-        case DPLASMA_QR_KILLED_BY_LOCALTREE:
+        case LIBHQR_KILLED_BY_LOCALTREE:
             /* Get the next pivot for the low level tree */
             tmp = arg->llvl->nextpiv(arg->llvl, k, pivot, lstart / a );
 
@@ -2441,9 +2440,9 @@ static int svd_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
             start = gmt;
             lstart = ldd * a;
 
-        case DPLASMA_QR_KILLED_BY_DISTTREE:
+        case LIBHQR_KILLED_BY_DISTTREE:
 
-            if ( lp < DPLASMA_QR_KILLED_BY_DISTTREE ) {
+            if ( lp < LIBHQR_KILLED_BY_DISTTREE ) {
                 return gmt;
             }
 
@@ -2477,7 +2476,7 @@ static int svd_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int sta
  *   -  m, the previous row killed by p if it exists, A->mt otherwise
  */
 static int
-svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
+svd_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int tmp, ls, lp, nextp;
@@ -2499,15 +2498,15 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
     ls = svd_gettype( qrtree, k, start );
     lp = svd_gettype( qrtree, k, pivot );
 
-    if ( lp == DPLASMA_QR_KILLED_BY_TS )
+    if ( lp == LIBHQR_KILLED_BY_TS )
       return gmt;
 
     myassert( lp >= ls );
     switch( ls )
         {
-        case DPLASMA_QR_KILLED_BY_DOMINO:
+        case LIBHQR_KILLED_BY_DOMINO:
             assert(0);
-        case DPLASMA_QR_KILLED_BY_DISTTREE:
+        case LIBHQR_KILLED_BY_DISTTREE:
             if( arg->hlvl != NULL ) {
                 tmp = arg->hlvl->prevpiv( arg->hlvl, k, pivot, start );
                 if ( tmp != gmt )
@@ -2517,7 +2516,7 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
             start = pivot;
             lstart = pivot / p;
 
-        case DPLASMA_QR_KILLED_BY_LOCALTREE:
+        case LIBHQR_KILLED_BY_LOCALTREE:
             tmp = arg->llvl->prevpiv(arg->llvl, k, pivot, lstart / a);
 
             if ( (tmp * a * p + rpivot >= gmt)
@@ -2529,7 +2528,7 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
 
             start = pivot;
 
-        case DPLASMA_QR_KILLED_BY_TS:
+        case LIBHQR_KILLED_BY_TS:
             /* Search for predecessor in TS tree */
             /* if ( ( start+p < gmt ) &&  */
             /*      ( (((start+p) / p) % a) != 0 ) ) */
@@ -2558,17 +2557,17 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
  *
  * @ingroup dplasma
  *
- * dplasma_svd_init - Create the tree structures that will describes the
+ * libhqr_svd_init - Create the tree structures that will describes the
  * operation performed during QR/LQ reduction step of the gebrd_ge2gb operation.
  *
  * Trees available parameters are described below. It is recommended to:
  *   - set p to the same value than the P-by-Q process grid used to distribute
  *     the data. (P for QR factorization, Q for LQ factorization).
- *   - set the low level tree to DPLASMA_GREEDY_TREE.
+ *   - set the low level tree to LIBHQR_GREEDY_TREE.
  *   - set the high level tree to:
- *         1) DPLASMA_FLAT_TREE when the problem is square, because it divides
+ *         1) LIBHQR_FLAT_TREE when the problem is square, because it divides
  *            by two the volume of communication of any other tree.
- *         2) DPLASMA_FIBONACCI_TREE when the problem is tall and skinny (QR) or
+ *         2) LIBHQR_FIBONACCI_TREE when the problem is tall and skinny (QR) or
  *            small and fat (LQ), because it reduces the critical path length.
  *   - Disable the domino effect when problem is square, to keep high efficiency
  *     kernel proportion high.
@@ -2588,9 +2587,8 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
  *          On exit, the structure initialized according to the given parameters.
  *
  * @param[in] trans
- *          @arg PlasmaNoTrans:   Structure is initialized for the QR steps.
- *          @arg PlasmaTrans:     Structure is initialized for the LQ steps.
- *          @arg PlasmaConjTrans: Structure is initialized for the LQ steps.
+ *          @arg LIBHQR_QR:   Structure is initialized for the QR steps.
+ *          @arg LIBHQR_LQ:     Structure is initialized for the LQ steps.
  *
  * @param[in,out] A
  *          Descriptor of the distributed matrix A to be factorized, on which
@@ -2602,14 +2600,14 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
  * @param[in] type_hlvl
  *          Defines the tree used to reduce the main tiles of each domain. This
  *          is a band lower diagonal matrix of width p.
- *          @arg DPLASMA_FLAT_TREE: A Flat tree is used to reduce the tiles.
- *          @arg DPLASMA_GREEDY_TREE: A Greedy tree is used to reduce the tiles.
- *          @arg DPLASMA_FIBONACCI_TREE: A Fibonacci tree is used to reduce the
+ *          @arg LIBHQR_FLAT_TREE: A Flat tree is used to reduce the tiles.
+ *          @arg LIBHQR_GREEDY_TREE: A Greedy tree is used to reduce the tiles.
+ *          @arg LIBHQR_FIBONACCI_TREE: A Fibonacci tree is used to reduce the
  *          tiles.
- *          @arg DPLASMA_BINARY_TREE: A Binary tree is used to reduce the tiles.
- *          @arg DPLASMA_GREEDY1P_TREE: A Greedy tree is computed for the first
+ *          @arg LIBHQR_BINARY_TREE: A Binary tree is used to reduce the tiles.
+ *          @arg LIBHQR_GREEDY1P_TREE: A Greedy tree is computed for the first
  *          column and then duplicated on all others.
- *          @arg -1: The default is used (DPLASMA_FIBONACCI_TREE)
+ *          @arg -1: The default is used (LIBHQR_FIBONACCI_TREE)
  *
  * @param[in] p
  *          Defines the number of distributed domains, ie the width of the high
@@ -2617,7 +2615,7 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
  *          used. If p == mt, this enforce the high level reduction tree to be
  *          performed on the full matrix.
  *          By default, it is recommended to set p to P if trans ==
- *          PlasmaNoTrans, and to Q otherwise, where P-by-Q is the process grid
+ *          LIBHQR_QR, and to Q otherwise, where P-by-Q is the process grid
  *          used to distributed the data. (p > 0)
  *
  * @param[in] nbthread_per_node
@@ -2638,8 +2636,8 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
  *
  *******************************************************************************
  *
- * @sa dplasma_hqr_finalize
- * @sa dplasma_hqr_init
+ * @sa libhqr_hqr_finalize
+ * @sa libhqr_hqr_init
  * @sa dplasma_zgeqrf_param
  * @sa dplasma_cgeqrf_param
  * @sa dplasma_dgeqrf_param
@@ -2647,30 +2645,29 @@ svd_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
  *
  ******************************************************************************/
 int
-dplasma_svd_init( dplasma_qrtree_t *qrtree,
-                  PLASMA_enum trans, tiled_matrix_desc_t *A,
+libhqr_svd_init( libhqr_tree_t *qrtree,
+                  libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
                   int type_hlvl, int p, int nbthread_per_node, int ratio )
 {
     int low_mt, minMN, a = -1;
     hqr_args_t *arg;
 
     if (qrtree == NULL) {
-        dplasma_error("dplasma_svd_init", "illegal value of qrtree");
+        fprintf(stderr,"libhqr_svd_init, illegal value of qrtree");
         return -1;
     }
-    if ((trans != PlasmaNoTrans) &&
-        (trans != PlasmaTrans)   &&
-        (trans != PlasmaConjTrans)) {
-        dplasma_error("dplasma_svd_init", "illegal value of trans");
+    if ((trans != LIBHQR_QR) &&
+        (trans != LIBHQR_LQ)) {
+        fprintf(stderr, "libhqr_svd_init, illegal value of trans");
         return -2;
     }
     if (A == NULL) {
-        dplasma_error("dplasma_svd_init", "illegal value of A");
+        fprintf(stderr, "libhqr_svd_init, illegal value of A");
         return -3;
     }
 
     /* Compute parameters */
-    p = dplasma_imax( p, 1 );
+    p = libhqr_imax( p, 1 );
 
     qrtree->getnbgeqrf = svd_getnbgeqrf;
     qrtree->getm       = svd_getm;
@@ -2680,8 +2677,8 @@ dplasma_svd_init( dplasma_qrtree_t *qrtree,
     qrtree->nextpiv    = svd_nextpiv;
     qrtree->prevpiv    = svd_prevpiv;
 
-    qrtree->mt   = (trans == PlasmaNoTrans) ? A->mt : A->nt;
-    qrtree->nt   = (trans == PlasmaNoTrans) ? A->nt : A->mt;
+    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
+    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
 
     qrtree->a    = a;
     qrtree->p    = p;
@@ -2695,7 +2692,7 @@ dplasma_svd_init( dplasma_qrtree_t *qrtree,
     arg->llvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
     arg->hlvl = NULL;
 
-    minMN = dplasma_imin(A->mt, A->nt);
+    minMN = libhqr_imin(A->mt, A->nt);
     low_mt = (qrtree->mt + p - 1) / ( p );
 
     arg->llvl->minMN  = minMN;
@@ -2705,7 +2702,7 @@ dplasma_svd_init( dplasma_qrtree_t *qrtree,
     arg->llvl->domino = 0;
 
     svd_low_adaptiv_init(arg->llvl, qrtree->mt, qrtree->nt,
-                         nbthread_per_node * (A->super.nodes / p), ratio );
+                         nbthread_per_node * (A->nodes / p), ratio );
 
     if ( p > 1 ) {
         arg->hlvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
@@ -2717,19 +2714,19 @@ dplasma_svd_init( dplasma_qrtree_t *qrtree,
         arg->hlvl->domino = 0;
 
         switch( type_hlvl ) {
-        case DPLASMA_FLAT_TREE :
+        case LIBHQR_FLAT_TREE :
             hqr_high_flat_init(arg->hlvl);
             break;
-        case DPLASMA_GREEDY_TREE :
+        case LIBHQR_GREEDY_TREE :
             hqr_high_greedy_init(arg->hlvl, minMN);
             break;
-        case DPLASMA_GREEDY1P_TREE :
+        case LIBHQR_GREEDY1P_TREE :
             hqr_high_greedy1p_init(arg->hlvl);
             break;
-        case DPLASMA_BINARY_TREE :
+        case LIBHQR_BINARY_TREE :
             hqr_high_binary_init(arg->hlvl);
             break;
-        case DPLASMA_FIBONACCI_TREE :
+        case LIBHQR_FIBONACCI_TREE :
             hqr_high_fibonacci_init(arg->hlvl);
             break;
         default:

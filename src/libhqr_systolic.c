@@ -10,14 +10,15 @@
  * used in the Xgeqrf_param.jdf file.
  *
  */
-#include "parsec.h"
-#include "dplasma.h"
-#include "dplasma_qr_param.h"
 
+#include "libhqr.h"
+#include <assert.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
-#if defined(PARSEC_HAVE_STRING_H)
+//#if defined(LIBHQR_HAVE_STRING_H)
 #include <string.h>
-#endif  /* defined(PARSEC_HAVE_STRING_H) */
+//#endif  /* defined(LIBHQR_HAVE_STRING_H) */
 
 #define PRINT_PIVGEN 0
 #ifdef PRINT_PIVGEN
@@ -28,19 +29,19 @@
 
 #define nbextra1_formula ( (k % pa) > (pa - p) ) ? (-k)%pa + pa : 0
 
-static int systolic_getnbgeqrf( const dplasma_qrtree_t *qrtree, int k )
+static int systolic_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
 {
     int pq = qrtree->p * qrtree->a;
-    return dplasma_imin( pq, qrtree->mt - k);
+    return libhqr_imin( pq, qrtree->mt - k);
 }
 
-static int systolic_getm( const dplasma_qrtree_t *qrtree, int k, int i )
+static int systolic_getm( const libhqr_tree_t *qrtree, int k, int i )
 {
     (void)qrtree;
     return k+i;
 }
 
-static int systolic_geti( const dplasma_qrtree_t *qrtree, int k, int m )
+static int systolic_geti( const libhqr_tree_t *qrtree, int k, int m )
 {
     (void)qrtree;
     return m-k;
@@ -55,7 +56,7 @@ static int systolic_geti( const dplasma_qrtree_t *qrtree, int k, int m )
  *      1 - if m is reduced thanks to the 2nd coordinate flat tree
  *      3 - if m is reduced thanks to the 1st coordinate flat tree
  */
-static int systolic_gettype( const dplasma_qrtree_t *qrtree, int k, int m ) {
+static int systolic_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
     int p = qrtree->p;
     int q = qrtree->a;
     int pq = p * q;
@@ -78,7 +79,7 @@ static int systolic_gettype( const dplasma_qrtree_t *qrtree, int k, int m ) {
  *   Generic functions currpiv,prevpiv,nextpiv
  *
  ***************************************************/
-static int systolic_currpiv(const dplasma_qrtree_t *qrtree, int k, int m)
+static int systolic_currpiv(const libhqr_tree_t *qrtree, int k, int m)
 {
     int p = qrtree->p;
     int q = qrtree->a;
@@ -119,7 +120,7 @@ static int systolic_currpiv(const dplasma_qrtree_t *qrtree, int k, int m)
  *   - -1 if start doesn't respect the previous conditions
  *   -  m, the following row killed by p if it exists, A->mt otherwise
  */
-static int systolic_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
+static int systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     int ls, lp, nextp;
     int q = qrtree->a;
@@ -138,12 +139,12 @@ static int systolic_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
         {
         case -1:
 
-            if ( lp == DPLASMA_QR_KILLED_BY_TS ) {
+            if ( lp == LIBHQR_KILLED_BY_TS ) {
                 myassert( start == mt );
                 return mt;
             }
 
-        case DPLASMA_QR_KILLED_BY_TS:
+        case LIBHQR_KILLED_BY_TS:
 
             if ( start == mt )
                 nextp = pivot + pq;
@@ -155,9 +156,9 @@ static int systolic_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
 
             start = mt;
 
-        case DPLASMA_QR_KILLED_BY_LOCALTREE:
+        case LIBHQR_KILLED_BY_LOCALTREE:
 
-            if (lp < DPLASMA_QR_KILLED_BY_DISTTREE)
+            if (lp < LIBHQR_KILLED_BY_DISTTREE)
                 return mt;
 
             if ( start == mt )
@@ -172,7 +173,7 @@ static int systolic_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
 
             start = mt;
 
-        case DPLASMA_QR_KILLED_BY_DISTTREE:
+        case LIBHQR_KILLED_BY_DISTTREE:
 
             if (pivot > k)
                 return mt;
@@ -208,7 +209,7 @@ static int systolic_nextpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
  *   - -1 if start doesn't respect the previous conditions
  *   -  m, the previous row killed by p if it exists, A->mt otherwise
  */
-static int systolic_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, int start)
+static int systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     int ls, lp, nextp;
     int rpivot;
@@ -226,13 +227,13 @@ static int systolic_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
     ls = systolic_gettype( qrtree, k, start );
     lp = systolic_gettype( qrtree, k, pivot );
 
-    if ( lp == DPLASMA_QR_KILLED_BY_TS )
+    if ( lp == LIBHQR_KILLED_BY_TS )
       return mt;
 
     myassert( lp >= ls );
     switch( ls )
         {
-        case DPLASMA_QR_KILLED_BY_DISTTREE:
+        case LIBHQR_KILLED_BY_DISTTREE:
 
             if ( pivot == k ) {
                 if ( start == pivot ) {
@@ -250,9 +251,9 @@ static int systolic_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
             }
             start = pivot;
 
-        case DPLASMA_QR_KILLED_BY_LOCALTREE:
+        case LIBHQR_KILLED_BY_LOCALTREE:
 
-            if ( lp > DPLASMA_QR_KILLED_BY_LOCALTREE ) {
+            if ( lp > LIBHQR_KILLED_BY_LOCALTREE ) {
                 if ( start == pivot ) {
                     nextp = start + (q-1) * p;
 
@@ -269,9 +270,9 @@ static int systolic_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
             }
             start = pivot;
 
-        case DPLASMA_QR_KILLED_BY_TS:
+        case LIBHQR_KILLED_BY_TS:
             /* Search for predecessor in TS tree */
-            if ( lp > DPLASMA_QR_KILLED_BY_TS ) {
+            if ( lp > LIBHQR_KILLED_BY_TS ) {
                 if ( start == pivot ) {
                     nextp = mt - (mt - rpivot - 1)%pq - 1;
 
@@ -293,9 +294,9 @@ static int systolic_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
 /**
  *******************************************************************************
  *
- * @ingroup dplasma
+ * @ingroup libhqr
  *
- * dplasma_systolic_init - Creates the tree structure that will describes the
+ * libhqr_systolic_init - Creates the tree structure that will describes the
  * operation performed during QR/LQ factorization with parameterized QR/LQ
  * algorithms family. The trees created here correspond to systolic arrays with
  * 1, 2, or 3 dimensions of flat trees.
@@ -338,8 +339,8 @@ static int systolic_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
  *
  *******************************************************************************
  *
- * @sa dplasma_systolic_finalize
- * @sa dplasma_hqr_init
+ * @sa libhqr_systolic_finalize
+ * @sa libhqr_hqr_init
  * @sa dplasma_zgeqrf_param
  * @sa dplasma_cgeqrf_param
  * @sa dplasma_dgeqrf_param
@@ -347,30 +348,29 @@ static int systolic_prevpiv(const dplasma_qrtree_t *qrtree, int k, int pivot, in
  *
  ******************************************************************************/
 int
-dplasma_systolic_init( dplasma_qrtree_t *qrtree,
-                       PLASMA_enum trans, tiled_matrix_desc_t *A,
+libhqr_systolic_init( libhqr_tree_t *qrtree,
+                       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
                        int p, int q )
 {
     if (qrtree == NULL) {
-        dplasma_error("dplasma_systolic_init", "illegal value of qrtree");
+        fprintf(stderr, "libhqr_systolic_init, illegal value of qrtree");
         return -1;
     }
-    if ((trans != PlasmaNoTrans) &&
-        (trans != PlasmaTrans)   &&
-        (trans != PlasmaConjTrans)) {
-        dplasma_error("dplasma_systolic_init", "illegal value of trans");
+    if ((trans != LIBHQR_QR) &&
+        (trans != LIBHQR_LQ)) {
+        fprintf(stderr, "libhqr_systolic_init, illegal value of trans");
         return -2;
     }
     if (A == NULL) {
-        dplasma_error("dplasma_systolic_init", "illegal value of A");
+        fprintf(stderr, "libhqr_systolic_init, illegal value of A");
         return -3;
     }
     if ( p < 0 ) {
-        dplasma_error("dplasma_systolic_init", "illegal value of p");
+        fprintf(stderr, "libhqr_systolic_init, illegal value of p");
         return -4;
     }
     if ( q < -1 ) {
-        dplasma_error("dplasma_systolic_init", "illegal value of q");
+        fprintf(stderr, "libhqr_systolic_init, illegal value of q");
         return -5;
     }
 
@@ -382,11 +382,11 @@ dplasma_systolic_init( dplasma_qrtree_t *qrtree,
     qrtree->nextpiv    = systolic_nextpiv;
     qrtree->prevpiv    = systolic_prevpiv;
 
-    qrtree->mt   = (trans == PlasmaNoTrans) ? A->mt : A->nt;
-    qrtree->nt   = (trans == PlasmaNoTrans) ? A->nt : A->mt;
+    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
+    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
 
-    qrtree->a    = dplasma_imax( q, 1 );
-    qrtree->p    = dplasma_imax( p, 1 );
+    qrtree->a    = libhqr_imax( q, 1 );
+    qrtree->p    = libhqr_imax( p, 1 );
     qrtree->args = NULL;
 
     return 0;
@@ -397,8 +397,8 @@ dplasma_systolic_init( dplasma_qrtree_t *qrtree,
  *
  * @ingroup dplasma
  *
- * dplasma_systolic_finalize - Cleans the qrtree data structure allocated by
- * call to dplasma_systolic_init().
+ * libhqr_systolic_finalize - Cleans the qrtree data structure allocated by
+ * call to libhqr_systolic_init().
  *
  *******************************************************************************
  *
@@ -408,11 +408,11 @@ dplasma_systolic_init( dplasma_qrtree_t *qrtree,
  *
  *******************************************************************************
  *
- * @sa dplasma_systolic_init
+ * @sa libhqr_systolic_init
  *
  ******************************************************************************/
 void
-dplasma_systolic_finalize( dplasma_qrtree_t *qrtree )
+libhqr_systolic_finalize( libhqr_tree_t *qrtree )
 {
     if ( qrtree->args != NULL) {
         free( qrtree->args );
