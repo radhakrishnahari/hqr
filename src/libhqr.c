@@ -92,16 +92,19 @@ typedef struct hqr_args_s hqr_args_t;
 struct hqr_subpiv_s;
 typedef struct hqr_subpiv_s hqr_subpiv_t;
 
+/**
+ * @brief jhj
+ */
 struct hqr_args_s {
-    int domino;  /* Switch to enable/disable the domino tree linking high and lw level reduction trees */
-    int tsrr;    /* Switch to enable/disable round-robin on TS to optimise pipelining between TS and local tree */
+    int domino;  /**< Switch to enable/disable the domino tree linking high and lw level reduction trees */
+    int tsrr;    /**< Switch to enable/disable round-robin on TS to optimise pipelining between TS and local tree */
     hqr_subpiv_t *llvl;
     hqr_subpiv_t *hlvl;
     int *perm;
 };
 
 struct hqr_subpiv_s {
-    /*
+    /**
      * currpiv
      *    @param[in] arg pointer to the qr_piv structure
      *    @param[in] k   step in the factorization
@@ -172,7 +175,6 @@ static void hqr_low_fibonacci_init(hqr_subpiv_t *arg, int minMN);
  *    k - Step k of the QR factorization
  *
  */
-
 #define nbextra1_formula ( (k % pa) > (pa - p) ) ? (-k)%pa + pa : 0
 
 /*
@@ -1711,16 +1713,15 @@ hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m )
  *
  *******************************************************************************
  *
- * @param[in,out] qrtree
+ * @param[inout] qrtree
  *          On entry, an allocated structure uninitialized.
  *          On exit, the structure initialized according to the parameter given.
  *
  * @param[in] trans
- *          @arg PlasmaNoTrans:   Structure is initialized for QR factorization.
- *          @arg PlasmaTrans:     Structure is initialized for LQ factorization.
- *          @arg PlasmaConjTrans: Structure is initialized for LQ factorization.
+ *          @arg QR:   Structure is initialized for QR factorization.
+ *          @arg LQ:     Structure is initialized for LQ factorization.
  *
- * @param[in,out] A
+ * @param[in] A
  *          Descriptor of the distributed matrix A to be factorized, on which
  *          QR/LQ factorization will be performed.
  *          The descriptor is untouched and only mt/nt/P parameters are used.
@@ -1790,26 +1791,21 @@ hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m )
  *
  *******************************************************************************
  *
- * @return
- *          \retval -i if the ith parameters is incorrect.
- *          \retval 0 on success.
+ * @retval -i if the ith parameters is incorrect.
+ * @retval 0 on success.
  *
  *******************************************************************************
  *
  * @sa libhqr_hqr_finalize
  * @sa libhqr_systolic_init
- * @sa dplasma_zgeqrf_param
- * @sa dplasma_cgeqrf_param
- * @sa dplasma_dgeqrf_param
- * @sa dplasma_sgeqrf_param
  *
  ******************************************************************************/
 int
 libhqr_hqr_init( libhqr_tree_t *qrtree,
-                  libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                  int type_llvl, int type_hlvl,
-                  int a, int p,
-                  int domino, int tsrr )
+		 libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+		 int type_llvl, int type_hlvl,
+		 int a, int p,
+		 int domino, int tsrr )
 {
     double ratio = 0.0;
     int low_mt, minMN;
@@ -2555,7 +2551,7 @@ svd_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 /**
  *******************************************************************************
  *
- * @ingroup dplasma
+ * @ingroup libhqr
  *
  * libhqr_svd_init - Create the tree structures that will describes the
  * operation performed during QR/LQ reduction step of the gebrd_ge2gb operation.
@@ -2738,3 +2734,4 @@ libhqr_svd_init( libhqr_tree_t *qrtree,
 
     return 0;
 }
+

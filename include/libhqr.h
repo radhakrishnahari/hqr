@@ -64,6 +64,14 @@ typedef struct libhqr_tiledesc_s{
   int p;
 } libhqr_tiledesc_t;
 
+
+typedef struct libhqr_file_tile_s{
+  struct libhqr_file_tile_s *prev;
+  struct libhqr_file_tile_s *next;
+  int numero;
+}libhqr_file_tile_t;
+
+
 struct libhqr_tree_s;
 typedef struct libhqr_tree_s libhqr_tree_t;
 
@@ -167,6 +175,18 @@ int  libhqr_hqr_init( libhqr_tree_t *qrtree,
                        int type_llvl, int type_hlvl,
                        int a, int p, int domino, int tsrr );
 void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
+
+
+
+
+/*
+ * functions for manipulate file
+ */
+
+libhqr_file_tile_t *libhqr_file_tile_new (void);
+void libhqr_file_tile_post (libhqr_file_tile_t ** file_tile,int numero);
+int libhqr_file_tile_get (libhqr_file_tile_t ** file_tile);
+void libhqr_file_tile_delete (libhqr_file_tile_t ** file_tile);
 
 /*
  * Debugging functions
