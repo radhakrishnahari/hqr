@@ -70,15 +70,13 @@
  *     high level tree to reduce communications.
  *     These lines are defined by (i-k)/p = 0.
  */
-#include "parsec.h"
-#include "dplasma.h"
-#include "dplasmatypes.h"
-#include "dplasmaaux.h"
-
+#include "libhqr.h"
+#include <stdio.h>
+#include <stdlib.h>
 #include <math.h>
-#if defined(PARSEC_HAVE_STRING_H)
+//#if defined(LIBHQR_HAVE_STRING_H)
 #include <string.h>
-#endif  /* defined(PARSEC_HAVE_STRING_H) */
+//#endif  /* defined(LIBHQR_HAVE_STRING_H) */
 
 /* static int dplasma_qrtree_getinon0( const qr_piv_t *arg,  */
 /*                                 const int k, int i, int mt ); */
@@ -87,9 +85,9 @@
     if ( !test )                                \
         return ret;
 
-int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
+int libhqr_tree_check( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree)
 {
-    int minMN = dplasma_imin(A->mt, A->nt );
+    int minMN = libhqr_imin(A->mt, A->nt );
     int i, m, k, nb;
     int check;
 
@@ -100,8 +98,8 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
      * Check Formula for NB geqrt
      */
     {
-        /* dplasma_qrtree_print_type( A, qrtree ); */
-        /* dplasma_qrtree_print_nbgeqrt( A, qrtree ); */
+        /* libhqr_tree_print_type( A, qrtree ); */
+        /* libhqr_tree_print_nbgeqrt( A, qrtree ); */
         check = 1;
         for (k=0; k<minMN; k++) {
             nb = 0;
@@ -130,7 +128,7 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
         int prevm = -1;
         check = 1;
         for (k=0; k<minMN; k++) {
-            /* dplasma_qrtree_print_geqrt_k( A, qrtree, k ); */
+            /* libhqr_tree_print_geqrt_k( A, qrtree, k ); */
             nb = qrtree->getnbgeqrf( qrtree, k );
             prevm = -1;
             for (i=0; i < nb; i++) {
@@ -138,7 +136,7 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
                 m = qrtree->getm( qrtree, k, i );
 
                 /*
-                 * getm ahas to be the inverse of geti
+                 * getm has to be the inverse of geti
                  */
                 if ( i != qrtree->geti( qrtree, k, m) ) {
                     check = 0;
@@ -191,8 +189,8 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
                         nb++;
                 }
                 if ( nb > 1 ) {
-                    dplasma_qrtree_print_next_k( A, qrtree, k);
-                    dplasma_qrtree_print_prev_k( A, qrtree, k);
+                    libhqr_tree_print_next_k( A, qrtree, k);
+                    libhqr_tree_print_prev_k( A, qrtree, k);
 
                     printf(" ----------------------------------------------------\n"
                            "  - a = %d, p = %d, M = %d, N = %d\n"
@@ -203,8 +201,8 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
                     return 3;
                 }
                 else if ( nb == 0 ) {
-                    dplasma_qrtree_print_next_k( A, qrtree, k);
-                    dplasma_qrtree_print_prev_k( A, qrtree, k);
+                    libhqr_tree_print_next_k( A, qrtree, k);
+                    libhqr_tree_print_prev_k( A, qrtree, k);
 
                     printf(" ----------------------------------------------------\n"
                            "  - a = %d, p = %d, M = %d, N = %d\n"
@@ -234,8 +232,8 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
                         nb++;
                 }
                 if ( nb > 1 ) {
-                    dplasma_qrtree_print_next_k( A, qrtree, k);
-                    dplasma_qrtree_print_prev_k( A, qrtree, k);
+                    libhqr_tree_print_next_k( A, qrtree, k);
+                    libhqr_tree_print_prev_k( A, qrtree, k);
 
                     printf(" ----------------------------------------------------\n"
                            "  - a = %d, p = %d, M = %d, N = %d\n"
@@ -246,8 +244,8 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
                     return 3;
                 }
                 else if ( nb == 0 ) {
-                    dplasma_qrtree_print_next_k( A, qrtree, k);
-                    dplasma_qrtree_print_prev_k( A, qrtree, k);
+                    libhqr_tree_print_next_k( A, qrtree, k);
+                    libhqr_tree_print_prev_k( A, qrtree, k);
 
                     printf(" ----------------------------------------------------\n"
                            "  - a = %d, p = %d, M = %d, N = %d\n"
@@ -281,8 +279,8 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
                         prev = qrtree->prevpiv(qrtree, k, m, next);
 
                     if ( start != prev ) {
-                        dplasma_qrtree_print_next_k( A, qrtree, k);
-                        dplasma_qrtree_print_prev_k( A, qrtree, k);
+                        libhqr_tree_print_next_k( A, qrtree, k);
+                        libhqr_tree_print_prev_k( A, qrtree, k);
 
                         printf(" ----------------------------------------------------\n"
                                "  - a = %d, p = %d, M = %d, N = %d\n"
@@ -303,9 +301,9 @@ int dplasma_qrtree_check( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree)
     return 0;
 }
 
-void dplasma_qrtree_print_type( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree )
+void libhqr_tree_print_type( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree )
 {
-    int minMN = dplasma_imin(A->mt, A->nt );
+    int minMN = libhqr_imin(A->mt, A->nt );
     int m, k;
     int lm = 0;
     int lmg = 0;
@@ -314,19 +312,19 @@ void dplasma_qrtree_print_type( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree
     printf("\n------------ Localization = Type of pivot --------------\n");
     for(m=0; m<A->mt; m++) {
         printf("%3d | ", m);
-        for (k=0; k<dplasma_imin(minMN, m+1); k++) {
+        for (k=0; k<libhqr_imin(minMN, m+1); k++) {
             printf( "%3d ", qrtree->gettype( qrtree, k, m ) );
         }
-        for (k=dplasma_imin(minMN, m+1); k<minMN; k++) {
+        for (k=libhqr_imin(minMN, m+1); k<minMN; k++) {
             printf( "    " );
         }
 
         printf("    ");
         printf("%2d,%3d | ", rank, lmg);
-        for (k=0; k<dplasma_imin(minMN, lmg+1); k++) {
+        for (k=0; k<libhqr_imin(minMN, lmg+1); k++) {
             printf( "%3d ", qrtree->gettype( qrtree, k, lmg) );
         }
-        for (k=dplasma_imin(minMN, lmg+1); k<minMN; k++) {
+        for (k=libhqr_imin(minMN, lmg+1); k<minMN; k++) {
             printf( "    " );
         }
         lm++; lmg+=qrtree->p;
@@ -339,9 +337,9 @@ void dplasma_qrtree_print_type( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree
     }
 }
 
-void dplasma_qrtree_print_pivot( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree )
+void libhqr_tree_print_pivot( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree )
 {
-    int minMN = dplasma_imin(A->mt, A->nt );
+    int minMN = libhqr_imin(A->mt, A->nt );
     int m, k;
     int lm = 0;
     int lmg = 0;
@@ -349,19 +347,19 @@ void dplasma_qrtree_print_pivot( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtre
     printf("\n------------ Current Pivot--------------\n");
     for(m=0; m<A->mt; m++) {
         printf("%3d | ", m);
-        for (k=0; k<dplasma_imin(minMN, m+1); k++) {
+        for (k=0; k<libhqr_imin(minMN, m+1); k++) {
             printf( "%3d ", qrtree->currpiv(qrtree, k, m) );
         }
-        for (k=dplasma_imin(minMN, m+1); k<minMN; k++) {
+        for (k=libhqr_imin(minMN, m+1); k<minMN; k++) {
             printf( "    " );
         }
 
         printf("    ");
         printf("%2d,%3d | ", rank, lmg);
-        for (k=0; k<dplasma_imin(minMN, lmg+1); k++) {
+        for (k=0; k<libhqr_imin(minMN, lmg+1); k++) {
             printf( "%3d ", qrtree->currpiv(qrtree, k, lmg) );
         }
-        for (k=dplasma_imin(minMN, lmg+1); k<minMN; k++) {
+        for (k=libhqr_imin(minMN, lmg+1); k<minMN; k++) {
             printf( "    " );
         }
         lm++; lmg+=qrtree->p;
@@ -374,7 +372,7 @@ void dplasma_qrtree_print_pivot( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtre
     }
 }
 
-void dplasma_qrtree_print_next_k( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree, int k )
+void libhqr_tree_print_next_k( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int k )
 {
     int m, s;
     printf("\n------------ Next (k = %d)--------------\n", k);
@@ -393,7 +391,7 @@ void dplasma_qrtree_print_next_k( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtr
     }
 }
 
-void dplasma_qrtree_print_prev_k( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree, int k )
+void libhqr_tree_print_prev_k( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int k )
 {
     int m, s;
     printf("\n------------ Prev (k = %d)--------------\n", k);
@@ -412,9 +410,9 @@ void dplasma_qrtree_print_prev_k( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtr
     }
 }
 
-void dplasma_qrtree_print_perm( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree, int *perm )
+void libhqr_tree_print_perm( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int *perm )
 {
-    int minMN = dplasma_imin(A->mt, A->nt );
+    int minMN = libhqr_imin(A->mt, A->nt );
     int m, k;
     (void)qrtree;
 
@@ -437,9 +435,9 @@ void dplasma_qrtree_print_perm( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree
     printf( "\n" );
 }
 
-void dplasma_qrtree_print_nbgeqrt( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree )
+void libhqr_tree_print_nbgeqrt( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree )
 {
-    int minMN = dplasma_imin(A->mt, A->nt );
+    int minMN = libhqr_imin(A->mt, A->nt );
     int m, k, nb;
 
     printf("\n------------ Nb GEQRT per k --------------\n");
@@ -465,7 +463,7 @@ void dplasma_qrtree_print_nbgeqrt( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrt
     printf( "\n" );
 }
 
-void dplasma_qrtree_print_geqrt_k( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree, int k )
+void libhqr_tree_print_geqrt_k( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int k )
 {
     int i, m, nb;
     (void)A;
@@ -485,12 +483,12 @@ void dplasma_qrtree_print_geqrt_k( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrt
 }
 
 
-/* static int dplasma_qrtree_getinon0( const dplasma_qrtree_t *qrtree,  */
+/* static int libhqr_tree_getinon0( const libhqr_tree_t *qrtree,  */
 /*                                 const int k, int i, int mt )  */
 /* { */
 /*     int j; */
 /*     for(j=k; j<mt; j++) { */
-/*         if ( dplasma_qrtree_gettype( qrtree, k, j ) != 0 ) */
+/*         if ( libhqr_tree_gettype( qrtree, k, j ) != 0 ) */
 /*             i--; */
 /*         if ( i == -1 ) */
 /*             break; */
@@ -523,11 +521,11 @@ char *color[] = {
 };
 #define DAG_NBCOLORS 7
 
-void dplasma_qrtree_print_dag( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree, char *filename )
+void libhqr_tree_print_dag( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, char *filename )
 {
     int *pos, *next, *done;
     int k, m, n, lpos, prev, length;
-    int minMN = dplasma_imin( A->mt, A->nt );
+    int minMN = libhqr_imin( A->mt, A->nt );
     FILE *f = fopen( filename, "w" );
 
     done = (int*)malloc( A->mt * sizeof(int) );
@@ -557,7 +555,7 @@ void dplasma_qrtree_print_dag( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree,
                 if ( next[n] != A->mt )
                     continue;
                 if ( n != A->mt ) {
-                    lpos = dplasma_imax( pos[m], pos[n] );
+                    lpos = libhqr_imax( pos[m], pos[n] );
                     lpos++;
                     pos[m] = lpos;
                     pos[n] = lpos;
@@ -592,7 +590,7 @@ void dplasma_qrtree_print_dag( tiled_matrix_desc_t *A, dplasma_qrtree_t *qrtree,
 
     length = 0;
     for(m=0; m < A->mt; m++) {
-        length = dplasma_imax(length, pos[m]);
+        length = libhqr_imax(length, pos[m]);
     }
     length++;
     for(k=0; k<length; k++)
