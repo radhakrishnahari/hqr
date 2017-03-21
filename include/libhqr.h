@@ -188,6 +188,14 @@ void libhqr_file_tile_post (libhqr_file_tile_t ** file_tile,int numero);
 int libhqr_file_tile_get (libhqr_file_tile_t ** file_tile);
 void libhqr_file_tile_delete (libhqr_file_tile_t ** file_tile);
 
+
+/*
+ * function for treewalk
+ */
+
+void libhqr_treewalk(libhqr_tree_t *qrtree,int k);
+
+
 /*
  * Debugging functions
  */

@@ -1,6 +1,7 @@
 #include "libhqr.h"
 #include <assert.h>
 #include <stdlib.h>
+#include <string.h>
 #include <stdio.h>
 #include <math.h>
 //#if defined(LIBHQR_HAVE_STRING_H)
@@ -132,7 +133,7 @@ void libhqr_file_tile_delete (libhqr_file_tile_t ** file_tile)
  *
  ***************************************************/
 
-void algo_parcour(libhqr_tree_t *qrtree,int k, void *func()){
+void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
   libhqr_file_tile_t **tt;
   libhqr_file_tile_t **ts;
   libhqr_file_tile_t *p_l = NULL;
@@ -158,6 +159,7 @@ void algo_parcour(libhqr_tree_t *qrtree,int k, void *func()){
       libhqr_file_tile_last(ts);
       p_l = *ts;
       a = p_l->numero;
+      printf("%d/n" , a);
     }
     libhqr_file_tile_get(tt);
   }
@@ -166,3 +168,15 @@ void algo_parcour(libhqr_tree_t *qrtree,int k, void *func()){
 }
 
 
+/****************************************************
+ *
+ *   fonction utilisant l'algo de parcours d'arbre
+ *
+ ***************************************************/
+
+
+void libhqr_print_tree(libhqr_tree_t qrtree){
+  
+
+
+}
