@@ -1,13 +1,22 @@
-/*
- * Copyright (c) 2009-2011 The University of Tennessee and The University
- *                         of Tennessee Research Foundation.  All rights
- *                         reserved.
- *
- * @precisions normal z -> s d c
- *
- */
+/**
+  *
+  * @file testing_treewalk.c
+  *
+  * PaStiX symbol structure routines
+  *
+  * @copyright 2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+  *                      Univ. Bordeaux. All rights reserved.
+  *
+  * @version 1.0.0
+  * @author Raphael Boucherie
+  * @author Matthieu Faverge
+  * @date 2017-03-21
+  *
+  **/
+
 
 #include "libhqr.h"
+#include "queue.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>

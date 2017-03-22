@@ -41,7 +41,7 @@ int main(int argc, char ** argv)
     todo += nbtreel * nbM * nbN * (2 * nbA - 1) * (1 +  2 * nbtreeh * nbP);
     /* systolic */
     todo +=  nbM * nbN * nbA * nbP;
-	
+
     /*
      *
      * Tests for HQR code

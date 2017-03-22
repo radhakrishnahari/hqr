@@ -64,14 +64,6 @@ typedef struct libhqr_tiledesc_s{
   int p;
 } libhqr_tiledesc_t;
 
-
-typedef struct libhqr_file_tile_s{
-  struct libhqr_file_tile_s *prev;
-  struct libhqr_file_tile_s *next;
-  int numero;
-}libhqr_file_tile_t;
-
-
 struct libhqr_tree_s;
 typedef struct libhqr_tree_s libhqr_tree_t;
 
@@ -162,32 +154,19 @@ struct libhqr_tree_s {
 };
 
 int  libhqr_systolic_init( libhqr_tree_t *qrtree,
-                            libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                            int p, int q );
+			    libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+			    int p, int q );
 void libhqr_systolic_finalize( libhqr_tree_t *qrtree );
 
 int  libhqr_svd_init( libhqr_tree_t *qrtree,
-                       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                       int type_hlvl, int p, int nbcores_per_node, int ratio );
+		       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+		       int type_hlvl, int p, int nbcores_per_node, int ratio );
 
 int  libhqr_hqr_init( libhqr_tree_t *qrtree,
-                       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                       int type_llvl, int type_hlvl,
-                       int a, int p, int domino, int tsrr );
+		       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+		       int type_llvl, int type_hlvl,
+		       int a, int p, int domino, int tsrr );
 void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
-
-
-
-
-/*
- * functions for manipulate file
- */
-
-libhqr_file_tile_t *libhqr_file_tile_new (void);
-void libhqr_file_tile_post (libhqr_file_tile_t ** file_tile,int numero);
-int libhqr_file_tile_get (libhqr_file_tile_t ** file_tile);
-void libhqr_file_tile_delete (libhqr_file_tile_t ** file_tile);
-
 
 /*
  * function for treewalk
@@ -195,10 +174,10 @@ void libhqr_file_tile_delete (libhqr_file_tile_t ** file_tile);
 
 void libhqr_treewalk(libhqr_tree_t *qrtree,int k);
 
-
 /*
  * Debugging functions
  */
+
 int  libhqr_tree_check        ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );
 void libhqr_tree_print_dag    ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, char *filename );
 void libhqr_tree_print_type   ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );
