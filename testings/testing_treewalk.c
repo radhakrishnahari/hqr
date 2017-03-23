@@ -39,5 +39,6 @@ int main(int argc, char ** argv)
   matrix.nt = 13;
   libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 0, 0, 1, -1, 0, 0);
   libhqr_treewalk( &qrtree, 0);
+  libhqr_hqr_finalize( &qrtree );
   return 1;
 }
