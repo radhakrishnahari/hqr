@@ -153,11 +153,11 @@ void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
   int a,b;
   while(qrtree->nextpiv(qrtree, k, pivot, p) != -1){
     while(qrtree->prevpiv(qrtree, k, pivot, p) != -1){
+      p = qrtree->prevpiv(qrtree, k, pivot, p);
       if(qrtree->gettype(qrtree, k, p)){
 	libhqr_queue_tile_post(&tt,p);
       }
       libhqr_queue_tile_post(&ts, p);
-      p = qrtree->prevpiv(qrtree, k, pivot, p);
     }
     libhqr_queue_tile_last(&ts);
     libhqr_queue_tile_last(&tt);
@@ -170,7 +170,8 @@ void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
       printf("%d/n" , a);
     }
     libhqr_queue_tile_get(&tt);
-    p = qrtree->nextpiv(qrtree, k, pivot, p);
+    libhqr_queue_tile_last(&tt);
+    p = tt->numero;
   }
   libhqr_queue_tile_delete(&tt);
   libhqr_queue_tile_delete(&ts);
