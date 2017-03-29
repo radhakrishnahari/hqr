@@ -151,27 +151,27 @@ void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
   int pivot = qrtree->p;
   int p = pivot;
   int a,b;
-  while(qrtree->nextpiv(qrtree, k, pivot, p) =! -1){
-    while(qrtree->prevpiv(qrtree, k, pivot, p) =! -1){
+  while(qrtree->nextpiv(qrtree, k, pivot, p) != -1){
+    while(qrtree->prevpiv(qrtree, k, pivot, p) != -1){
       if(qrtree->gettype(qrtree, k, p)){
-	libhqr_file_tile_post(&tt,p);
+	libhqr_queue_tile_post(&tt,p);
       }
-      libhqr_file_tile_post(&ts, p);
+      libhqr_queue_tile_post(&ts, p);
       p = qrtree->prevpiv(qrtree, k, pivot, p);
     }
-    libhqr_file_tile_last(&ts);
-    libhqr_file_tile_last(&tt);
+    libhqr_queue_tile_last(&ts);
+    libhqr_queue_tile_last(&tt);
     a = ts->numero;
     b = tt->numero;
     while(a != b){
-      libhqr_file_tile_get(&ts);
-      libhqr_file_tile_last(&ts);
+      libhqr_queue_tile_get(&ts);
+      libhqr_queue_tile_last(&ts);
       a = ts->numero;
       printf("%d/n" , a);
     }
-    libhqr_file_tile_get(&tt);
+    libhqr_queue_tile_get(&tt);
     p = qrtree->nextpiv(qrtree, k, pivot, p);
   }
-  libhqr_file_tile_delete(&tt);
-  libhqr_file_tile_delete(&ts);
+  libhqr_queue_tile_delete(&tt);
+  libhqr_queue_tile_delete(&ts);
 }
