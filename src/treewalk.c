@@ -173,6 +173,4 @@ void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
     libhqr_queue_tile_last(&tt);
     p = tt->numero;
   }
-  libhqr_queue_tile_delete(&tt);
-  libhqr_queue_tile_delete(&ts);
 }
