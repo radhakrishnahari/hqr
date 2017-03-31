@@ -169,8 +169,9 @@ void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
       a = ts->numero;
       printf("%d/n" , a);
     }
-    libhqr_queue_tile_get(&tt);
     libhqr_queue_tile_last(&tt);
     p = tt->numero;
+    p = qrtree->nextpiv(qrtree, k, pivot, p);
+    libhqr_queue_tile_get(&tt);
   }
 }

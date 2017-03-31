@@ -28,7 +28,7 @@ int main(int argc, char ** argv)
 {
   libhqr_tree_t qrtree;
   libhqr_tiledesc_t matrix;
-  int minMN, k;
+  int minMN, k, rc ;
   /*
    *
    * Tests for HQR code
@@ -38,8 +38,10 @@ int main(int argc, char ** argv)
   matrix.p = 1;
   matrix.mt = 4;
   matrix.nt = 13;
-  libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 3 , 0, 2 , -1, 0, 1);
+  libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 3 , 0, 2 , -1, 0, 0);
   minMN = libhqr_imin(matrix.mt, matrix.nt );
+  rc = libhqr_tree_check( &matrix, &qrtree );
+  printf("%d", rc);
   for (k=0; k<minMN; k++) {
 
     libhqr_treewalk( &qrtree, k);
