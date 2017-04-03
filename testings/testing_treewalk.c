@@ -41,7 +41,7 @@ int main(int argc, char ** argv)
   libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 3 , 0, 2 , -1, 0, 0);
   minMN = libhqr_imin(matrix.mt, matrix.nt );
   rc = libhqr_tree_check( &matrix, &qrtree );
-  printf("%d", rc);
+  printf("%d\n", rc);
   for (k=0; k<minMN; k++) {
 
     libhqr_treewalk( &qrtree, k);
