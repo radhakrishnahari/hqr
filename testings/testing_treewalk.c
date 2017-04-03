@@ -43,7 +43,6 @@ int main(int argc, char ** argv)
   rc = libhqr_tree_check( &matrix, &qrtree );
   printf("%d\n", rc);
   for (k=0; k<minMN; k++) {
-
     libhqr_treewalk( &qrtree, k);
   }
   libhqr_hqr_finalize( &qrtree );

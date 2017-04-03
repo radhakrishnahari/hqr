@@ -141,7 +141,18 @@ void libhqr_queue_tile_delete (libhqr_queue_tile_t ** queue_tile)
  *   LIBHQR_TREEWALK
  ***************************************************/
 
-void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
+/**
+ *  libhqr_treewalk
+ *
+ * @param[in] arg
+ *         Arguments specific to the reduction tree used
+ *
+ * @param[in] k
+ *         Factorization step
+ *
+ */
+
+void libhqr_treewalk(const libhqr_tree_t *qrtree,int k){
   int pivot = qrtree->mt;
   printf("%d\n" , pivot);
   int p = pivot;
@@ -149,9 +160,8 @@ void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
   int a,b;
   libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
   libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
-  while(p = qrtree->nextpiv(qrtree, k, pivot, p) != -1){
-    while(qrtree->prevpiv(qrtree, k, pivot, p)){
-      p = qrtree->prevpiv(qrtree, k, pivot, p);
+  while(p = qrtree->nextpiv(qrtree, k, pivot, p)){
+    while(p = qrtree->prevpiv(qrtree, k, pivot, p)){
       printf("%d\n" , p);	  
       if(qrtree->gettype(qrtree, k, p)){
 	libhqr_queue_tile_post(&tt,p);
@@ -171,7 +181,6 @@ void libhqr_treewalk(libhqr_tree_t *qrtree,int k){
       printf("%d\n" , a);
     }
     libhqr_queue_tile_last(&tt);
-    p = tt->numero;
     libhqr_queue_tile_get(&tt);
   }
 }
