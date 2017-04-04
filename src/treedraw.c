@@ -32,7 +32,7 @@
 
 
 void libhqr_writeheader(){
-  FILE *tree = fopen("../tree.xml", "w+");
+  FILE *tree = fopen("tree.svg", "w+");
   if(fprintf(tree, "<?xml version=\"1.0\" standalone=\"no\"?>\n") < 0) return;
   if(fprintf(tree, "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \n \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n ") < 0) return;
   if(fprintf(tree, "<svg width=\"2000\" height=\"2000\" version=\"1.1\" \n xmlns=\"http://www.w3.org/2000/svg\">") <0) return;
@@ -41,11 +41,21 @@ void libhqr_writeheader(){
 void libhqr_writecss();
 
 void libhqr_drawTT(int x, int y, int k){
-  FILE *tree = fopen("../tree.xml","w+");
+  FILE *tree = fopen("tree.svg","a+");
   if(fprintf(tree,"<rect x=\"50\" y=\"50\" width=\"50\" height=\"50\" fill=\"red\" />") < 0 ) return;
 }
 
+void libhqr_drawTS(int x, int y){
+  FILE *tree = fopen("tree.svg","a+");
+  if(fprintf(tree,"<rect x=\"40\" y=\"40\" width=\"50\" height=\"50\" />") < 0 ) return;
+}
+
 void libhqr_drawline(int x1, int y1, int x2, int y2){
-  FILE *tree = fopen("../tree.xml","w+");
+  FILE *tree = fopen("tree.svg","a+");
   if(fprintf(tree,"<line x1=\"20\" y1=\"80\" x2=\"130\" y2=\"200\" />") < 0 ) return;
+}
+
+void libhqr_writeend(){
+  FILE *tree = fopen("tree.svg", "a+");
+  if(fprintf(tree, "<\\svg>") < 0) return;
 }
