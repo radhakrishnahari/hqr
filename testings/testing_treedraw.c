@@ -1,6 +1,6 @@
 /**
   *
-  * @file testting_treedraw.c
+  * @file testting_treedraw.c - Testing file for drawing functions and drawing tree
   *
   * PaStiX symbol structure routines
   *
@@ -9,25 +9,24 @@
   *
   * @version 1.0.0
   * @author Raphael Boucherie
-  * @author Matthieu Faverge
+  * @author Mathieu Faverge
   * @date 2017-04-04
   *
   **/
 
 
-#include "libhqr.h"
-#include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
-#include <math.h>
+#include "libdraw.h"
 
 
 
 int main(int argc, char ** argv)
 {
-  libhqr_writeheader();
-  libhqr_drawTT(50,50,1);
-  libhqr_drawTS(40,40);
-  libhqr_drawline(50,50,40,40);
-  libhqr_writeend();
+  FILE *tree = fopen("tree.svg","w+");
+  libhqr_writeheader(tree);
+  libhqr_drawTT(50,50,1,tree);
+  libhqr_drawTS(40,40,tree);
+  libhqr_drawline(50,50,40,40,tree);
+  libhqr_writeend(tree);
 }

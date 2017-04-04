@@ -1,6 +1,8 @@
 /**
   *
-  * @file treedraw.c
+  * @file treedraw.c - All the functions required for drawing tree are here.
+  *                    TT and TS tiles are drawn in rectangle.
+  *
   *
   * PaStiX symbol structure routines
   *
@@ -9,53 +11,35 @@
   *
   * @version 1.0.0
   * @author Raphael Boucherie
-  * @author Matthieu Faverge
+  * @author Mathieu Faverge
   * @date 2017-04-04
   *
   **/
 
-#include "libhqr.h"
-#include <assert.h>
-#include <stdlib.h>
 #include <string.h>
 #include <stdio.h>
-#include <math.h>
-//#if defined(LIBHQR_HAVE_STRING_H)
-#include <string.h>
-//#endif  /* defined(PARSEC_HAVE_STRING_H) */
-#define PRINT_PIVGEN 0
-#ifdef PRINT_PIVGEN
-#define myassert( test ) {if ( ! (test) ) return -1;}
-#else
-#define myassert(test) {assert((test)); return -1;}
-#endif
+#include "libdraw.h"
 
-
-void libhqr_writeheader(){
-  FILE *tree = fopen("tree.svg", "w+");
+void libhqr_writeheader(FILE *tree){
   if(fprintf(tree, "<?xml version=\"1.0\" standalone=\"no\"?>\n") < 0) return;
   if(fprintf(tree, "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \n \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n ") < 0) return;
-  if(fprintf(tree, "<svg width=\"2000\" height=\"2000\" version=\"1.1\" \n xmlns=\"http://www.w3.org/2000/svg\">") <0) return;
+  if(fprintf(tree, "<svg width=\"2000\" height=\"2000\" version=\"1.1\" \n xmlns=\"http://www.w3.org/2000/svg\">\n") <0) return;
 }
 
 void libhqr_writecss();
 
-void libhqr_drawTT(int x, int y, int k){
-  FILE *tree = fopen("tree.svg","a+");
-  if(fprintf(tree,"<rect x=\"50\" y=\"50\" width=\"50\" height=\"50\" fill=\"red\" />") < 0 ) return;
+void libhqr_drawTT(int x, int y, int k, FILE *tree){
+  if(fprintf(tree,"<rect x=\"%d\" y=\"%d\" width=\"50\" height=\"50\" fill=\"red\" /> \n", x, y) < 0 ) return;
 }
 
-void libhqr_drawTS(int x, int y){
-  FILE *tree = fopen("tree.svg","a+");
-  if(fprintf(tree,"<rect x=\"40\" y=\"40\" width=\"50\" height=\"50\" />") < 0 ) return;
+void libhqr_drawTS(int x, int y, FILE *tree){
+  if(fprintf(tree,"<rect x=\"%d\" y=\"%d\" width=\"50\" height=\"50\" /> \n", x, y) < 0 ) return;
 }
 
-void libhqr_drawline(int x1, int y1, int x2, int y2){
-  FILE *tree = fopen("tree.svg","a+");
-  if(fprintf(tree,"<line x1=\"20\" y1=\"80\" x2=\"130\" y2=\"200\" />") < 0 ) return;
+void libhqr_drawline(int x1, int y1, int x2, int y2, FILE *tree){
+  if(fprintf(tree,"<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" /> \n", x1, y1, x2, y2) < 0 ) return;
 }
 
-void libhqr_writeend(){
-  FILE *tree = fopen("tree.svg", "a+");
-  if(fprintf(tree, "<\\svg>") < 0) return;
+void libhqr_writeend(FILE *tree){
+  if(fprintf(tree, "</svg>") < 0) return;
 }
