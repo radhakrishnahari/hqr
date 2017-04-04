@@ -1,6 +1,6 @@
 /**
   *
-  * @file libhqr.c
+  * @file libhqr.h
   *
   * PaStiX symbol structure routines
   *
