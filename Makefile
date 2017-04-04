@@ -1,6 +1,3 @@
-
-
-
 testing_pivgen : 
 	gcc -Iinclude/ src/* testings/testing_pivgen.c -lm
 
