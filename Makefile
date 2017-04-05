@@ -5,12 +5,13 @@ LIBHQR=src/libhqr.a
 
 default: testing_pivgen testing_treewalk
 
-src/libhqr.o: include/common.h include/libhqr.h
-src/libhqr_dbg.o: include/common.h include/libhqr.h
+src/queue.o:           include/queue.h include/common.h
+src/libhqr.o:          include/common.h include/libhqr.h
+src/libhqr_dbg.o:      include/common.h include/libhqr.h
 src/libhqr_systolic.o: include/common.h include/libhqr.h
-src/treewalk.o: include/common.h include/libhqr.h include/queue.h
+src/treewalk.o:        include/common.h include/libhqr.h include/queue.h
 
-$(LIBHQR): src/libhqr.o src/libhqr_dbg.o src/libhqr_systolic.o src/treewalk.o
+$(LIBHQR): src/libhqr.o src/libhqr_dbg.o src/libhqr_systolic.o src/treewalk.o src/queue.o
 	ar cr $@ $^
 
 %.o : %.c
