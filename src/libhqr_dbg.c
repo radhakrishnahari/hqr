@@ -11,7 +11,7 @@
  *
  * @version 1.0.0
  * @author Raphael Boucherie
- * @author Matthieu Faverge
+ * @author Mathieu Faverge
  * @date 2017-03-21
  *
  */
