@@ -1,41 +1,56 @@
-/*
- * Copyright (c) 2010      The University of Tennessee and The University
- *                         of Tennessee Research Foundation.  All rights
- *                         reserved.
+/**
  *
- * @precisions normal z -> z c d s
+ * @file libhqr.h
+ *
+ * @copyright 2010-2017 The University of Tennessee and The University
+ *                      of Tennessee Research Foundation.  All rights
+ *                      reserved.
+ *
+ * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Raphael Boucherie
+ * @author Mathieu Faverge
+ * @date 2017-03-21
  *
  */
 #ifndef _LIBHQR_H_
 #define _LIBHQR_H_
 
-#undef BEGIN_C_DECLS
-#undef END_C_DECLS
-#if defined(c_plusplus) || defined(__cplusplus)
-# define BEGIN_C_DECLS extern "C" {
-# define END_C_DECLS }
-#else
-#define BEGIN_C_DECLS          /* empty */
-#define END_C_DECLS            /* empty */
-#endif
+#include "common.h"
 
 BEGIN_C_DECLS
 
 static inline int libhqr_imin(int a, int b){
-  return (a > b) ? b : a;
+    return (a > b) ? b : a;
 }
 
 static inline int libhqr_imax(int a, int b){
-  return (a > b) ? a : b;
+    return (a > b) ? a : b;
 }
 
 static inline int libhqr_iceil(int a, int b){
-  return (a + b - 1) / b;
+    return (a + b - 1) / b;
 }
 
-/*
- * LIBHQR_KILLED_BY_TS needs to be set to 0 for all variant of QR
- * factorization to distinguish TT kernels from TS kernels in jdf
+/**
+ * @brief Define to which tree level the tile belongs to.
+ *
+ * Four levels of trees are available:
+ *   - The top one (LIBHQR_KILLED_BY_DISTTREE) is meant to be the communication
+ *     tree, and should be of size the number of nodes per panel
+ *   - The middle one (LIBHQR_KILLED_BY_LOCALTREE) is meant to create parallelism
+ *     within a single node between local tiles
+ *   - LIBHQR_KILLED_BY_TS is the lowest level tree that is used to keep a high
+ *     efficiency kernels within each node.
+ *   - LIBHQR_KILLED_BY_DOMINO is the connection tree between the distributed and
+ *     the local trees in order to generate a better pipeline for tall and skinny
+ *     matrices.
+ *
+ * @remark LIBHQR_KILLED_BY_TS needs to be stay 0 for all variant of QR
+ * factorizations in order to distinguish TT kernels from TS kernels in compuations
+ *
  */
 typedef enum libhqr_type_ {
     LIBHQR_KILLED_BY_TS        = 0,
@@ -44,6 +59,9 @@ typedef enum libhqr_type_ {
     LIBHQR_KILLED_BY_DISTTREE  = 3,
 } libhqr_type_e;
 
+/**
+ * @brief Define the type of trees that can be used for the reduction.
+ */
 typedef enum libhqr_tree_ {
     LIBHQR_FLAT_TREE      = 0,
     LIBHQR_GREEDY_TREE    = 1,
@@ -52,25 +70,23 @@ typedef enum libhqr_tree_ {
     LIBHQR_GREEDY1P_TREE  = 4,
 } libqr_tree_e;
 
+/**
+ * @brief Define the type of factorization to apply: QR or LQ.
+ */
 typedef enum libhqr_typefacto_ {
-  LIBHQR_QR = 0,
-  LIBHQR_LQ = 1,
+    LIBHQR_QR = 0,
+    LIBHQR_LQ = 1,
 } libhqr_typefacto_e;
 
+/**
+ * @brief Minimal structure to define the shape of the matrix to factorize.
+ */
 typedef struct libhqr_tiledesc_s{
-  int mt;
-  int nt;
-  int nodes;
-  int p;
+    int mt;    /**< The number of rows of tiles                             */
+    int nt;    /**< The number of columns of tiles                          */
+    int nodes; /**< The number of nodes involved in the data distribution   */
+    int p;     /**< The number of nodes per column in the data distribution */
 } libhqr_tiledesc_t;
-
-
-typedef struct libhqr_file_tile_s{
-  struct libhqr_file_tile_s *prev;
-  struct libhqr_file_tile_s *next;
-  int numero;
-}libhqr_file_tile_t;
-
 
 struct libhqr_tree_s;
 typedef struct libhqr_tree_s libhqr_tree_t;
@@ -79,75 +95,72 @@ typedef struct libhqr_context_s libhqr_context_t;
 
 struct libhqr_tree_s {
     /**
-     * getnbgeqrf
-     *    @param[in] arg  arguments specific to the reduction tree used
-     *    @param[in] k    Factorization step
-     *
+     * @brief Return the number of geqrt/gelqt kernels in the column/row k
+     * @param[in] arg  arguments specific to the reduction tree used
+     * @param[in] k    Factorization step
      * @return The number of geqrt applied to the panel k
      */
     int (*getnbgeqrf)( const libhqr_tree_t *arg, int k );
 
     /**
-     * getm:
-     *    @param[in] arg  arguments specific to the reduction tree used
-     *    @param[in] k    Factorization step
-     *    @param[in] i    Index of the geqrt applied on the panel k
-     *
+     * @brief Compute the row/column index of the i^th geqrt/gelqt kernel in the
+     * column/row k
+     * @param[in] arg  arguments specific to the reduction tree used
+     * @param[in] k    Factorization step
+     * @param[in] i    Index of the geqrt applied on the panel k
      * @return The row index of the i-th geqrt applied on the panel k
      */
     int (*getm)( const libhqr_tree_t *arg, int k, int i );
 
     /**
-     * geti:
-     *    @param[in] arg  arguments specific to the reduction tree used
-     *    @param[in] k    Factorization step
-     *    @param[in] m    Row index where a geqrt is applied on panel k
-     *
-     *  @returns the index in the list of geqrt applied to panel k
+     * @brief Compute the index of the row/column m in the list of geqrt/gelqt
+     * kernels in the column/row k
+     * @param[in] arg  arguments specific to the reduction tree used
+     * @param[in] k    Factorization step
+     * @param[in] m    Row index where a geqrt is applied on panel k
+     * @return the index in the list of geqrt applied to panel k
      */
     int (*geti)( const libhqr_tree_t *qrtree, int k, int m );
     /**
-     * gettype:
-     *    @param[in] arg  arguments specific to the reduction tree used
-     *    @param[in] k    Factorization step
-     *    @param[in] m    Row index of the one we request the type
-     *
-     *  @returns The type of kernel used to kill the row m at step k:
-     *           - 0  if it is a TS kernel
-     *           - >0 otherwise. (TT kernel)
+     * @brief Return the tree level the tile belongs to.
+     * @param[in] arg  arguments specific to the reduction tree used
+     * @param[in] k    Factorization step
+     * @param[in] m    Row index of the one we request the type
+     * @return The type of kernel used to kill the row m at step k:
+     *         - 0  if it is a TS kernel
+     *         - >0 otherwise. (TT kernel)
      */
     int (*gettype)( const libhqr_tree_t *qrtree, int k, int m );
     /**
-     * currpiv
-     *    @param[in] arg  arguments specific to the reduction tree used
-     *    @param[in] k    Factorization step
-     *    @param[in] m    line you want to eliminate
-     *
-     *  @return The index of the row annihilating the row m at step k
+     * @brief Return the row/column index of the pivot for m at the step k.
+     * @param[in] arg  arguments specific to the reduction tree used
+     * @param[in] k    Factorization step
+     * @param[in] m    line you want to eliminate
+     * @return The index of the row annihilating the row m at step k
      */
     int (*currpiv)( const libhqr_tree_t *qrtree, int k, int m );
     /**
-     * nextpiv
-     *    @param[in] arg  arguments specific to the reduction tree used
-     *    @param[in] k    Factorization step
-     *    @param[in] p    line currently used as an annihilator to kill the row m at step k
-     *    @param[in] m    line actually annihilated by the row p at step k. (k < m <= MT)
-     *          m = MT to find the first time p is used as an annihilator during step k
+     * @brief Return the next row/column index for which p is a pivot at the step k.
+     * @param[in] arg  arguments specific to the reduction tree used
+     * @param[in] k    Factorization step
+     * @param[in] p    line currently used as an annihilator to kill the row m at step k
+     * @param[in] m    line actually annihilated by the row p at step k. (k < m <= MT)
+     *                 m = MT to find the first time p is used as an annihilator during step k
      *
-     *  @return the next line that the row p will kill during step k
-     *          desc->mt if p will never be used again as an annihilator.
+     * @return the next line that the row p will kill during step k
+     *         desc->mt if p will never be used again as an annihilator.
      */
     int (*nextpiv)(const libhqr_tree_t *qrtree, int k, int p, int m);
     /**
-     * prevpiv
-     *    @param[in] arg  arguments specific to the reduction tree used
-     *    @param[in] k    Factorization step
-     *    @param[in] p    line currently used as an annihilator to kill the row m at step k
-     *    @param[in] m    line actually annihilated by the row p at step k. (k < m <= MT)
-     *          m = p to find the last time p has been used as an annihilator during step k
+     * @brief Return the previous row/column index for which p is a pivot at the step k.
+     * @param[in] arg  arguments specific to the reduction tree used
+     * @param[in] k    Factorization step
+     * @param[in] p    line currently used as an annihilator to kill the row m at step k
+     * @param[in] m    line actually annihilated by the row p at step k. (k < m <= MT)
+     *                 m = p to find the last time p has been used as an annihilator during step k
      *
-     *  @return the previous line killed by the row p during step k
-     *          desc->mt if p has never been used before as an annihilator.
+     * @return the previous line killed by the row p during step k
+     *         desc->mt if p has never been used before as an annihilator.
      */
     int (*prevpiv)(const libhqr_tree_t *qrtree, int k, int p, int m);
 
@@ -162,43 +175,30 @@ struct libhqr_tree_s {
 };
 
 int  libhqr_systolic_init( libhqr_tree_t *qrtree,
-                            libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                            int p, int q );
+                           libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+                           int p, int q );
 void libhqr_systolic_finalize( libhqr_tree_t *qrtree );
 
 int  libhqr_svd_init( libhqr_tree_t *qrtree,
-                       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                       int type_hlvl, int p, int nbcores_per_node, int ratio );
+                      libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+                      int type_hlvl, int p, int nbcores_per_node, int ratio );
 
 int  libhqr_hqr_init( libhqr_tree_t *qrtree,
-                       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                       int type_llvl, int type_hlvl,
-                       int a, int p, int domino, int tsrr );
+                      libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+                      int type_llvl, int type_hlvl,
+                      int a, int p, int domino, int tsrr );
 void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
-
-
-
-
-/*
- * functions for manipulate file
- */
-
-libhqr_file_tile_t *libhqr_file_tile_new (void);
-void libhqr_file_tile_post (libhqr_file_tile_t ** file_tile,int numero);
-int libhqr_file_tile_get (libhqr_file_tile_t ** file_tile);
-void libhqr_file_tile_delete (libhqr_file_tile_t ** file_tile);
-
 
 /*
  * function for treewalk
  */
 
-void libhqr_treewalk(libhqr_tree_t *qrtree,int k);
-
+void libhqr_treewalk(const libhqr_tree_t *qrtree,int k);
 
 /*
  * Debugging functions
  */
+
 int  libhqr_tree_check        ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );
 void libhqr_tree_print_dag    ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, char *filename );
 void libhqr_tree_print_type   ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );

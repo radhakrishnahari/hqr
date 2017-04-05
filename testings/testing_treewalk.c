@@ -1,34 +1,42 @@
-/*
- * Copyright (c) 2009-2011 The University of Tennessee and The University
- *                         of Tennessee Research Foundation.  All rights
- *                         reserved.
+/**
  *
- * @precisions normal z -> s d c
+ * @file testing_treewalk.c
+ *
+ * Testing the treewalk algorithm using different kind of matrix
+ *
+ * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Raphael Boucherie
+ * @author Mathieu Faverge
+ * @date 2017-03-21
  *
  */
-
 #include "libhqr.h"
-#include <stdlib.h>
+#include "queue.h"
 #include <stdio.h>
-#include <string.h>
-#include <math.h>
 
-
-
-int main(int argc, char ** argv)
+int
+main(int argc, char ** argv)
 {
-  libhqr_tree_t qrtree;
-  libhqr_tiledesc_t matrix;
-  /*
-   *
-   * Tests for HQR code
-   *
-   */
-  matrix.nodes = 1;
-  matrix.p = 1;
-  matrix.mt = 10;
-  matrix.nt = 13;
-  libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 0, 0, 1, -1, 0, 0);
-  libhqr_treewalk( &qrtree, 0);
-  return 1;
+    libhqr_tree_t qrtree;
+    libhqr_tiledesc_t matrix;
+    int minMN, k, rc ;
+
+    /*
+     * Test treewalk for HQR trees
+     */
+    matrix.nodes = 1;
+    matrix.p = 1;
+    matrix.mt = 4;
+    matrix.nt = 13;
+    libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, -1 , -1 , -1 , -1, 0, 0);
+    minMN = libhqr_imin(matrix.mt, matrix.nt );
+    rc = libhqr_tree_check( &matrix, &qrtree );
+    printf("%d\n", rc);
+    for (k=0; k<minMN; k++) {
+        libhqr_treewalk( &qrtree, k);
+    }
+    libhqr_hqr_finalize( &qrtree );
 }

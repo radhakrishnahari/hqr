@@ -1,17 +1,25 @@
-/*
- * Copyright (c) 2009-2011 The University of Tennessee and The University
- *                         of Tennessee Research Foundation.  All rights
- *                         reserved.
+/**
  *
- * @precisions normal z -> s d c
+ * @file testing_pivgen.c
+ *
+ * Testing file for all combinations of trees.
+ *
+ * @copyright 2010-2017 The University of Tennessee and The University
+ *                      of Tennessee Research Foundation.  All rights
+ *                      reserved.
+ *
+ * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Raphael Boucherie
+ * @author Mathieu Faverge
+ * @date 2017-03-21
  *
  */
-
 #include "libhqr.h"
 #include <stdlib.h>
 #include <stdio.h>
-#include <string.h>
-#include <math.h>
 
 int main(int argc, char ** argv)
 {
@@ -41,7 +49,7 @@ int main(int argc, char ** argv)
     todo += nbtreel * nbM * nbN * (2 * nbA - 1) * (1 +  2 * nbtreeh * nbP);
     /* systolic */
     todo +=  nbM * nbN * nbA * nbP;
-	
+
     /*
      *
      * Tests for HQR code

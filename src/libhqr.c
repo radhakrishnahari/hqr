@@ -1,10 +1,17 @@
-/*
- * Copyright (c) 2010      The University of Tennessee and The University
- *                         of Tennessee Research Foundation.  All rights
- *                         reserved.
+/**
  *
- * @precisions normal z -> s d c
+ * @file libhqr.c
  *
+ * @copyright 2010-2017 The University of Tennessee and The University
+ *                      of Tennessee Research Foundation.  All rights
+ *                      reserved.
+ * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Raphael Boucherie
+ * @author Mathieu Faverge
+ * @date 2017-03-21
  *
  * This file contains all the function to describe the dependencies
  * used in the Xgeqrf_param.jdf file.
@@ -75,9 +82,7 @@
 #include <stdlib.h>
 #include <stdio.h>
 #include <math.h>
-//#if defined(LIBHQR_HAVE_STRING_H)
 #include <string.h>
-//#endif  /* defined(PARSEC_HAVE_STRING_H) */
 
 #define PRINT_PIVGEN 0
 #ifdef PRINT_PIVGEN
