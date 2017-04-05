@@ -33,15 +33,15 @@
  */
 
 void libhqr_treewalk(const libhqr_tree_t *qrtree,int k){
-  int p = qrtree->mt;
-  printf("%d\n" , p);
-  int pivot = 0;
-  printf("%d\n" , qrtree->nextpiv(qrtree, k, pivot, p));
+  int pivot = qrtree->mt;
+  printf("%d\n" , pivot);
+  int p = pivot;
+  printf("%d\n" , qrtree->prevpiv(qrtree, k, pivot, p));
   int a,b;
   libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
   libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
-  while(p = qrtree->nextpiv(qrtree, k, pivot, p)){
-      while(p = qrtree->prevpiv(qrtree, k, pivot, p)){
+  while(p = qrtree->prevpiv(qrtree, k, pivot, p)){
+      while(p = qrtree->nextpiv(qrtree, k, pivot, p)){
           if(qrtree->gettype(qrtree, k, p)){
               libhqr_queue_tile_post(&tt,p);
           }
