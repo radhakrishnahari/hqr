@@ -2,6 +2,8 @@
  *
  * @file queue.h
  *
+ * Queue module for the treewalk algorithm.
+ *
  * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
