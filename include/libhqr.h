@@ -15,10 +15,10 @@
  * @date 2017-03-21
  *
  */
-#include "common.h"
-
 #ifndef _LIBHQR_H_
 #define _LIBHQR_H_
+
+#include "common.h"
 
 BEGIN_C_DECLS
 

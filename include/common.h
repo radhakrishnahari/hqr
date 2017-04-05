@@ -27,8 +27,8 @@
 # define BEGIN_C_DECLS extern "C" {
 # define END_C_DECLS }
 #else
-#define BEGIN_C_DECLS          /* empty */
-#define END_C_DECLS            /* empty */
+# define BEGIN_C_DECLS          /* empty */
+# define END_C_DECLS            /* empty */
 #endif
 
 #endif /* _COMMON_H_ */
