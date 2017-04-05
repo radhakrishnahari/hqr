@@ -1,48 +1,37 @@
 /**
-  *
-  * @file libhqr.h
-  *
-  * PaStiX symbol structure routines
-  *
-  * @copyright 2010-2017 The University of Tennessee and The University
-  *                      of Tennessee Research Foundation.  All rights
-  *                      reserved.
-  *
-  * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
-  *                      Univ. Bordeaux. All rights reserved.
-  *
-  * @version 1.0.0
-  * @author Raphael Boucherie
-  * @author Mathieu Faverge
-  * @date 2017-03-21
-  *
-  **/
+ *
+ * @file libhqr.h
+ *
+ * @copyright 2010-2017 The University of Tennessee and The University
+ *                      of Tennessee Research Foundation.  All rights
+ *                      reserved.
+ *
+ * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Raphael Boucherie
+ * @author Mathieu Faverge
+ * @date 2017-03-21
+ *
+ */
+#include "common.h"
 
 #ifndef _LIBHQR_H_
 #define _LIBHQR_H_
 
-#undef BEGIN_C_DECLS
-#undef END_C_DECLS
-#if defined(c_plusplus) || defined(__cplusplus)
-# define BEGIN_C_DECLS extern "C" {
-# define END_C_DECLS }
-#else
-#define BEGIN_C_DECLS          /* empty */
-#define END_C_DECLS            /* empty */
-#endif
-
 BEGIN_C_DECLS
 
 static inline int libhqr_imin(int a, int b){
-  return (a > b) ? b : a;
+    return (a > b) ? b : a;
 }
 
 static inline int libhqr_imax(int a, int b){
-  return (a > b) ? a : b;
+    return (a > b) ? a : b;
 }
 
 static inline int libhqr_iceil(int a, int b){
-  return (a + b - 1) / b;
+    return (a + b - 1) / b;
 }
 
 /**
@@ -85,18 +74,18 @@ typedef enum libhqr_tree_ {
  * @brief Define the type of factorization to apply: QR or LQ.
  */
 typedef enum libhqr_typefacto_ {
-  LIBHQR_QR = 0,
-  LIBHQR_LQ = 1,
+    LIBHQR_QR = 0,
+    LIBHQR_LQ = 1,
 } libhqr_typefacto_e;
 
 /**
  * @brief Minimal structure to define the shape of the matrix to factorize.
  */
 typedef struct libhqr_tiledesc_s{
-  int mt;    /**< The number of rows of tiles                             */
-  int nt;    /**< The number of columns of tiles                          */
-  int nodes; /**< The number of nodes involved in the data distribution   */
-  int p;     /**< The number of nodes per column in the data distribution */
+    int mt;    /**< The number of rows of tiles                             */
+    int nt;    /**< The number of columns of tiles                          */
+    int nodes; /**< The number of nodes involved in the data distribution   */
+    int p;     /**< The number of nodes per column in the data distribution */
 } libhqr_tiledesc_t;
 
 struct libhqr_tree_s;
@@ -186,18 +175,18 @@ struct libhqr_tree_s {
 };
 
 int  libhqr_systolic_init( libhqr_tree_t *qrtree,
-			    libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-			    int p, int q );
+                           libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+                           int p, int q );
 void libhqr_systolic_finalize( libhqr_tree_t *qrtree );
 
 int  libhqr_svd_init( libhqr_tree_t *qrtree,
-		       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-		       int type_hlvl, int p, int nbcores_per_node, int ratio );
+                      libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+                      int type_hlvl, int p, int nbcores_per_node, int ratio );
 
 int  libhqr_hqr_init( libhqr_tree_t *qrtree,
-		       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-		       int type_llvl, int type_hlvl,
-		       int a, int p, int domino, int tsrr );
+                      libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+                      int type_llvl, int type_hlvl,
+                      int a, int p, int domino, int tsrr );
 void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
 
 /*
