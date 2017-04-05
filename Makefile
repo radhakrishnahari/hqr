@@ -1,12 +1,32 @@
 CC = gcc
-CFLAGS = -Iinclude/ src/*
+CFLAGS = -Iinclude -Wall -g3
 LDFLAGS = -lm
+LIBHQR=src/libhqr.a
 
-testing_pivgen :
-	$(CC) $(CFLAGS) testings/testing_pivgen.c $(LDFLAGS)
+default: testing_pivgen testing_treewalk
 
-testing_treewalk :
-	$(CC) $(CFLAGS) testings/testing_treewalk.c $(LDFLAGS)
+src/libhqr.o: include/common.h include/libhqr.h
+src/libhqr_dbg.o: include/common.h include/libhqr.h
+src/libhqr_systolic.o: include/common.h include/libhqr.h
+src/treewalk.o: include/common.h include/libhqr.h include/queue.h
+
+$(LIBHQR): src/libhqr.o src/libhqr_dbg.o src/libhqr_systolic.o src/treewalk.o
+	ar cr $@ $^
+
+%.o : %.c
+	$(CC) -c $< -o $@ $(CFLAGS)
+
+testing_pivgen : testings/testing_pivgen.o ${LIBHQR}
+	$(CC) -o $@ $^ $(CFLAGS) $(LDFLAGS)
+
+testing_treewalk : testings/testing_treewalk.c ${LIBHQR}
+	$(CC) -o $@ $^ $(CFLAGS) $(LDFLAGS)
 
 clean :
-	rm testing_pivgen testing_treewalk
+	rm -f include/*~
+	rm -f src/*.o src/*~
+	rm -f testings/*.o testings/*~
+
+cleanall: clean
+	rm -f ${LIBHQR}
+	rm -f testing_pivgen testing_treewalk
