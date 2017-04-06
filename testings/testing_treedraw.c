@@ -19,21 +19,20 @@
 #include <string.h>
 #include "libdraw.h"
 
-
-
 int
 main(int argc, char ** argv)
 {
   FILE *tree = fopen("tree.svg","w+");
-  int x,y,x2,y2,i,j;
+  int x,y,w,h,i,j;
+  w = 50;
+  h = 50;
   libhqr_writeheader(tree);
   for (i = 1; i < 5; i++){
       for (j = 1; j < 9; j++){
           x = 100*i;
           y = 100*j;
-          x2 = 10 + x;
-          y2 = 10 + y;
-          libhqr_drawTS(x,y,x2,y2,tree);
+          libhqr_drawline(x,y,w,h,tree);
+          libhqr_drawTS(x,y,w,h,tree);
       }
   }
   libhqr_writeend(tree);
