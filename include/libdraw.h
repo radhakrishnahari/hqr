@@ -1,8 +1,8 @@
 /**
   *
-  * @file libdraw.h - header for all the functions of drawing.
+  * @file libdraw.h
   *
-  * PaStiX symbol structure routines
+  * Header file for all the functions of drawing.
   *
   * @copyright 2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
   *                      Univ. Bordeaux. All rights reserved.
@@ -18,15 +18,7 @@
 #ifndef _LIBDRAW_H_
 #define _LIBDRAW_H_
 
-#undef BEGIN_C_DECLS
-#undef END_C_DECLS
-#if defined(c_plusplus) || defined(__cplusplus)
-# define BEGIN_C_DECLS extern "C" {
-# define END_C_DECLS }
-#else
-#define BEGIN_C_DECLS          /* empty */
-#define END_C_DECLS            /* empty */
-#endif
+#include <common.h>
 
 BEGIN_C_DECLS
 
