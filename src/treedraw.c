@@ -34,10 +34,8 @@ void libhqr_drawTT(int x, int y, int k, FILE *tree){
     if(fprintf(tree,"<rect x=\"%d\" y=\"%d\" width=\"50\" height=\"50\" fill=\"red\" /> \n", x, y) < 0 ) return;
 }
 
-void libhqr_drawTS(int x, int y, FILE *tree){
+void libhqr_drawTS(int x, int y, int x2, int y2, FILE *tree){
     if(fprintf(tree,"<rect x=\"%d\" y=\"%d\" width=\"50\" height=\"50\" fill =\"red\" /> \n", x, y) < 0 ) return;
-    int x2 = (x * 4)/3;
-    int y2 = (y * 4)/3;
     if(fprintf(tree,"<rect x=\"%d\" y=\"%d\" width=\"25\" height=\"25\" fill =\"white\"/> \n", x2, y2) < 0 ) return;
 }
 

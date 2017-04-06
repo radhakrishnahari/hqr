@@ -30,11 +30,9 @@ void libhqr_writeheader(FILE *tree);
 void libhqr_writecss();
 void libhqr_writeend(FILE *tree);
 void libhqr_drawTT(int x, int y, int k, FILE *tree);
-void libhqr_drawTS(int x, int y, FILE *tree);
+void libhqr_drawTS(int x, int y, int x2, int y2, FILE *tree);
 void libhqr_drawline(int x1, int y1, int x2, int y2, FILE *tree);
 
-
-  
 END_C_DECLS
 
 #endif /* _LIBDRAW_H_ */
