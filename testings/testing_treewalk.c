@@ -30,10 +30,7 @@ main(int argc, char ** argv)
     matrix.p     = 1;
     matrix.mt    = 8;
     matrix.nt    = 4;
-    int matrix2[matrix.mt][matrix.nt];
-
     libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, LIBHQR_FIBONACCI_TREE, LIBHQR_FLAT_TREE, 1, 1, 0, 0);
-
     minMN = libhqr_imin(matrix.mt, matrix.nt );
     rc = libhqr_tree_check( &matrix, &qrtree );
     printf("%d\n", rc);
