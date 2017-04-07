@@ -28,6 +28,15 @@ void libhqr_writeheader(FILE *tree){
     if(fprintf(tree, "<svg width=\"2000\" height=\"2000\" version=\"1.1\" \n xmlns=\"http://www.w3.org/2000/svg\">\n") <0) return;
 }
 
+/*
+ * Common prameters to the 2 following functions:
+ *    x - Parameter x for the x-axis
+ *    y - Parameter y for the y-axis
+ *    w - Parameter w for the width
+ *    h - Parameter h for the height
+ *    k - Factorization step for the color
+ */
+
 void libhqr_drawTT(int x, int y, int w, int h, int k, FILE *tree){
     switch (k % 4){
     case 0 :

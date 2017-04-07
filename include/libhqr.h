@@ -196,16 +196,6 @@ void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
 void libhqr_treewalk(const libhqr_tree_t *qrtree,int k);
 
 /*
- * function for treedraw
- */
-void libhqr_writeheader();
-void libhqr_writecss();
-void libhqr_writeend();
-void libhqr_drawTT(int x, int y, int k);
-void libhqr_drawTS(int x, int y);
-void libhqr_drawline(int x1, int y1, int x2, int y2);
-
-/*
  * Debugging functions
  */
 

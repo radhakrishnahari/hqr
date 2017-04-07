@@ -23,7 +23,6 @@ main(int argc, char ** argv)
     libhqr_tree_t qrtree;
     libhqr_tiledesc_t matrix;
     int minMN, k, rc ;
-
     /*
      * Test treewalk for HQR trees
      */
@@ -31,6 +30,7 @@ main(int argc, char ** argv)
     matrix.p = 1;
     matrix.mt = 4;
     matrix.nt = 13;
+    int matrix2[matrix.mt][matrix.nt];
     libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, -1 , -1 , -1 , -1, 0, 0);
     minMN = libhqr_imin(matrix.mt, matrix.nt );
     rc = libhqr_tree_check( &matrix, &qrtree );
