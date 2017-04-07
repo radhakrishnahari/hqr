@@ -20,7 +20,7 @@
 
 BEGIN_C_DECLS
 
-typedef struct libhqr_queue_tile_s{
+typedef struct libhqr_queue_tile_s {
     struct libhqr_queue_tile_s *prev;
     struct libhqr_queue_tile_s *next;
     int numero;
@@ -34,6 +34,11 @@ void libhqr_queue_tile_first (libhqr_queue_tile_t ** queue_tile);
 void libhqr_queue_tile_prev  (libhqr_queue_tile_t ** queue_tile);
 void libhqr_queue_tile_last  (libhqr_queue_tile_t ** queue_tile);
 void libhqr_queue_tile_next  (libhqr_queue_tile_t ** queue_tile);
+
+void libhqr_queue_tile_push  (libhqr_queue_tile_t ** queue_tile, int numero);
+int  libhqr_queue_tile_head  (libhqr_queue_tile_t ** queue_tile);
+int  libhqr_queue_tile_pop   (libhqr_queue_tile_t ** queue_tile);
+void libhqr_queue_tile_delete(libhqr_queue_tile_t ** queue_tile);
 
 END_C_DECLS
 

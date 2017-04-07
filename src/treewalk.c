@@ -16,6 +16,7 @@
 #include "libhqr.h"
 #include "queue.h"
 #include <stdio.h>
+#include <assert.h>
 
 /****************************************************
  *   LIBHQR_TREEWALK
@@ -31,35 +32,50 @@
  *         Factorization step
  *
  */
+void libhqr_treewalk(const libhqr_tree_t *qrtree, int k)
+{
+    int tsid = -1, ttid = -1;
+    int p = k;
+    int pivot = k;
+    libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
+    libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
 
-void libhqr_treewalk(const libhqr_tree_t *qrtree,int k){
-  int pivot = qrtree->mt;
-  printf("%d\n" , pivot);
-  int p = pivot;
-  printf("%d\n" , qrtree->prevpiv(qrtree, k, pivot, p));
-  int a,b;
-  libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
-  libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
-  while(p = qrtree->prevpiv(qrtree, k, pivot, p)){
-      while(p = qrtree->nextpiv(qrtree, k, pivot, p)){
-          if(qrtree->gettype(qrtree, k, p)){
-              libhqr_queue_tile_post(&tt,p);
-          }
-          libhqr_queue_tile_post(&ts, p);
-      }
-      libhqr_queue_tile_last(&ts);
-      libhqr_queue_tile_last(&tt);
-      a = ts->numero;
-      printf("%d\n" , a);
-      b = tt->numero;
-      printf("%d\n" , b);
-      while(a != b){
-          libhqr_queue_tile_get(&ts);
-          libhqr_queue_tile_last(&ts);
-          a = ts->numero;
-          printf("%d\n" , a);
-      }
-      libhqr_queue_tile_last(&tt);
-      libhqr_queue_tile_get(&tt);
-  }
+    libhqr_queue_tile_push(&tt, k);
+
+    while( tt )
+    {
+        /* Stack all elements killed on the way down */
+        p = qrtree->prevpiv(qrtree, k, pivot, p);
+        while( p != qrtree->mt ) {
+            /* If it's a TS tile, or a TT at the bottom of the tree that kills noone */
+            if( (qrtree->gettype(qrtree, k, p) == 0) ||
+                (qrtree->prevpiv(qrtree, k, p, p) != qrtree->mt) )
+            {
+                libhqr_queue_tile_push(&tt,p);
+                printf("PUSH TT: %d\n", p);
+            }
+            libhqr_queue_tile_push(&ts, p);
+            printf("PUSH TS: %d\n", p);
+            p = qrtree->prevpiv(qrtree, k, pivot, p);
+            assert( p != -1 );
+        }
+
+        tsid = libhqr_queue_tile_head(&ts);
+        ttid = libhqr_queue_tile_pop(&tt);
+
+        /* Unstack all element killed by TS, or by TT and already discovered */
+        while(tsid != -1 && tsid != ttid) {
+            printf( "TS=%d, TT=%d\n", tsid, ttid );
+
+            tsid = libhqr_queue_tile_pop(&ts);
+            printf("POP TS: %d\n", tsid);
+            printf("Call function on (%d, %d)\n",
+                   qrtree->currpiv(qrtree, k, tsid), tsid );
+            tsid = libhqr_queue_tile_head(&ts);
+        }
+        pivot = p = ttid;
+    }
+
+    assert(ts == NULL);
+    assert(tt == NULL);
 }
