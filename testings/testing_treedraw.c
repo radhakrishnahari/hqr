@@ -33,7 +33,7 @@ main(int argc, char ** argv)
       for (j = 1; j < 9; j++){
           x = 100*i;
           y = 100*j;
-          libhqr_drawTS(x,y,WIDTH,HEIGHT,1,tree);
+          libhqr_drawTS(x,y,WIDTH,HEIGHT,3,tree);
       }
   }
   libhqr_writeend(tree);

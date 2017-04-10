@@ -9,18 +9,23 @@
   *
   * @version 1.0.0
   * @author Raphael Boucherie
-  * @author Matthieu Faverge
+  * @author Mathieu Faverge
   * @date 2017-04-04
   *
   **/
 
-#include <stdio.h>
 #ifndef _LIBDRAW_H_
 #define _LIBDRAW_H_
 
 #include <common.h>
 
 BEGIN_C_DECLS
+
+/*
+ * Clobal array for color
+ */
+
+extern char *color[4];
 
 /*
  * function for treedraw
