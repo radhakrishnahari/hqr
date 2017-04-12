@@ -29,20 +29,22 @@ main(int argc, char ** argv)
 {
     libhqr_tree_t qrtree;
     libhqr_tiledesc_t matrix;
-    int minMN;
-    libhqr_treedraw_t drawing;
+    int maxMN;
+    int *tiles;
     matrix.nodes = 1;
     matrix.p     = 1;
     matrix.mt    = 8;
     matrix.nt    = 4;
     libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, LIBHQR_BINARY_TREE, LIBHQR_FLAT_TREE, 1, 1, 0, 0);
-    minMN = libhqr_imin(matrix.mt, matrix.nt );
-    drawing.tiles = (int*)malloc(minMN*sizeof(int));
-    drawing.tiles_size = minMN;
+    maxMN = libhqr_imax(matrix.mt, matrix.nt );
+    tiles = (int*)malloc(maxMN*sizeof(int));
+    for ( int i = 0; i < maxMN; i++){
+        tiles[i] = 0;
+    }
     FILE *tree = fopen("tree.svg","w+");
     libhqr_writeheader(tree);
-    libhqr_treewalk(&qrtree, 0);
+    libhqr_treewalk(&qrtree, 0, tiles);
     libhqr_writeend(tree);
-    free(drawing.tiles);
+    free(tree);
     return 1;
 }

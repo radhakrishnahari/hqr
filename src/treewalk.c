@@ -31,15 +31,18 @@
  * @param[in] k
  *         Factorization step
  *
+ * @param[in] tiles
+ *         Table stocking the tiles and their step
+ *
  */
-void libhqr_treewalk(const libhqr_tree_t *qrtree, int k)
+void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles)
 {
     int tsid = -1, ttid = -1;
     int p = k;
     int pivot = k;
     libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
     libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
-
+    int y;
     libhqr_queue_tile_push(&tt, k);
 
     while( tt )
@@ -71,6 +74,9 @@ void libhqr_treewalk(const libhqr_tree_t *qrtree, int k)
             printf("POP TS: %d\n", tsid);
             printf("Call function on (%d, %d)\n",
                    qrtree->currpiv(qrtree, k, tsid), tsid );
+            y = libhqr_imax(tiles[tsid],  tiles[qrtree->currpiv(qrtree, k, tsid)]) + 1;
+            tiles[tsid] = tiles[qrtree->currpiv(qrtree, k, tsid)] = y;
+            printf("Step %d\n", y );
             tsid = libhqr_queue_tile_head(&ts);
         }
         pivot = p = ttid;
