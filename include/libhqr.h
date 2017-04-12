@@ -78,15 +78,6 @@ typedef enum libhqr_typefacto_ {
     LIBHQR_LQ = 1,
 } libhqr_typefacto_e;
 
-/* /\** */
-/*  * @brief Structure for stocking informations in order to draw the tree */
-/*  *\/ */
-/* typedef struct libhqr_treedraw_s{ */
-/*     int k;          /\**< The factorization step for the color *\/ */
-/*     int *tiles;     /\**< Table for tiles                      *\/ */
-/*     int tiles_size; /\**< Size of the table                    *\/ */
-/* } libhqr_treedraw_t; */
-
 /**
  * @brief Minimal structure to define the shape of the matrix to factorize.
  */
