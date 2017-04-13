@@ -23,6 +23,7 @@
 
 #define WIDTH  50
 #define HEIGHT 50
+#define SIZE 100
 
 int
 main(int argc, char ** argv)
@@ -45,25 +46,25 @@ main(int argc, char ** argv)
     libhqr_writeheader(tree);
     for (k = 0; k < 3; k++){
         /* Drawing the horizontal lines */
-        libhqr_treewalk(&qrtree, k, tiles, tree);
+        libhqr_treewalk(&qrtree, k, tiles, tree, SIZE);
         /* Drawing the vertical lines */
         for (i = k; i < maxMN; i++){
             if (i > 0){
-                absciss1 = absciss2 = 100 + 100 * tiles[i];
-                ordinate1 = 100 + 100 * i;
-                ordinate2 = 100 + 100 * (qrtree.currpiv(&qrtree, k, i));
+                absciss1 = absciss2 = SIZE + SIZE * tiles[i];
+                ordinate1 = SIZE + SIZE * i;
+                ordinate2 = SIZE + SIZE * (qrtree.currpiv(&qrtree, k, i));
                 libhqr_drawline(absciss1, ordinate1, absciss2, ordinate2, k, tree);
             }
         }
 
         /* Drawing the rectangles */
         for (i = k + 1; i < maxMN; i++){
-            absciss1 = 75 + 100 * tiles[i];
-            ordinate1 = 75 + 100 * i;
+            absciss1 = ((SIZE * 3) /4) + SIZE * tiles[i];
+            ordinate1 = ((SIZE * 3) /4) + SIZE * i;
             libhqr_drawTS(absciss1, ordinate1, WIDTH, HEIGHT, k, tree);
             j = qrtree.currpiv(&qrtree, k, i);
-            absciss1 = 75 + 100 * tiles[i];
-            ordinate1 = 75 + 100 * j;
+            absciss1 = ((SIZE * 3) /4) + SIZE * tiles[i];
+            ordinate1 = ((SIZE * 3) /4) + SIZE * j;
             libhqr_drawTT(absciss1, ordinate1, WIDTH, HEIGHT, k, tree);
         }
     }
