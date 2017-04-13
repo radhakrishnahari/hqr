@@ -70,5 +70,6 @@ main(int argc, char ** argv)
     libhqr_writeend(tree);
     libhqr_hqr_finalize( &qrtree );
     free(tiles);
+    fclose(tree);
     return 1;
 }
