@@ -19,6 +19,7 @@
 #define _LIBHQR_H_
 
 #include "common.h"
+#include <stdio.h>
 
 BEGIN_C_DECLS
 
@@ -193,7 +194,7 @@ void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
  * function for treewalk
  */
 
-void libhqr_treewalk(const libhqr_tree_t *qrtree,int k, int *tiles);
+void libhqr_treewalk(const libhqr_tree_t *qrtree,int k, int *tiles, FILE *tree);
 
 /*
  * Debugging functions

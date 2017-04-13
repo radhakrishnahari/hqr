@@ -14,6 +14,7 @@
  *
  */
 #include "libhqr.h"
+#include "libdraw.h"
 #include "queue.h"
 #include <stdio.h>
 #include <assert.h>
@@ -35,14 +36,14 @@
  *         Table stocking the tiles and their step
  *
  */
-void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles)
+void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles, FILE *tree)
 {
     int tsid = -1, ttid = -1;
     int p = k;
     int pivot = k;
     libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
     libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
-    int y;
+    int y, ordinate1, ordinate2, ordinate3, ordinate4, absciss1, absciss2, absciss3, absciss4;
     libhqr_queue_tile_push(&tt, k);
 
     while( tt )
@@ -74,9 +75,18 @@ void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles)
             printf("POP TS: %d\n", tsid);
             printf("Call function on (%d, %d)\n",
                    qrtree->currpiv(qrtree, k, tsid), tsid );
+            /* Drawing the horizontal lines */
+            ordinate1 = ordinate2 = 100 + 100 * tsid;
+            ordinate3 = ordinate4 = 100 + 100 * qrtree->currpiv(qrtree, k, tsid);
+            absciss1 = 100 + 100 * tiles[tsid];
+            absciss3 = 100 + 100 * tiles[qrtree->currpiv(qrtree, k, tsid)];
+            /* Increasing the step */
             y = libhqr_imax(tiles[tsid],  tiles[qrtree->currpiv(qrtree, k, tsid)]) + 1;
             tiles[tsid] = tiles[qrtree->currpiv(qrtree, k, tsid)] = y;
-            printf("Step %d\n", y );
+            absciss2 = 100 +100 * tiles[tsid];
+            absciss4 = 100 + 100 * tiles[qrtree->currpiv(qrtree, k, tsid)];
+            libhqr_drawline( absciss1, ordinate1, absciss2, ordinate2, k, tree);
+            libhqr_drawline( absciss3, ordinate3, absciss4, ordinate4, k, tree);
             tsid = libhqr_queue_tile_head(&ts);
         }
         pivot = p = ttid;

@@ -25,6 +25,7 @@ main(int argc, char ** argv)
     libhqr_tiledesc_t matrix;
     int *tiles;
     int maxMN, rc ;
+    FILE *tree = fopen("tree.svg","w+");
     /*
      * Test treewalk for HQR trees
      */
@@ -40,7 +41,7 @@ main(int argc, char ** argv)
     }
     rc = libhqr_tree_check( &matrix, &qrtree );
     printf("%d\n", rc);
-    libhqr_treewalk( &qrtree, 0, tiles);
+    libhqr_treewalk( &qrtree, 0, tiles, tree);
     libhqr_hqr_finalize( &qrtree );
     free(tiles);
 }

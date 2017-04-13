@@ -43,17 +43,11 @@ main(int argc, char ** argv)
     }
     FILE *tree = fopen("tree.svg","w+");
     libhqr_writeheader(tree);
-    for (k = 0; k < 2; k++){
-        libhqr_treewalk(&qrtree, k, tiles);
+    for (k = 0; k < 3; k++){
+        libhqr_treewalk(&qrtree, k, tiles, tree);
 
-        /* Drawing the lines */
-        for (i = 0; i < maxMN; i++){
-            /* Drawing the horizontal line */
-            x1 = 100;
-            y1 = y2 = 100 + 100 * i;
-            x2 = 100 + 100*tiles[i];
-            libhqr_drawline(x1, y1, x2, y2, k, tree);
-            /* Drawing the vertical line */
+        /* Drawing the vertical lines */
+        for (i = k; i < maxMN; i++){
             if (i > 0){
                 x1 = x2 = 100 + 100 * tiles[i];
                 y1 = 100 + 100 * i;
@@ -63,25 +57,14 @@ main(int argc, char ** argv)
         }
 
         /* Drawing the rectangles */
-        for (i = 1; i < maxMN; i++){
-            if(qrtree.gettype(&qrtree, k, i) == 0){
-                x1 = 75 + 100 * tiles[i];
-                y1 = 75 + 100 * i;
-                libhqr_drawTS(x1, y1, WIDTH, HEIGHT, k, tree);
-                j = qrtree.currpiv(&qrtree, k, i);
-                x1 = 75 + 100 * tiles[i];
-                y1 = 75 + 100 * j;
-                libhqr_drawTT(x1, y1, WIDTH, HEIGHT, k, tree);
-            }
-            else {
-                x1 = 75 + 100 * tiles[i];
-                y1 = 75 + 100 * i;
-                libhqr_drawTS(x1, y1, WIDTH, HEIGHT, k, tree);
-                j = qrtree.currpiv(&qrtree, k, i);
-                x1 = 75 + 100 * tiles[i];
-                y1 = 75 + 100 * j;
-                libhqr_drawTT(x1, y1, WIDTH, HEIGHT, k, tree);
-            }
+        for (i = k + 1; i < maxMN; i++){
+            x1 = 75 + 100 * tiles[i];
+            y1 = 75 + 100 * i;
+            libhqr_drawTS(x1, y1, WIDTH, HEIGHT, k, tree);
+            j = qrtree.currpiv(&qrtree, k, i);
+            x1 = 75 + 100 * tiles[i];
+            y1 = 75 + 100 * j;
+            libhqr_drawTT(x1, y1, WIDTH, HEIGHT, k, tree);
         }
     }
     libhqr_writeend(tree);
