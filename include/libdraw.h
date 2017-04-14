@@ -31,11 +31,11 @@ extern char *color[4];
  * function for treedraw
  */
 
-void libhqr_writeheader(FILE *tree);
-void libhqr_writeend(FILE *tree);
-void libhqr_drawTT(int x, int y, int w, int h, int k, FILE *tree);
-void libhqr_drawTS(int x, int y, int w, int h, int k, FILE *tree);
-void libhqr_drawline(int x1, int y1, int x2, int y2, int k, FILE *tree);
+void libhqr_writeheader(FILE *file);
+void libhqr_writeend(FILE *file);
+void libhqr_drawTT(int x, int y, int w, int h, int k, FILE *file);
+void libhqr_drawTS(int x, int y, int w, int h, int k, FILE *file);
+void libhqr_drawline(int x1, int y1, int x2, int y2, int k, FILE *file);
 
 END_C_DECLS
 

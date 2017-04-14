@@ -19,27 +19,37 @@
 #include <stdio.h>
 #include <assert.h>
 
-void draw_horizontal_line(int pivot, int k, FILE *tree,int size, int *tiles, int killed){
+/*
+ * Common prameters to the 2 following functions:
+ *    k     - Factorization step for the color
+ *    p     - annihilator
+ *    m     - tile eliminated
+ *    file  - File where the lines are drawn
+ *    size  - Size parameter of the drawing
+ *    tiles - table stocking the tiles
+ */
+
+void draw_horizontal_line(int k, int p, int m, int *tiles, FILE *file, int size){
     int y, ordinate1, ordinate2, absciss1, absciss2, absciss3, absciss4;
-    ordinate1 =  size + size * killed;
-    ordinate2  = size + size * pivot;
-    absciss1 = (size + (size / 4)) + size * tiles[killed];
-    absciss3 = (size + (size / 4)) + size * tiles[pivot];
+    ordinate1 =  size + size * m;
+    ordinate2  = size + size * p;
+    absciss1 = (size + (size / 4)) + size * tiles[m];
+    absciss3 = (size + (size / 4)) + size * tiles[p];
     /* Increasing the step */
-    y = libhqr_imax(tiles[killed],  tiles[pivot]) + 1;
-    tiles[killed] = tiles[pivot] = y;
-    absciss2 = (size + (size / 4)) + size * tiles[killed];
-    absciss4 = (size + (size / 4)) + size * tiles[pivot];
-    libhqr_drawline( absciss1, ordinate1, absciss2, ordinate1, k, tree);
-    libhqr_drawline( absciss3, ordinate2, absciss4, ordinate2, k, tree);
+    y = libhqr_imax(tiles[m],  tiles[p]) + 1;
+    tiles[m] = tiles[p] = y;
+    absciss2 = (size + (size / 4)) + size * tiles[m];
+    absciss4 = (size + (size / 4)) + size * tiles[p];
+    libhqr_drawline( absciss1, ordinate1, absciss2, ordinate1, k, file);
+    libhqr_drawline( absciss3, ordinate2, absciss4, ordinate2, k, file);
 }
 
-void draw_vertical_line(int pivot, int k, FILE *tree,int size, int *tiles, int killed){
+void draw_vertical_line(int k, int p, int m, int *tiles, FILE *file, int size){
     int absciss, ordinate1, ordinate2;
-    absciss = size + size * tiles[killed];
-    ordinate1 = size + size * killed;
-    ordinate2 = size + size * pivot;
-    libhqr_drawline(absciss, ordinate1, absciss, ordinate2, k, tree);
+    absciss = size + size * tiles[m];
+    ordinate1 = size + size * m;
+    ordinate2 = size + size * p;
+    libhqr_drawline(absciss, ordinate1, absciss, ordinate2, k, file);
 }
 
 /****************************************************
@@ -58,14 +68,14 @@ void draw_vertical_line(int pivot, int k, FILE *tree,int size, int *tiles, int k
  * @param[in] tiles
  *         Table stocking the tiles and their step
  *
- * @param[in] tree
+ * @param[in] file
  *         File where the tree is drawn
  *
  * @param[in] size
  *         Paramter for the size of the drawing
  *
  */
-void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles, FILE *tree, int size)
+void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles, FILE *file, int size)
 {
     int tsid = -1, ttid = -1;
     int p = k;
@@ -103,8 +113,8 @@ void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles, FILE *tree,
             printf("POP TS: %d\n", tsid);
             printf("Call function on (%d, %d)\n",
                    qrtree->currpiv(qrtree, k, tsid), tsid );
-            draw_horizontal_line(qrtree->currpiv(qrtree, k, tsid), k, tree, size, tiles, tsid);
-            draw_vertical_line(qrtree->currpiv(qrtree, k, tsid), k, tree, size, tiles, tsid);
+            draw_horizontal_line(k, qrtree->currpiv(qrtree, k, tsid), tsid, tiles, file, size);
+            draw_vertical_line(k, qrtree->currpiv(qrtree, k, tsid), tsid, tiles, file, size);
             tsid = libhqr_queue_tile_head(&ts);
         }
         pivot = p = ttid;
