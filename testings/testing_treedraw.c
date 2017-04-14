@@ -17,25 +17,21 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 #include "libdraw.h"
-
-#define WIDTH  50
-#define HEIGHT 50
+#include "libhqr.h"
 
 int
 main(int argc, char ** argv)
 {
-  FILE *tree = fopen("tree.svg","w+");
-  int x,y,i,j;
-  libhqr_writeheader(tree);
-  libhqr_drawline(125,100,125,800,tree);
-  for (i = 1; i < 5; i++){
-      for (j = 1; j < 9; j++){
-          x = 100*i;
-          y = 100*j;
-          libhqr_drawTS(x,y,WIDTH,HEIGHT,3,tree);
-      }
-  }
-  libhqr_writeend(tree);
-  return 1;
+    libhqr_tree_t qrtree;
+    libhqr_tiledesc_t matrix;
+    matrix.nodes = 1;
+    matrix.p     = 1;
+    matrix.mt    = 16;
+    matrix.nt    = 4;
+    libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, LIBHQR_BINARY_TREE, LIBHQR_FLAT_TREE, 1, 2, 0, 0);
+    libhqr_print_tree( &qrtree, &matrix);
+    libhqr_hqr_finalize( &qrtree );
+    return 1;
 }

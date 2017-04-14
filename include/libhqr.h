@@ -19,6 +19,7 @@
 #define _LIBHQR_H_
 
 #include "common.h"
+#include <stdio.h>
 
 BEGIN_C_DECLS
 
@@ -190,10 +191,14 @@ int  libhqr_hqr_init( libhqr_tree_t *qrtree,
 void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
 
 /*
- * function for treewalk
+ * function for drawing the tree
  */
 
-void libhqr_treewalk(const libhqr_tree_t *qrtree,int k);
+void libhqr_treewalk(const libhqr_tree_t *qrtree,int k, int *tiles, FILE *file);
+void draw_rectangle(int k, int p, int m, int *tiles, FILE *file);
+void draw_horizontal_line(int k, int p, int m, int *tiles, FILE *file);
+void draw_vertical_line(int k, int p, int m, int *tiles, FILE *file);
+void libhqr_print_tree(const libhqr_tree_t *qrtree, libhqr_tiledesc_t *matrix);
 
 /*
  * Debugging functions
