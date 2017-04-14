@@ -18,6 +18,9 @@
 #define _LIBDRAW_H_
 
 #include <common.h>
+#define WIDTH  50
+#define HEIGHT 50
+#define SIZE 100
 
 BEGIN_C_DECLS
 

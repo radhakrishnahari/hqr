@@ -21,16 +21,12 @@
 #include "libdraw.h"
 #include "libhqr.h"
 
-#define WIDTH  50
-#define HEIGHT 50
-#define SIZE 100
-
 int
 main(int argc, char ** argv)
 {
     libhqr_tree_t qrtree;
     libhqr_tiledesc_t matrix;
-    int maxMN, absciss1, ordinate1, k, i, j;
+    int maxMN, k, i;
     int *tiles;
     matrix.nodes = 1;
     matrix.p     = 1;
@@ -46,25 +42,10 @@ main(int argc, char ** argv)
     libhqr_writeheader(tree);
     for (k = 0; k < 3; k++){
         /* Drawing the lines */
-        libhqr_treewalk(&qrtree, k, tiles, tree, SIZE);
+        libhqr_treewalk(&qrtree, k, tiles, tree);
         /* Drawing the rectangles */
         for (i = k + 1; i < maxMN; i++){
-            if(qrtree.gettype(&qrtree, k, i) == 0){
-                absciss1 = ((SIZE * 3) /4) + SIZE * tiles[i];
-                ordinate1 = ((SIZE * 3) /4) + SIZE * i;
-                libhqr_drawTS(absciss1, ordinate1, WIDTH, HEIGHT, k, tree);
-                j = qrtree.currpiv(&qrtree, k, i);
-                ordinate1 = ((SIZE * 3) /4) + SIZE * j;
-                libhqr_drawTT(absciss1, ordinate1, WIDTH, HEIGHT, k, tree);
-            }
-            else {
-                absciss1 = ((SIZE * 3) /4) + SIZE * tiles[i];
-                ordinate1 = ((SIZE * 3) /4) + SIZE * i;
-                libhqr_drawTS(absciss1, ordinate1, WIDTH, HEIGHT, k, tree);
-                j = qrtree.currpiv(&qrtree, k, i);
-                ordinate1 = ((SIZE * 3) /4) + SIZE * j;
-                libhqr_drawTT(absciss1, ordinate1, WIDTH, HEIGHT, k, tree);
-            }
+            draw_rectangle(k, qrtree.currpiv(&qrtree, k, i), i, tiles, tree);
         }
     }
     libhqr_writeend(tree);
