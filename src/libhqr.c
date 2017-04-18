@@ -2740,3 +2740,15 @@ libhqr_svd_init( libhqr_tree_t *qrtree,
     return 0;
 }
 
+void libhqr_tile_init(const libhqr_tree_t *qrtree, int k, libhqr_tileinfo_t *tiles){
+    int i, maxMN;
+    maxMN = libhqr_imax(qrtree->nt, qrtree->mt);
+    for (i = 0; i < maxMN; i++){
+        tiles[i].first_nextpiv = qrtree->nextpiv(qrtree, k, i, qrtree->mt);
+        tiles[i].first_prevpiv = qrtree->prevpiv(qrtree, k, i, i);
+        tiles[i].type = qrtree->gettype(qrtree, k, i);
+        tiles[i].currpiv = qrtree->currpiv(qrtree, k, i);
+        printf("Info on tiles %d on step %d :\n first_nextpiv = %d\n first_prevpiv = %d\n currpiv = %d\n",
+               i, k, tiles[i].first_nextpiv, tiles[i].first_prevpiv, tiles[i].currpiv);
+    }
+}

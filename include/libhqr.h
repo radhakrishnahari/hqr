@@ -95,7 +95,7 @@ typedef struct libhqr_tiledesc_s{
 
 typedef struct libhqr_tileinfo_s{
     int type;
-    int *currpiv;
+    int currpiv;
     int *nextpiv;
     int *prevpiv;
     int first_nextpiv;
@@ -212,6 +212,12 @@ void draw_rectangle(int k, int p, int m, int *tiles, FILE *file);
 void draw_horizontal_line(int k, int p, int m, int *tiles, FILE *file);
 void draw_vertical_line(int k, int p, int m, int *tiles, FILE *file);
 void libhqr_print_tree(const libhqr_tree_t *qrtree, libhqr_tiledesc_t *matrix);
+
+/*
+ * functions for stocking the information of each tile
+ */
+
+void libhqr_tile_init(const libhqr_tree_t *qrtree, int k, libhqr_tileinfo_t *tiles);
 
 /*
  * Debugging functions
