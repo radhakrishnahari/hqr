@@ -89,19 +89,6 @@ typedef struct libhqr_tiledesc_s{
     int p;     /**< The number of nodes per column in the data distribution */
 } libhqr_tiledesc_t;
 
-/**
- * @brief Minimal structure for stocking info of each tile
- */
-
-typedef struct libhqr_tileinfo_s{
-    int type;
-    int currpiv;
-    int *nextpiv;
-    int *prevpiv;
-    int first_nextpiv;
-    int first_prevpiv;
-} libhqr_tileinfo_t;
-
 struct libhqr_tree_s;
 typedef struct libhqr_tree_s libhqr_tree_t;
 
@@ -185,6 +172,7 @@ struct libhqr_tree_s {
     int a;
     /** Size of highest level tree (distributed one) */
     int p;
+    int domino;
     void *args;
 };
 
@@ -212,12 +200,6 @@ void draw_rectangle(int k, int p, int m, int *tiles, FILE *file);
 void draw_horizontal_line(int k, int p, int m, int *tiles, FILE *file);
 void draw_vertical_line(int k, int p, int m, int *tiles, FILE *file);
 void libhqr_print_tree(const libhqr_tree_t *qrtree, libhqr_tiledesc_t *matrix);
-
-/*
- * functions for stocking the information of each tile
- */
-
-void libhqr_tile_init(const libhqr_tree_t *qrtree, int k, libhqr_tileinfo_t *tiles);
 
 /*
  * Debugging functions
