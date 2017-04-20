@@ -190,6 +190,7 @@ int  libhqr_hqr_init( libhqr_tree_t *qrtree,
                       int type_llvl, int type_hlvl,
                       int a, int p, int domino, int tsrr );
 void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
+void libhqr_matrix_finalize(libhqr_tree_t *qrtree);
 
 /*
  * function for drawing the tree
