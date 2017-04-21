@@ -18,20 +18,23 @@
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
+#include <assert.h>
 #include "libhqr.h"
 
 int
 main(int argc, char ** argv)
 {
+    int rc;
     libhqr_tree_t qrtree;
     libhqr_tiledesc_t matrix;
-    libhqr_tileinfo_t *tiles;
+
+    memset( &qrtree, 0xdeadbeef, sizeof(libhqr_tree_t) );
     matrix.nodes = 1;
-    matrix.p     = 1;
-    matrix.mt    = 3;
+    matrix.p     = 3;
+    matrix.mt    = 1;
     matrix.nt    = 1;
-    libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, LIBHQR_BINARY_TREE, LIBHQR_FLAT_TREE, 1, 2, 0, 0);
+    libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 0, 0, 1, 3, 0, 0);
+    rc = libhqr_tree_check( &matrix, &qrtree );
     libhqr_hqr_finalize( &qrtree );
-    free(tiles);
     return 1;
 }
