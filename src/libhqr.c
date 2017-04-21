@@ -206,8 +206,13 @@ static int rdmtx_gettype(const libhqr_tree_t *qrtree, int k, int m){
 }
 
 static int rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m){
-    int id;
+    int id, perm_m, p, a;
     libhqr_tileinfo_t *arg = (libhqr_tileinfo_t*)(qrtree->args);
+    perm_m = hqr_getinvperm( qrtree, k, m );
+    p = qrtree->p;
+    a = qrtree->a;
+    myassert( (p==1) || (perm_m / (p*a)) == (m / (p*a)) );
+    myassert( (p==1) || (perm_m % p) == (m % p) );
     id = (k * qrtree->mt) + m;
     return arg[id].currpiv;
 }
@@ -218,10 +223,15 @@ static int rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m){
  */
 
 static int rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
-    int id;
+    int id, om, op;
     libhqr_tileinfo_t *arg = (libhqr_tileinfo_t*)(qrtree->args);
+    int gmt = qrtree->mt;
+    om = m;
+    op = p;
+    m = hqr_getinvperm( qrtree, k, om);
+    p = hqr_getinvperm( qrtree, k, op);
     myassert( m > p && p >= k );
-    myassert( m == qrtree->mt || p == rdmtx_currpiv( qrtree, k, m ) );
+    myassert( m == gmt || op == rdmtx_currpiv( qrtree, k, om ) );
     if(m == qrtree->mt){
         id = (k * qrtree->mt) + p;
         return arg[id].first_nextpiv;
@@ -233,17 +243,23 @@ static int rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
 }
 
 static int rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
-    int id;
+    int id, om, op;
     libhqr_tileinfo_t *arg = (libhqr_tileinfo_t*)(qrtree->args);
-    myassert( m >= p && p >= k && m < qrtree->mt );
-    myassert( m == p || p == rdmtx_currpiv( qrtree, k, m ) );
+    int gmt = qrtree->mt;
+    om = m;
+    op = p;
+    m = hqr_getinvperm( qrtree, k, om );
+    p = hqr_getinvperm( qrtree, k, op );
+    myassert( m >= p && p >= k && m < gmt );
+    myassert( m == p || op == rdmtx_currpiv( qrtree, k, om ) );
+
     if(m == p){
         id = (k * qrtree->mt) + p;
         return arg[id].first_prevpiv;
     }
     else{
         id = (k * qrtree->mt) + m;
-        return arg[id].nextpiv;
+        return arg[id].prevpiv;
     }
 }
 /****************************************************
@@ -377,10 +393,9 @@ static int hqr_geti( const libhqr_tree_t *qrtree, int k, int m )
  *      3 - if m is reduced in distributed
  */
 static int hqr_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
-    hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
     int a = qrtree->a;
     int p = qrtree->p;
-    int domino = arg->domino;
+    int domino = qrtree->domino;
 
     int lm = hqr_getinvperm( qrtree, k, m );
     myassert( lm >= k );
@@ -1342,7 +1357,7 @@ static int hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
     int lm, rank;
     int a = qrtree->a;
     int p = qrtree->p;
-    int domino = arg->domino;
+    int domino = qrtree->domino;
     int gmt = qrtree->mt;
 
     perm_m = hqr_getinvperm( qrtree, k, m );
@@ -1889,7 +1904,7 @@ libhqr_hqr_init( libhqr_tree_t *qrtree,
     }
     if ((trans != LIBHQR_QR) &&
         (trans != LIBHQR_LQ)) {
-      fprintf(stderr, "libhqr_hqr_ini, illegal value of trans");
+      fprintf(stderr, "libhqr_hqr_init, illegal value of trans");
       return -2;
     }
     if (A == NULL) {
@@ -2838,6 +2853,7 @@ void libhqr_matrix_init(libhqr_tree_t *qrtree, const libhqr_tree_t *qrtree_init)
             tile_id = (k * qrtree->mt) + i;
 
             arg[tile_id].type    = qrtree_init->gettype(qrtree_init, k, i);
+            assert( (i < k) || (arg[tile_id].type >= 0) );
             arg[tile_id].currpiv = qrtree_init->currpiv(qrtree_init, k, i);
             p = arg[tile_id].currpiv;
             arg[tile_id].first_nextpiv = qrtree_init->nextpiv(qrtree_init, k, i, qrtree->mt);

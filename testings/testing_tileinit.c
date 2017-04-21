@@ -28,11 +28,9 @@ main(int argc, char ** argv)
     libhqr_tileinfo_t *tiles;
     matrix.nodes = 1;
     matrix.p     = 1;
-    matrix.mt    = 16;
-    matrix.nt    = 4;
-    tiles = (libhqr_tileinfo_t*)malloc(matrix.mt*sizeof(libhqr_tileinfo_t));
+    matrix.mt    = 3;
+    matrix.nt    = 1;
     libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, LIBHQR_BINARY_TREE, LIBHQR_FLAT_TREE, 1, 2, 0, 0);
-    libhqr_tile_init(&qrtree, 0, tiles);
     libhqr_hqr_finalize( &qrtree );
     free(tiles);
     return 1;
