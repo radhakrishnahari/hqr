@@ -108,15 +108,6 @@ struct hqr_args_s {
     int *perm;
 };
 
-typedef struct libhqr_tileinfo_s{
-    int type;
-    int currpiv;
-    int nextpiv;
-    int prevpiv;
-    int first_nextpiv;
-    int first_prevpiv;
-} libhqr_tileinfo_t;
-
 struct hqr_subpiv_s {
     /**
      * currpiv
@@ -179,14 +170,6 @@ static void hqr_low_greedy_init(   hqr_subpiv_t *arg, int minMN);
 static void hqr_low_binary_init(   hqr_subpiv_t *arg);
 static void hqr_low_fibonacci_init(hqr_subpiv_t *arg, int minMN);
 
-/* Stocking matrix info */
-void libhqr_matrix_init(libhqr_tree_t *qrtree, const libhqr_tree_t *qrtree_init);
-
-/* Function for getting the info on the matrix*/
-static int rdmtx_gettype(const libhqr_tree_t *qrtree, int k, int m);
-static int rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m);
-static int rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m);
-static int rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m);
 
 /****************************************************
  * Reading functions
@@ -198,14 +181,14 @@ static int rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m);
  *    m      - line anhilated
  */
 
-static int rdmtx_gettype(const libhqr_tree_t *qrtree, int k, int m){
+int  rdmtx_gettype(const libhqr_tree_t *qrtree, int k, int m){
     int id;
     libhqr_tileinfo_t *arg = (libhqr_tileinfo_t*)(qrtree->args);
     id = (k * qrtree->mt) + m;
     return arg[id].type;
 }
 
-static int rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m){
+int rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m){
     int id, perm_m, p, a;
     libhqr_tileinfo_t *arg = (libhqr_tileinfo_t*)(qrtree->args);
     perm_m = m;
@@ -222,7 +205,7 @@ static int rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m){
  *    p - line used as pivot
  */
 
-static int rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
+int rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     int id;
     libhqr_tileinfo_t *arg = (libhqr_tileinfo_t*)(qrtree->args);
     int gmt = qrtree->mt;
@@ -238,7 +221,7 @@ static int rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     }
 }
 
-static int rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
+int rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     int id;
     libhqr_tileinfo_t *arg = (libhqr_tileinfo_t*)(qrtree->args);
     int gmt = qrtree->mt;
@@ -2732,6 +2715,7 @@ libhqr_svd_init( libhqr_tree_t *qrtree,
 {
     int low_mt, minMN, a = -1;
     hqr_args_t *arg;
+    libhqr_tree_t qrtree_init;
 
     if (qrtree == NULL) {
         fprintf(stderr,"libhqr_svd_init, illegal value of qrtree");
@@ -2750,72 +2734,93 @@ libhqr_svd_init( libhqr_tree_t *qrtree,
     /* Compute parameters */
     p = libhqr_imax( p, 1 );
 
+    /* Create a temporary qrtree structure based on the functions */
+    {
+        qrtree_init.getnbgeqrf = svd_getnbgeqrf;
+        qrtree_init.getm       = svd_getm;
+        qrtree_init.geti       = svd_geti;
+        qrtree_init.gettype    = svd_gettype;
+        qrtree_init.currpiv    = svd_currpiv;
+        qrtree_init.nextpiv    = svd_nextpiv;
+        qrtree_init.prevpiv    = svd_prevpiv;
+
+        qrtree_init.mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
+        qrtree_init.nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
+
+        qrtree_init.a    = a;
+        qrtree_init.p    = p;
+        qrtree_init.args = NULL;
+
+        arg = (hqr_args_t*) malloc( sizeof(hqr_args_t) );
+        arg->domino = 0;
+        arg->tsrr = 0;
+        arg->perm = NULL;
+
+        arg->llvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
+        arg->hlvl = NULL;
+
+        minMN = libhqr_imin(A->mt, A->nt);
+        low_mt = (qrtree_init.mt + p - 1) / ( p );
+
+        arg->llvl->minMN  = minMN;
+        arg->llvl->ldd    = low_mt;
+        arg->llvl->a      = a;
+        arg->llvl->p      = p;
+        arg->llvl->domino = 0;
+
+        svd_low_adaptiv_init(arg->llvl, qrtree_init.mt, qrtree_init.nt,
+                             nbthread_per_node * (A->nodes / p), ratio );
+
+        if ( p > 1 ) {
+            arg->hlvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
+
+            arg->llvl->minMN  = minMN;
+            arg->hlvl->ldd    = qrtree_init.mt;
+            arg->hlvl->a      = a;
+            arg->hlvl->p      = p;
+            arg->hlvl->domino = 0;
+
+            switch( type_hlvl ) {
+            case LIBHQR_FLAT_TREE :
+                hqr_high_flat_init(arg->hlvl);
+                break;
+            case LIBHQR_GREEDY_TREE :
+                hqr_high_greedy_init(arg->hlvl, minMN);
+                break;
+            case LIBHQR_GREEDY1P_TREE :
+                hqr_high_greedy1p_init(arg->hlvl);
+                break;
+            case LIBHQR_BINARY_TREE :
+                hqr_high_binary_init(arg->hlvl);
+                break;
+            case LIBHQR_FIBONACCI_TREE :
+                hqr_high_fibonacci_init(arg->hlvl);
+                break;
+            default:
+                hqr_high_fibonacci_init(arg->hlvl);
+            }
+        }
+
+        qrtree_init.args = (void*)arg;
+        hqr_genperm( &qrtree_init );
+    }
+
+    /* Initialize the final QR tree */
+    memcpy( qrtree, &qrtree_init, sizeof(libhqr_tree_t) );
     qrtree->getnbgeqrf = svd_getnbgeqrf;
     qrtree->getm       = svd_getm;
     qrtree->geti       = svd_geti;
-    qrtree->gettype    = svd_gettype;
-    qrtree->currpiv    = svd_currpiv;
-    qrtree->nextpiv    = svd_nextpiv;
-    qrtree->prevpiv    = svd_prevpiv;
+    qrtree->gettype    = rdmtx_gettype;
+    qrtree->currpiv    = rdmtx_currpiv;
+    qrtree->nextpiv    = rdmtx_nextpiv;
+    qrtree->prevpiv    = rdmtx_prevpiv;
+    qrtree->args       = malloc( qrtree->mt * qrtree->nt * sizeof(libhqr_tileinfo_t) );
 
-    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
-    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
+    /* Initialize the matrix */
+    libhqr_matrix_init(qrtree, &qrtree_init);
 
-    qrtree->a    = a;
-    qrtree->p    = p;
-    qrtree->args = NULL;
-
-    arg = (hqr_args_t*) malloc( sizeof(hqr_args_t) );
-    arg->domino = 0;
-    arg->tsrr = 0;
-    arg->perm = NULL;
-
-    arg->llvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
-    arg->hlvl = NULL;
-
-    minMN = libhqr_imin(A->mt, A->nt);
-    low_mt = (qrtree->mt + p - 1) / ( p );
-
-    arg->llvl->minMN  = minMN;
-    arg->llvl->ldd    = low_mt;
-    arg->llvl->a      = a;
-    arg->llvl->p      = p;
-    arg->llvl->domino = 0;
-
-    svd_low_adaptiv_init(arg->llvl, qrtree->mt, qrtree->nt,
-                         nbthread_per_node * (A->nodes / p), ratio );
-
-    if ( p > 1 ) {
-        arg->hlvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
-
-        arg->llvl->minMN  = minMN;
-        arg->hlvl->ldd    = qrtree->mt;
-        arg->hlvl->a      = a;
-        arg->hlvl->p      = p;
-        arg->hlvl->domino = 0;
-
-        switch( type_hlvl ) {
-        case LIBHQR_FLAT_TREE :
-            hqr_high_flat_init(arg->hlvl);
-            break;
-        case LIBHQR_GREEDY_TREE :
-            hqr_high_greedy_init(arg->hlvl, minMN);
-            break;
-        case LIBHQR_GREEDY1P_TREE :
-            hqr_high_greedy1p_init(arg->hlvl);
-            break;
-        case LIBHQR_BINARY_TREE :
-            hqr_high_binary_init(arg->hlvl);
-            break;
-        case LIBHQR_FIBONACCI_TREE :
-            hqr_high_fibonacci_init(arg->hlvl);
-            break;
-        default:
-            hqr_high_fibonacci_init(arg->hlvl);
-        }
-    }
-
-    qrtree->args = (void*)arg;
+    /* Free the initial qrtree */
+    libhqr_hqr_finalize( &qrtree_init );
 
     return 0;
 }

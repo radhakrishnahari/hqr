@@ -19,6 +19,7 @@
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include <string.h>
 
 #define PRINT_PIVGEN 0
 #ifdef PRINT_PIVGEN
@@ -352,6 +353,8 @@ libhqr_systolic_init( libhqr_tree_t *qrtree,
 		       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
 		       int p, int q )
 {
+    libhqr_tree_t qrtree_init;
+
     if (qrtree == NULL) {
 	fprintf(stderr, "libhqr_systolic_init, illegal value of qrtree");
 	return -1;
@@ -374,20 +377,39 @@ libhqr_systolic_init( libhqr_tree_t *qrtree,
 	return -5;
     }
 
+    /* Create a temporary qrtree structure based on the functions */
+    {
+        qrtree_init.getnbgeqrf = systolic_getnbgeqrf;
+        qrtree_init.getm       = systolic_getm;
+        qrtree_init.geti       = systolic_geti;
+        qrtree_init.gettype    = systolic_gettype;
+        qrtree_init.currpiv    = systolic_currpiv;
+        qrtree_init.nextpiv    = systolic_nextpiv;
+        qrtree_init.prevpiv    = systolic_prevpiv;
+
+        qrtree_init.mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
+        qrtree_init.nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
+
+        qrtree_init.a    = libhqr_imax( q, 1 );
+        qrtree_init.p    = libhqr_imax( p, 1 );
+        qrtree_init.args = NULL;
+    }
+
+    memcpy( qrtree, &qrtree_init, sizeof(libhqr_tree_t) );
     qrtree->getnbgeqrf = systolic_getnbgeqrf;
     qrtree->getm       = systolic_getm;
     qrtree->geti       = systolic_geti;
-    qrtree->gettype    = systolic_gettype;
-    qrtree->currpiv    = systolic_currpiv;
-    qrtree->nextpiv    = systolic_nextpiv;
-    qrtree->prevpiv    = systolic_prevpiv;
+    qrtree->gettype    = rdmtx_gettype;
+    qrtree->currpiv    = rdmtx_currpiv;
+    qrtree->nextpiv    = rdmtx_nextpiv;
+    qrtree->prevpiv    = rdmtx_prevpiv;
+    qrtree->args       = malloc( qrtree->mt * qrtree->nt * sizeof(libhqr_tileinfo_t) );
 
-    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
-    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
+    /*Initialize the matrix */
+    libhqr_matrix_init(qrtree, &qrtree_init);
 
-    qrtree->a    = libhqr_imax( q, 1 );
-    qrtree->p    = libhqr_imax( p, 1 );
-    qrtree->args = NULL;
+    /* Free the initial qrtree */
+    libhqr_systolic_finalize( &qrtree_init );
 
     return 0;
 }

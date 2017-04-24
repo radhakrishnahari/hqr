@@ -147,7 +147,7 @@ int main(int argc, char ** argv)
 	      ret |= 1;
 	    }
 
-	    libhqr_systolic_finalize( &qrtree );
+	    libhqr_matrix_finalize( &qrtree );
 
 	    done++;
 	    printf("\r%6d / %6d", done, todo);
