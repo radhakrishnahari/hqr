@@ -19,13 +19,16 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <assert.h>
 
 /* static int libhqr_qrtree_getinon0( const qr_piv_t *arg,  */
 /*                                 const int k, int i, int mt ); */
 
 #define ENDCHECK( test, ret )                   \
-    if ( !test )                                \
-	return ret;
+    if ( !test ) {                              \
+        assert( ret == 0 );                     \
+        return ret;                             \
+    }
 
 int libhqr_tree_check( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree)
 {
@@ -152,7 +155,7 @@ int libhqr_tree_check( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree)
 			   a, p, A->mt, A->nt,
 			   m, k);
 		    check = 0;
-		    return 3;
+                    ENDCHECK( check, 3 );
 		}
 	    }
 	}
@@ -195,7 +198,7 @@ int libhqr_tree_check( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree)
 			   a, p, A->mt, A->nt,
 			   m, k);
 		    check = 0;
-		    return 3;
+                    ENDCHECK( check, 3 );
 		}
 	    }
 	}
@@ -227,11 +230,11 @@ int libhqr_tree_check( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree)
 			printf(" ----------------------------------------------------\n"
 			       "  - a = %d, p = %d, M = %d, N = %d\n"
 			       "     Check next/prev:\n"
-			       "       next( m=%d, k=%d, start=%d ) => %d && prev( m=%d, k=%d, start=%d ) => %d\n ( %d != %d )",
+			       "       next( k=%d, m=%d, start=%d ) => %d && prev( k=%d, m=%d, start=%d ) => %d (instead of %d)\n",
 			       a, p, A->mt, A->nt,
-			       m, k, start, next, m, k, next, prev, start, prev);
-			check = 0;
-			return 3;
+			       k, m, start, next, k, m, next, prev, start);
+                        check = 0;
+			ENDCHECK( check, 3 );
 		    }
 		    start = next;
 		} while ( start != A->mt );

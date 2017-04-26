@@ -76,8 +76,10 @@ int main(int argc, char ** argv)
 		fprintf(stderr, "-M %d -N %d --treel=%d --qr_a=%d --tsrr=%d                                   FAILED(%d)\n",
 			allM[m], allN[n], alltreel[l], allA[a], r, rc);
 		ret |= 1;
+                libhqr_matrix_finalize( &qrtree );
+                return 0;
 	      }
-	      libhqr_hqr_finalize( &qrtree );
+	      libhqr_matrix_finalize( &qrtree );
 
 	      done++;
 	      printf("\r%6d / %6d", done, todo);
@@ -110,7 +112,7 @@ int main(int argc, char ** argv)
 		      ret |= 1;
 		    }
 
-		    libhqr_hqr_finalize( &qrtree );
+		    libhqr_matrix_finalize( &qrtree );
 
 		    done++;
 		    printf("\r%6d / %6d", done, todo);
@@ -145,7 +147,7 @@ int main(int argc, char ** argv)
 	      ret |= 1;
 	    }
 
-	    libhqr_systolic_finalize( &qrtree );
+	    libhqr_matrix_finalize( &qrtree );
 
 	    done++;
 	    printf("\r%6d / %6d", done, todo);
