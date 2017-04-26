@@ -2,7 +2,7 @@
  *
  * @file common.h
  *
- * Header file for common maccro
+ * Header file for common macro
  *
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
@@ -17,7 +17,6 @@
  * @date 2017-04-05
  *
  */
-
 #ifndef _COMMON_H_
 #define _COMMON_H_
 

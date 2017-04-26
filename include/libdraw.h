@@ -17,12 +17,12 @@
 #ifndef _LIBDRAW_H_
 #define _LIBDRAW_H_
 
-#include <common.h>
+#include "common.h"
+BEGIN_C_DECLS
+
 #define WIDTH  50
 #define HEIGHT 50
-#define SIZE 100
-
-BEGIN_C_DECLS
+#define SIZE   100
 
 /*
  * Clobal array for color
