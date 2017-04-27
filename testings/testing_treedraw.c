@@ -13,13 +13,11 @@
  * @date 2017-04-04
  *
  */
-
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
-#include "libdraw.h"
 #include "libhqr.h"
+#include "libhqr_draw.h"
 
 int
 main(int argc, char ** argv)

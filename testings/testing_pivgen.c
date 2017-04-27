@@ -17,11 +17,12 @@
  * @date 2017-03-21
  *
  */
-#include "libhqr.h"
 #include <stdlib.h>
 #include <stdio.h>
+#include "libhqr.h"
 
-int main(int argc, char ** argv)
+int
+main(int argc, char ** argv)
 {
     libhqr_tree_t qrtree;
     libhqr_tiledesc_t matrix;

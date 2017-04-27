@@ -8,6 +8,9 @@
 #  @date 2017-04-26
 #
 ###
+
+include_directories(${CMAKE_CURRENT_SOURCE_DIR})
+
 set(TESTINGS
   testing_pivgen.c
   testing_tileinit.c
@@ -16,7 +19,8 @@ set(TESTINGS
 
 foreach (_file ${TESTINGS})
   get_filename_component(_name_we ${_file} NAME_WE)
-  add_executable(${_name_we} ${_file})
+  add_executable(${_name_we}
+    ${_file} common.c)
   target_link_libraries(${_name_we} hqr)
 
   install(TARGETS ${_name_we} RUNTIME DESTINATION examples )

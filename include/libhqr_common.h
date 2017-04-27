@@ -1,14 +1,10 @@
 /**
  *
- * @file common.h
+ * @file libhqr_common.h
  *
  * Header file for common macro
  *
- * @copyright 2010-2017 The University of Tennessee and The University
- *                      of Tennessee Research Foundation.  All rights
- *                      reserved.
- *
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2017      Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -17,8 +13,8 @@
  * @date 2017-04-05
  *
  */
-#ifndef _COMMON_H_
-#define _COMMON_H_
+#ifndef _LIBHQR_COMMON_H_
+#define _LIBHQR_COMMON_H_
 
 #undef BEGIN_C_DECLS
 #undef END_C_DECLS
@@ -30,4 +26,4 @@
 # define END_C_DECLS            /* empty */
 #endif
 
-#endif /* _COMMON_H_ */
+#endif /* _LIBHQR_COMMON_H_ */

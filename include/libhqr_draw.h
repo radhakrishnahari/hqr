@@ -1,10 +1,10 @@
 /**
   *
-  * @file libdraw.h
+  * @file libhqr_draw.h
   *
   * Header file for all the functions of drawing.
   *
-  * @copyright 2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+  * @copyright 2017      Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
   *                      Univ. Bordeaux. All rights reserved.
   *
   * @version 1.0.0
@@ -14,10 +14,11 @@
   *
   **/
 
-#ifndef _LIBDRAW_H_
-#define _LIBDRAW_H_
+#ifndef _LIBHQR_DRAW_H_
+#define _LIBHQR_DRAW_H_
 
-#include "common.h"
+#include "libhqr_common.h"
+
 BEGIN_C_DECLS
 
 #define WIDTH  50
@@ -42,4 +43,4 @@ void libhqr_drawline(int x1, int y1, int x2, int y2, int k, FILE *file);
 
 END_C_DECLS
 
-#endif /* _LIBDRAW_H_ */
+#endif /* _LIBHQR_DRAW_H_ */

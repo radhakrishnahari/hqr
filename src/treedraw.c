@@ -16,7 +16,7 @@
 
 #include <string.h>
 #include <stdio.h>
-#include "libdraw.h"
+#include "libhqr_draw.h"
 
 /*
  * Global array for color
