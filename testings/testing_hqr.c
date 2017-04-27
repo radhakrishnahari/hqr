@@ -2,7 +2,7 @@
  *
  * @file testing_hqr.c
  *
- * Testing file for all combinations of trees.
+ * Testing file for all combinations of hierarchical QR trees.
  *
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
@@ -51,9 +51,6 @@ main(int argc, char ** argv)
         int nb_mt   = sizeof( all_mt   ) / sizeof( int );
         int nb_nt   = sizeof( all_nt   ) / sizeof( int );
 
-        int rc, ret = 0;
-        int P       = 1;
-        int nbnodes = P;
         int l, h, p, a, m, n;
         int done, todo;
         todo = 0;
@@ -116,8 +113,6 @@ main(int argc, char ** argv)
             /*
              * Tests w/ high level trees
              */
-            matrix.nodes = nbnodes;
-
             for( domino=0; domino<2; domino++) { /* Domino */
                 if ((domino == 1) && (llvl == LIBHQR_GREEDY1P_TREE))
                     continue;
@@ -199,6 +194,7 @@ main(int argc, char ** argv)
     }
 
     if ( ret == 0 ) {
+        printf("\n");
         return EXIT_SUCCESS;
     }
     else {
