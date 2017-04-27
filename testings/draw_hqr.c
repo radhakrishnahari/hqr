@@ -38,7 +38,7 @@ main(int argc, char ** argv)
 
     libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, llvl, hlvl, qr_a, qr_p, domino, tsrr );
     libhqr_print_tree( &qrtree, &matrix );
-    libhqr_hqr_finalize( &qrtree );
+    libhqr_matrix_finalize( &qrtree );
 
     return 1;
 }
