@@ -12,9 +12,10 @@
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
 set(TESTINGS
+  draw_hqr.c
+  draw_systolic.c
   testing_pivgen.c
   testing_tileinit.c
-  testing_treedraw.c
   )
 
 foreach (_file ${TESTINGS})
