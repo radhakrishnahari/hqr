@@ -13,7 +13,7 @@
  * @date 2017-04-05
  *
  */
-#include "queue.h"
+#include "libhqr_queue.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <assert.h>

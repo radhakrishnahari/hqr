@@ -1,6 +1,6 @@
 /**
  *
- * @file testting_tileinit.c
+ * @file testing_tileinit.c
  *
  * Testing file for the functions stocking the informations of the tiles
  *
@@ -13,8 +13,6 @@
  * @date 2017-04-18
  *
  */
-
-
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>

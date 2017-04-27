@@ -1,10 +1,10 @@
 /**
  *
- * @file queue.h
+ * @file libhqr_queue.h
  *
  * Queue module for the treewalk algorithm.
  *
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2017      Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -13,10 +13,10 @@
  * @date 2017-03-21
  *
  */
-#ifndef _QUEUE_H_
-#define _QUEUE_H_
+#ifndef _LIBHQR_QUEUE_H_
+#define _LIBHQR_QUEUE_H_
 
-#include "common.h"
+#include "libhqr_common.h"
 
 BEGIN_C_DECLS
 
@@ -34,4 +34,4 @@ void libhqr_queue_tile_delete(libhqr_queue_tile_t ** queue_tile);
 
 END_C_DECLS
 
-#endif /* _QUEUE_H_ */
+#endif /* _LIBHQR_QUEUE_H_ */
