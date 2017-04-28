@@ -33,6 +33,6 @@ main(int argc, char ** argv)
     matrix.nt    = 1;
     libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 0, 0, 1, 3, 0, 0);
     rc = libhqr_tree_check( &matrix, &qrtree );
-    libhqr_hqr_finalize( &qrtree );
+    libhqr_matrix_finalize( &qrtree );
     return 1;
 }

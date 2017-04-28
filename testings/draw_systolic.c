@@ -38,7 +38,7 @@ main(int argc, char ** argv)
 
     libhqr_systolic_init( &qrtree, LIBHQR_QR, &matrix, P, Q );
     libhqr_print_tree( &qrtree, &matrix );
-    libhqr_systolic_finalize( &qrtree );
+    libhqr_matrix_finalize( &qrtree );
 
     return 1;
 }

@@ -226,10 +226,11 @@ void libhqr_matrix_finalize(libhqr_tree_t *qrtree);
  * function for drawing the tree
  */
 
-void libhqr_treewalk(const libhqr_tree_t *qrtree,int k, int *tiles, FILE *file);
-void draw_rectangle(int k, int p, int m, int *tiles, FILE *file);
-void draw_horizontal_line(int k, int p, int m, int *tiles, FILE *file);
-void draw_vertical_line(int k, int p, int m, int *tiles, FILE *file);
+void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles);
+void draw_rectangle(int k, int p, int m, int step_m, FILE *file);
+void draw_lines(const libhqr_tree_t *qrtree, int k, int *tiles, int *step, FILE *file);
+void draw_horizontal_line(int k, int p, int m, int step_p, int step_m, FILE *file);
+void draw_vertical_line(int k, int p, int m, int step_m, FILE *file);
 void libhqr_print_tree(const libhqr_tree_t *qrtree, libhqr_tiledesc_t *matrix);
 
 /*
