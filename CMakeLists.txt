@@ -10,6 +10,8 @@
 ###
 cmake_minimum_required (VERSION 3.0)
 project (LIBHQR C)
+list(APPEND CMAKE_MODULE_PATH "${CMAKE_SOURCE_DIR}/cmake_modules")
+include(GenPkgConfig)
 
 # The current version number
 set (LIBHQR_VERSION_MAJOR 0)
@@ -48,8 +50,13 @@ add_subdirectory(testings)
 
 install(FILES
   include/libhqr.h
-  include/libhqr_dbg.h
-  DESTINATION include )
+  include/libhqr_common.h
+  #  include/libhqr_dbg.h
+  DESTINATION include/libhqr )
+
+install(TARGETS hqr DESTINATION lib)
+
+generate_pkgconfig_file()
 
 #-- Add a custom target to generate tags
 add_custom_target (tags

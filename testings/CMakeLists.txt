@@ -25,7 +25,11 @@ foreach (_file ${TESTINGS})
     ${_file} common.c)
   target_link_libraries(${_name_we} hqr)
 
-  install(TARGETS ${_name_we} RUNTIME DESTINATION examples )
-  install(FILES   ${_file}            DESTINATION examples )
+  install(
+    TARGETS ${_name_we}
+    RUNTIME DESTINATION lib/libhqr/examples )
+  install(
+    FILES   ${_file}
+    DESTINATION lib/libhqr/examples )
 
 endforeach()
