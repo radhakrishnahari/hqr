@@ -12,7 +12,7 @@ cmake_minimum_required (VERSION 3.0)
 project (HQR C)
 
 # Check if compiled independtly or within another project
-if ( ${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURENT_SOURCE_DIR})
+if ( ${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
   set( BUILD_SUBPROJECT OFF )
 else()
   set( BUILD_SUBPROJECT ON )
