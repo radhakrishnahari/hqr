@@ -78,23 +78,23 @@ ENDMACRO(CLEAN_LIB_LIST)
 # GENERATE_PKGCONFIG_FILE: generate files libhqr.pc
 #
 ###
-MACRO(GENERATE_PKGCONFIG_FILE)
+MACRO(GENERATE_HQR_PKGCONFIG_FILE)
 
-  SET(LIBHQR_PKGCONFIG_LIBS "-lhqr")
-  SET(LIBHQR_PKGCONFIG_LIBS_PRIVATE "-lm")
-  SET(LIBHQR_PKGCONFIG_REQUIRED "")
-  SET(LIBHQR_PKGCONFIG_REQUIRED_PRIVATE "")
+  SET(HQR_PKGCONFIG_LIBS "-lhqr")
+  SET(HQR_PKGCONFIG_LIBS_PRIVATE "-lm")
+  SET(HQR_PKGCONFIG_REQUIRED "")
+  SET(HQR_PKGCONFIG_REQUIRED_PRIVATE "")
 
   CLEAN_LIB_LIST(LIBHQR)
 
-  SET(_output_libhqr_file "${CMAKE_BINARY_DIR}/libhqr.pc")
+  SET(_output_libhqr_file "${CMAKE_BINARY_DIR}/hqr.pc")
   CONFIGURE_FILE(
-    "${CMAKE_CURRENT_SOURCE_DIR}/lib/pkgconfig/libhqr.pc.in"
-    "${_output_libhqr_file}"
+    "${CMAKE_CURRENT_SOURCE_DIR}/lib/pkgconfig/hqr.pc.in"
+    "${_output_hqr_file}"
     @ONLY
     )
   INSTALL(
-    FILES ${_output_libhqr_file}
+    FILES ${_output_hqr_file}
     DESTINATION lib/pkgconfig
     )
 ENDMACRO(GENERATE_PKGCONFIG_FILE)
