@@ -1703,7 +1703,7 @@ hqr_genperm( libhqr_tree_t *qrtree )
     }
 }
 
-static int
+static inline int
 hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m )
 {
     int gmt = qrtree->mt + 1;
