@@ -62,7 +62,7 @@ install(FILES
   include/libhqr.h
   include/libhqr_common.h
   #  include/libhqr_dbg.h
-  DESTINATION include/libhqr )
+  DESTINATION include )
 
 install(TARGETS hqr DESTINATION lib)
 
