@@ -806,8 +806,24 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
     }
 
     /* Compute parameters */
-    a = (a == -1) ? 4 : libhqr_imax( a, 1 );
-    p = libhqr_imax( p, 1 );
+    if ( a == -1) {
+        a = 4; /* TODO: add automatic computation */
+    }
+    else {
+        a = libhqr_imax( a, 1 );
+    }
+
+    if ( p == -1 ) {
+        if ( trans == LIBHQR_QR ) {
+            p = A->p;
+        }
+        else {
+            p = A->nodes / A->p;
+        }
+    }
+    else {
+        p = libhqr_imax( p, 1 );
+    }
 
     /* Domino */
     if ( domino >= 0 ) {
