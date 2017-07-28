@@ -17,14 +17,13 @@
 #include <string.h>
 #include <stdlib.h>
 #include <libhqr.h>
-#include <libhqr_draw.h>
 #include "common.h"
 
 int
 main(int argc, char ** argv)
 {
     libhqr_tree_t qrtree;
-    libhqr_tiledesc_t matrix;
+    libhqr_matrix_t matrix;
     int iparam[IPARAM_SIZEOF];
 
     /* Get options */
@@ -36,9 +35,9 @@ main(int argc, char ** argv)
     matrix.mt    = MT;
     matrix.nt    = NT;
 
-    libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, llvl, hlvl, qr_a, qr_p, domino, tsrr );
-    libhqr_print_tree( &qrtree, &matrix );
-    libhqr_matrix_finalize( &qrtree );
+    libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix, llvl, hlvl, qr_a, qr_p, domino, tsrr );
+    libhqr_print_svg( &qrtree, "hqr.svg" );
+    libhqr_finalize( &qrtree );
 
     return 1;
 }

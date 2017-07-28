@@ -15,34 +15,24 @@
  * @date 2017-03-21
  *
  */
-#include "libhqr.h"
-#include <assert.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
+#include "libhqr_internal.h"
 
-#define PRINT_PIVGEN 0
-#ifdef PRINT_PIVGEN
-#define myassert( test ) {if ( ! (test) ) return -1;}
-#else
-#define myassert(test) {assert((test)); return -1;}
-#endif
-
-#define nbextra1_formula ( (k % pa) > (pa - p) ) ? (-k)%pa + pa : 0
-
-static int systolic_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
+static int
+systolic_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
 {
     int pq = qrtree->p * qrtree->a;
     return libhqr_imin( pq, qrtree->mt - k);
 }
 
-static int systolic_getm( const libhqr_tree_t *qrtree, int k, int i )
+static int
+systolic_getm( const libhqr_tree_t *qrtree, int k, int i )
 {
     (void)qrtree;
     return k+i;
 }
 
-static int systolic_geti( const libhqr_tree_t *qrtree, int k, int m )
+static int
+systolic_geti( const libhqr_tree_t *qrtree, int k, int m )
 {
     (void)qrtree;
     return m-k;
@@ -57,7 +47,8 @@ static int systolic_geti( const libhqr_tree_t *qrtree, int k, int m )
  *      1 - if m is reduced thanks to the 2nd coordinate flat tree
  *      3 - if m is reduced thanks to the 1st coordinate flat tree
  */
-static int systolic_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
+static int
+systolic_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
     int p = qrtree->p;
     int q = qrtree->a;
     int pq = p * q;
@@ -80,7 +71,8 @@ static int systolic_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
  *   Generic functions currpiv,prevpiv,nextpiv
  *
  ***************************************************/
-static int systolic_currpiv(const libhqr_tree_t *qrtree, int k, int m)
+static int
+systolic_currpiv(const libhqr_tree_t *qrtree, int k, int m)
 {
     int p = qrtree->p;
     int q = qrtree->a;
@@ -100,7 +92,7 @@ static int systolic_currpiv(const libhqr_tree_t *qrtree, int k, int m)
     default:
 	return qrtree->mt;
     }
-};
+}
 
 /**
  *  systolic_nextpiv - Computes the next row killed by the row p, after
@@ -121,7 +113,8 @@ static int systolic_currpiv(const libhqr_tree_t *qrtree, int k, int m)
  *   - -1 if start doesn't respect the previous conditions
  *   -  m, the following row killed by p if it exists, A->mt otherwise
  */
-static int systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
+static int
+systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     int ls, lp, nextp;
     int q = qrtree->a;
@@ -210,7 +203,8 @@ static int systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int s
  *   - -1 if start doesn't respect the previous conditions
  *   -  m, the previous row killed by p if it exists, A->mt otherwise
  */
-static int systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
+static int
+systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 {
     int ls, lp, nextp;
     int rpivot;
@@ -290,7 +284,7 @@ static int systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int s
 	default:
 	    return mt;
 	}
-};
+}
 
 /**
  *******************************************************************************
@@ -349,94 +343,78 @@ static int systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int s
  *
  ******************************************************************************/
 int
-libhqr_systolic_init( libhqr_tree_t *qrtree,
-		       libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-		       int p, int q )
+libhqr_initfct_sys( libhqr_tree_t *qrtree,
+                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    int p, int q )
 {
-    libhqr_tree_t qrtree_init;
-
     if (qrtree == NULL) {
-	fprintf(stderr, "libhqr_systolic_init, illegal value of qrtree");
+	fprintf(stderr, "libhqr_initfct_sys: illegal value of qrtree");
 	return -1;
     }
+
     if ((trans != LIBHQR_QR) &&
 	(trans != LIBHQR_LQ)) {
-	fprintf(stderr, "libhqr_systolic_init, illegal value of trans");
+	fprintf(stderr, "libhqr_initfct_sys: illegal value of trans");
 	return -2;
     }
     if (A == NULL) {
-	fprintf(stderr, "libhqr_systolic_init, illegal value of A");
+	fprintf(stderr, "libhqr_initfct_sys: illegal value of A");
 	return -3;
     }
     if ( p < 0 ) {
-	fprintf(stderr, "libhqr_systolic_init, illegal value of p");
+	fprintf(stderr, "libhqr_initfct_sys: illegal value of p");
 	return -4;
     }
     if ( q < -1 ) {
-	fprintf(stderr, "libhqr_systolic_init, illegal value of q");
+	fprintf(stderr, "libhqr_initfct_sys: illegal value of q");
 	return -5;
     }
 
-    /* Create a temporary qrtree structure based on the functions */
-    {
-        qrtree_init.getnbgeqrf = systolic_getnbgeqrf;
-        qrtree_init.getm       = systolic_getm;
-        qrtree_init.geti       = systolic_geti;
-        qrtree_init.gettype    = systolic_gettype;
-        qrtree_init.currpiv    = systolic_currpiv;
-        qrtree_init.nextpiv    = systolic_nextpiv;
-        qrtree_init.prevpiv    = systolic_prevpiv;
-
-        qrtree_init.mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
-        qrtree_init.nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
-
-        qrtree_init.a    = libhqr_imax( q, 1 );
-        qrtree_init.p    = libhqr_imax( p, 1 );
-        qrtree_init.args = NULL;
-    }
-
-    memcpy( qrtree, &qrtree_init, sizeof(libhqr_tree_t) );
     qrtree->getnbgeqrf = systolic_getnbgeqrf;
     qrtree->getm       = systolic_getm;
     qrtree->geti       = systolic_geti;
-    qrtree->gettype    = rdmtx_gettype;
-    qrtree->currpiv    = rdmtx_currpiv;
-    qrtree->nextpiv    = rdmtx_nextpiv;
-    qrtree->prevpiv    = rdmtx_prevpiv;
-    qrtree->args       = malloc( qrtree->mt * qrtree->nt * sizeof(libhqr_tileinfo_t) );
+    qrtree->gettype    = systolic_gettype;
+    qrtree->currpiv    = systolic_currpiv;
+    qrtree->nextpiv    = systolic_nextpiv;
+    qrtree->prevpiv    = systolic_prevpiv;
 
-    /*Initialize the matrix */
-    libhqr_matrix_init(qrtree, &qrtree_init);
+    qrtree->init = LIBHQR_QRTREE_SYS;
+    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
+    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
 
-    /* Free the initial qrtree */
-    libhqr_systolic_finalize( &qrtree_init );
+    qrtree->a    = libhqr_imax( q, 1 );
+    qrtree->p    = libhqr_imax( p, 1 );
+    qrtree->args = NULL;
 
     return 0;
 }
 
-/**
- *******************************************************************************
- *
- * @ingroup dplasma
- *
- * libhqr_systolic_finalize - Cleans the qrtree data structure allocated by
- * call to libhqr_systolic_init().
- *
- *******************************************************************************
- *
- * @param[in,out] qrtree
- *          On entry, an allocated structure to destroy.
- *          On exit, the structure is destroy and cannot be used.
- *
- *******************************************************************************
- *
- * @sa libhqr_systolic_init
- *
- ******************************************************************************/
-void
-libhqr_systolic_finalize( libhqr_tree_t *qrtree )
+
+int
+libhqr_initmtx_sys( libhqr_tree_t *qrtree,
+                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    int p, int q )
 {
-    if ( qrtree->args != NULL) {
-	free( qrtree->args );
+    libhqr_tree_t qrtreefct;
+    int rc;
+
+    rc = libhqr_initfct_sys( &qrtreefct, trans, A, p, q );
+    if ( rc != 0 ) {
+        return rc;
     }
+
+    libhqr_fct_to_mtx( &qrtreefct, qrtree );
+
+    /* Free the initial qrtree */
+    libhqr_finalize( &qrtreefct );
+
+    return 0;
+}
+
+int
+libhqr_init_sys( libhqr_tree_t *qrtree,
+                 libhqr_facto_e trans, libhqr_matrix_t *A,
+                 int p, int q )
+{
+    return libhqr_initmtx_sys( qrtree, trans, A, p, q );
 }

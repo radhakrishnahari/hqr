@@ -2,7 +2,7 @@
  *
  * @file queue.c
  *
- * File for queue functions.
+ * Queue module for the treewalk algorithm.
  *
  * @copyright 2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                 Univ. Bordeaux. All rights reserved.
@@ -18,16 +18,14 @@
 #include <stdio.h>
 #include <assert.h>
 
-/****************************************************
- *   Generic functions for queue
- ***************************************************/
-
-libhqr_queue_tile_t *libhqr_queue_tile_new (void)
+libhqr_queue_tile_t *
+libhqr_queue_tile_new(void)
 {
    return (NULL);
 }
 
-void libhqr_queue_tile_push (libhqr_queue_tile_t ** queue_tile, int numero)
+void
+libhqr_queue_tile_push( libhqr_queue_tile_t **queue_tile, int numero )
 {
    if (queue_tile != NULL)
    {
@@ -55,7 +53,8 @@ void libhqr_queue_tile_push (libhqr_queue_tile_t ** queue_tile, int numero)
    return;
 }
 
-int libhqr_queue_tile_head (libhqr_queue_tile_t ** queue_tile)
+int
+libhqr_queue_tile_head( libhqr_queue_tile_t **queue_tile )
 {
    if (queue_tile != NULL && *queue_tile != NULL)
    {
@@ -64,7 +63,8 @@ int libhqr_queue_tile_head (libhqr_queue_tile_t ** queue_tile)
    return -1;
 }
 
-int libhqr_queue_tile_pop (libhqr_queue_tile_t ** queue_tile)
+int
+libhqr_queue_tile_pop ( libhqr_queue_tile_t **queue_tile )
 {
     int ret = -1;
     if (queue_tile != NULL)
@@ -82,4 +82,3 @@ int libhqr_queue_tile_pop (libhqr_queue_tile_t ** queue_tile)
     }
     return (ret);
 }
-
