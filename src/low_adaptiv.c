@@ -17,6 +17,7 @@
  *
  */
 #include "libhqr_internal.h"
+#include <stdlib.h>
 
 /* Return the pivot to use for the row m at step k */
 inline static int
@@ -111,10 +112,8 @@ svd_low_adaptiv_init( hqr_subpiv_t *arg,
     }
 
     arg->ldd = maxmt + 2;
-    arg->ipiv = (int*)malloc( arg->ldd * minMN * sizeof(int) * p );
+    arg->ipiv = (int*)calloc( arg->ldd * minMN * p, sizeof(int) );
     ipiv = arg->ipiv;
-
-    memset( ipiv, 0, minMN*sizeof(int)*arg->ldd*p );
 
     for ( myrank=0; myrank<p; myrank++ ) {
 

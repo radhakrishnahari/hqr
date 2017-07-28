@@ -18,22 +18,23 @@
 #ifndef _LIBHQR_H_
 #define _LIBHQR_H_
 
-#include <stdio.h>
-#include "libhqr_common.h"
+#ifdef BEGIN_C_DECLS
+#undef BEGIN_C_DECLS
+#endif
+
+#ifdef END_C_DECLS
+#undef END_C_DECLS
+#endif
+
+#if defined(c_plusplus) || defined(__cplusplus)
+# define BEGIN_C_DECLS extern "C" {
+# define END_C_DECLS }
+#else
+# define BEGIN_C_DECLS          /* empty */
+# define END_C_DECLS            /* empty */
+#endif
 
 BEGIN_C_DECLS
-
-static inline int libhqr_imin(int a, int b){
-    return (a > b) ? b : a;
-}
-
-static inline int libhqr_imax(int a, int b){
-    return (a > b) ? a : b;
-}
-
-static inline int libhqr_iceil(int a, int b){
-    return (a + b - 1) / b;
-}
 
 /**
  * @brief Define which tree level the tile belongs to.
@@ -74,43 +75,34 @@ typedef enum libhqr_tree_ {
     LIBHQR_FIBONACCI_TREE = 2,
     LIBHQR_BINARY_TREE    = 3,
     LIBHQR_GREEDY1P_TREE  = 4,
-} libqr_tree_e;
+} libhqr_tree_e;
 
 /**
  * @brief Define the type of factorization to apply: QR or LQ.
  */
-typedef enum libhqr_typefacto_ {
+typedef enum libhqr_facto_ {
     LIBHQR_QR = 0,     /**< QR factorization will be performed, and A shape is considered   */
     LIBHQR_LQ = 1,     /**< LQ factorization will be performed, and A^t shape is considered */
-} libhqr_typefacto_e;
+} libhqr_facto_e;
 
 /**
- * @brief Minimal structure to define the shape of the matrix to factorize.
+ * @brief Minimal matrix description stucture.
+ *
+ * This structure describes the dimension of the matrix to factorize in number
+ * of tiles: mt-by-nt. When provided, nodes and p provides the total number of
+ * nodes involved in the computation, and the P parameter of 2D bloc-cyclic
+ * distributions of the tiles. LibHQR doesn't support any other distribtions for
+ * now.
  */
-typedef struct libhqr_tiledesc_s{
-    int mt;            /**< The number of rows of tiles                             */
-    int nt;            /**< The number of columns of tiles                          */
+typedef struct libhqr_matrix_s {
+    int mt;            /**< The number of rows of tiles in the matrix               */
+    int nt;            /**< The number of columns of tiles in the matrix            */
     int nodes;         /**< The number of nodes involved in the data distribution   */
     int p;             /**< The number of nodes per column in the data distribution */
-} libhqr_tiledesc_t;
-
-
-/**
- * @brief Minimal structure to stock the information for each tile
- */
-typedef struct libhqr_tileinfo_s{
-    int type;          /**< The type of the tile                             */
-    int currpiv;       /**< Number of the time annihilating the current tile */
-    int nextpiv;       /**< The next tile killed by the tile                 */
-    int prevpiv;       /**< The previous tile killed by the tile             */
-    int first_nextpiv; /**< The first next tile killed                       */
-    int first_prevpiv; /**< The first previous tile killed                   */
-} libhqr_tileinfo_t;
+} libhqr_matrix_t;
 
 struct libhqr_tree_s;
 typedef struct libhqr_tree_s libhqr_tree_t;
-
-typedef struct libhqr_context_s libhqr_context_t;
 
 /**
  * @brief Hierarchical tree structure for QR/LQ factorization like kernels.
@@ -186,6 +178,7 @@ struct libhqr_tree_s {
      */
     int (*prevpiv)(const libhqr_tree_t *qrtree, int k, int p, int m);
 
+    int init;   /**< Internal variable                                               */
     int mt;     /**< Number of rows of tile A if QR factorization, and in A^t if LQ
                      factorization                                                   */
     int nt;     /**< Number of tile reflectors to compute. This is equal to
@@ -199,53 +192,41 @@ struct libhqr_tree_s {
                      tree: hqr, systolic, svd, ...)                                  */
 };
 
-int  libhqr_systolic_init( libhqr_tree_t *qrtree,
-                           libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
-                           int p, int q );
-void libhqr_systolic_finalize( libhqr_tree_t *qrtree );
+int  libhqr_init_sys( libhqr_tree_t *qrtree,
+                      libhqr_facto_e trans, libhqr_matrix_t *A,
+                      int p, int q );
 
-int  libhqr_svd_init( libhqr_tree_t *qrtree,
-                      libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+int  libhqr_init_svd( libhqr_tree_t *qrtree,
+                      libhqr_facto_e trans, libhqr_matrix_t *A,
                       int type_hlvl, int p, int nbcores_per_node, int ratio );
 
-int  libhqr_hqr_init( libhqr_tree_t *qrtree,
-                      libhqr_typefacto_e trans, libhqr_tiledesc_t *A,
+int  libhqr_init_hqr( libhqr_tree_t *qrtree,
+                      libhqr_facto_e trans, libhqr_matrix_t *A,
                       int type_llvl, int type_hlvl,
                       int a, int p, int domino, int tsrr );
-void libhqr_hqr_finalize( libhqr_tree_t *qrtree );
+void libhqr_finalize( libhqr_tree_t *qrtree );
 
-
-void libhqr_matrix_init(libhqr_tree_t *qrtree, const libhqr_tree_t *qrtree_init);
-int rdmtx_gettype(const libhqr_tree_t *qrtree, int k, int m);
-int rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m);
-int rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m);
-int rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m);
-void libhqr_matrix_finalize(libhqr_tree_t *qrtree);
+void libhqr_walk_stepk( const libhqr_tree_t *qrtree, int k, int *tiles );
 
 /*
- * function for drawing the tree
+ * Function for drawing the tree
  */
-
-void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles);
-void draw_rectangle(int k, int p, int m, int step_m, FILE *file);
-void draw_lines(const libhqr_tree_t *qrtree, int k, int *tiles, int *step, FILE *file);
-void draw_horizontal_line(int k, int p, int m, int step_p, int step_m, FILE *file);
-void draw_vertical_line(int k, int p, int m, int step_m, FILE *file);
-void libhqr_print_tree(const libhqr_tree_t *qrtree, libhqr_tiledesc_t *matrix);
+void libhqr_print_dag( const libhqr_tree_t *qrtree,
+                       const char          *filename );
+void libhqr_print_svg( const libhqr_tree_t *qrtree,
+                       const char          *filename );
 
 /*
  * Debugging functions
  */
-
-int  libhqr_tree_check        ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );
-void libhqr_tree_print_dag    ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, char *filename );
-void libhqr_tree_print_type   ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );
-void libhqr_tree_print_pivot  ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );
-void libhqr_tree_print_nbgeqrt( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree );
-void libhqr_tree_print_perm   ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int *perm );
-void libhqr_tree_print_next_k ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int k );
-void libhqr_tree_print_prev_k ( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int k );
-void libhqr_tree_print_geqrt_k( libhqr_tiledesc_t *A, libhqr_tree_t *qrtree, int k );
+int  libhqr_check        ( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
+void libhqr_print_type   ( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
+void libhqr_print_pivot  ( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
+void libhqr_print_nbgeqrt( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
+void libhqr_print_perm   ( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int *perm );
+void libhqr_print_next_k ( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k );
+void libhqr_print_prev_k ( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k );
+void libhqr_print_geqrt_k( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k );
 
 END_C_DECLS
 

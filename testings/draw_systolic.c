@@ -24,7 +24,7 @@ int
 main(int argc, char ** argv)
 {
     libhqr_tree_t qrtree;
-    libhqr_tiledesc_t matrix;
+    libhqr_matrix_t matrix;
     int iparam[IPARAM_SIZEOF];
 
     /* Get options */
@@ -36,9 +36,9 @@ main(int argc, char ** argv)
     matrix.mt    = MT;
     matrix.nt    = NT;
 
-    libhqr_systolic_init( &qrtree, LIBHQR_QR, &matrix, P, Q );
-    libhqr_print_tree( &qrtree, &matrix );
-    libhqr_matrix_finalize( &qrtree );
+    libhqr_init_sys( &qrtree, LIBHQR_QR, &matrix, P, Q );
+    libhqr_print_svg( &qrtree, "systolic.svg" );
+    libhqr_finalize( &qrtree );
 
     return 1;
 }

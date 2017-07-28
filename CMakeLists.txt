@@ -14,8 +14,10 @@ project (HQR C)
 # Check if compiled independtly or within another project
 if ( ${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
   set( BUILD_SUBPROJECT OFF )
+  set( INSTALL_HDR_DIR include/hqr )
 else()
   set( BUILD_SUBPROJECT ON )
+  set( INSTALL_HDR_DIR include/chameleon )
 endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake_modules")
@@ -44,12 +46,25 @@ set(hdrs
   include/queue.h
 )
 set(srcs
-  src/libhqr.c
-  src/libhqr_dbg.c
-  src/libhqr_systolic.c
+  src/low_flat.c
+  src/low_binary.c
+  src/low_fibonacci.c
+  src/low_greedy.c
+  src/low_greedy1p.c
+  src/low_adaptiv.c
+  src/high_flat.c
+  src/high_binary.c
+  src/high_fibonacci.c
+  src/high_greedy.c
+  src/systolic.c
+  src/svd.c
+  src/mtxtree.c
+  src/hqr.c
+  src/check.c
+  src/gendot.c
+  src/gensvg.c
   src/queue.c
   src/treedraw.c
-  src/treewalk.c
 )
 
 include_directories(include)
@@ -62,7 +77,7 @@ install(FILES
   include/libhqr.h
   include/libhqr_common.h
   #  include/libhqr_dbg.h
-  DESTINATION include )
+  DESTINATION ${INSTALL_HDR_DIR} )
 
 install(TARGETS hqr DESTINATION lib)
 

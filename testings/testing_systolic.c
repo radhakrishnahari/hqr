@@ -26,7 +26,7 @@ int
 main(int argc, char ** argv)
 {
     libhqr_tree_t qrtree;
-    libhqr_tiledesc_t matrix;
+    libhqr_matrix_t matrix;
 
     int iparam[IPARAM_SIZEOF];
     int rc, ret = 0;
@@ -74,9 +74,9 @@ main(int argc, char ** argv)
                         NT = all_nt[n];
                         matrix.nt = NT;
 
-                        libhqr_systolic_init( &qrtree, LIBHQR_QR, &matrix, P, Q );
-                        rc = libhqr_tree_check( &matrix, &qrtree );
-                        libhqr_matrix_finalize( &qrtree );
+                        libhqr_init_sys( &qrtree, LIBHQR_QR, &matrix, P, Q );
+                        rc = libhqr_check( &matrix, &qrtree );
+                        libhqr_finalize( &qrtree );
 
                         if (rc != 0) {
                             fprintf(stderr, "%s -M %d -N %d --qr_p=%d --qr_a=%d      FAILED(%d)\n",
@@ -98,21 +98,24 @@ main(int argc, char ** argv)
         matrix.mt    = MT;
         matrix.nt    = NT;
 
-        libhqr_systolic_init( &qrtree, LIBHQR_QR, &matrix,
-                              qr_p, qr_a );
+        libhqr_init_sys( &qrtree, LIBHQR_QR, &matrix,
+                         qr_p, qr_a );
 
-        rc = libhqr_tree_check( &matrix, &qrtree );
-        libhqr_matrix_finalize( &qrtree );
+        rc = libhqr_check( &matrix, &qrtree );
+        libhqr_finalize( &qrtree );
 
         if (rc != 0) {
             fprintf(stderr, "%s -M %d -N %d --qr_p=%d --qr_a=%d      FAILED(%d)\n",
                     argv[0], MT, NT, qr_p, qr_a, rc);
             ret |= 1;
         }
+        else {
+            fprintf(stderr, "%s -M %d -N %d --qr_p=%d --qr_a=%d      SUCCESS\n",
+                    argv[0], MT, NT, qr_p, qr_a);
+        }
     }
 
     if ( ret == 0 ) {
-        printf("\n");
         return EXIT_SUCCESS;
     }
     else {

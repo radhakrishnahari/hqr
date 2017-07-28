@@ -13,7 +13,6 @@
  * @date 2017-04-04
  *
  */
-
 #include <string.h>
 #include <stdio.h>
 #include "libhqr_draw.h"

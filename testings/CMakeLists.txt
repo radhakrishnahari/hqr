@@ -16,7 +16,6 @@ set(TESTINGS
   draw_systolic.c
   testing_hqr.c
   testing_systolic.c
-  testing_tileinit.c
   )
 
 foreach (_file ${TESTINGS})

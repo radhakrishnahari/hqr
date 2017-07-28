@@ -17,6 +17,7 @@
  *
  */
 #include "libhqr_internal.h"
+#include <stdlib.h>
 
 /* Return the pivot to use for the row m at step k */
 static inline int
@@ -79,9 +80,8 @@ hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN) {
         arg->minMN =  libhqr_imin( minMN, mt*a );
         minMN = arg->minMN;
 
-        arg->ipiv = (int*)malloc( mt * minMN * sizeof(int) );
+        arg->ipiv = (int*)calloc( mt * minMN, sizeof(int) );
         ipiv = arg->ipiv;
-        memset(ipiv, 0, mt*minMN*sizeof(int));
 
         /**
          * Compute the local greedy tree of each column, on each node
@@ -110,10 +110,8 @@ hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN) {
         int myrank;
         end = 0;
 
-        arg->ipiv = (int*)malloc( mt * minMN * sizeof(int) * p );
+        arg->ipiv = (int*)calloc( mt * minMN * p, sizeof(int) );
         ipiv = arg->ipiv;
-
-        memset( ipiv,  0, minMN*sizeof(int)*mt*p);
 
         for ( myrank=0; myrank<p; myrank++ ) {
 

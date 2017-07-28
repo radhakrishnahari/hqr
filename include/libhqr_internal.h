@@ -150,6 +150,10 @@ void draw_lines(const libhqr_tree_t *qrtree, int k, int *tiles, int *step, FILE 
 void draw_horizontal_line(int k, int p, int m, int step_p, int step_m, FILE *file);
 void draw_vertical_line(  int k, int p, int m,             int step_m, FILE *file);
 
+/**
+ * @name Low level trees
+ * @{
+ */
 void hqr_low_flat_init     ( hqr_subpiv_t *arg );
 void hqr_low_binary_init   ( hqr_subpiv_t *arg );
 void hqr_low_fibonacci_init( hqr_subpiv_t *arg, int minMN );
@@ -157,10 +161,21 @@ void hqr_low_greedy_init   ( hqr_subpiv_t *arg, int minMN );
 void hqr_low_greedy1p_init ( hqr_subpiv_t *arg, int minMN );
 void svd_low_adaptiv_init  ( hqr_subpiv_t *arg, int gmt, int gnt, int nbcores, int ratio );
 
+/**
+ * @}
+ *
+ * @name High level trees
+ * @{
+ */
 void hqr_high_flat_init     ( hqr_subpiv_t *arg );
 void hqr_high_binary_init   ( hqr_subpiv_t *arg );
 void hqr_high_fibonacci_init( hqr_subpiv_t *arg );
 void hqr_high_greedy_init   ( hqr_subpiv_t *arg, int minMN );
 void hqr_high_greedy1p_init ( hqr_subpiv_t *arg );
+/**
+ * @}
+ */
+
+void libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out );
 
 #endif /* _LIBHQR_INTERNAL_H_ */

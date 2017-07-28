@@ -23,15 +23,15 @@ int
 main(int argc, char ** argv)
 {
     libhqr_tree_t qrtree;
-    libhqr_tiledesc_t matrix;
+    libhqr_matrix_t matrix;
 
     memset( &qrtree, 0xdeadbeef, sizeof(libhqr_tree_t) );
     matrix.nodes = 1;
     matrix.p     = 3;
     matrix.mt    = 1;
     matrix.nt    = 1;
-    libhqr_hqr_init( &qrtree, LIBHQR_QR, &matrix, 0, 0, 1, 3, 0, 0);
-    if(libhqr_tree_check( &matrix, &qrtree )) return 0;
-    libhqr_matrix_finalize( &qrtree );
+    libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix, 0, 0, 1, 3, 0, 0);
+    if(libhqr_check( &matrix, &qrtree )) return 0;
+    libhqr_finalize( &qrtree );
     return 1;
 }

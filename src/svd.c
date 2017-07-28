@@ -78,11 +78,7 @@
  *     These lines are defined by (i-k)/p = 0.
  */
 #include "libhqr_internal.h"
-#include <assert.h>
 #include <stdlib.h>
-#include <stdio.h>
-#include <math.h>
-#include <string.h>
 
 /*
  * Common functions
@@ -558,16 +554,16 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
     hqr_args_t *arg;
 
     if (qrtree == NULL) {
-        fprintf(stderr,"libhqr_svd_init, illegal value of qrtree");
+        fprintf(stderr,"libhqr_initfct_svd: illegal value of qrtree");
         return -1;
     }
     if ((trans != LIBHQR_QR) &&
         (trans != LIBHQR_LQ)) {
-        fprintf(stderr, "libhqr_svd_init, illegal value of trans");
+        fprintf(stderr, "libhqr_initfct_svd: illegal value of trans");
         return -2;
     }
     if (A == NULL) {
-        fprintf(stderr, "libhqr_svd_init, illegal value of A");
+        fprintf(stderr, "libhqr_initfct_svd: illegal value of A");
         return -3;
     }
 
@@ -651,28 +647,18 @@ libhqr_initmtx_svd( libhqr_tree_t *qrtree,
                     libhqr_facto_e trans, libhqr_matrix_t *A,
                     int type_hlvl, int p, int nbthread_per_node, int ratio )
 {
-    libhqr_tree_t qrtree_init;
+    libhqr_tree_t qrtreefct;
     int rc;
 
-    rc = libhqr_initfct_svd( &qrtree_init, trans, A, type_hlvl, p, nbthread_per_node, ratio );
+    rc = libhqr_initfct_svd( &qrtreefct, trans, A, type_hlvl, p, nbthread_per_node, ratio );
     if ( rc != 0 ) {
         return rc;
     }
 
-    /* Initialize the final QR tree */
-    memcpy( qrtree, &qrtree_init, sizeof(libhqr_tree_t) );
-    qrtree->init    = LIBHQR_QRTREE_MTX;
-    qrtree->gettype = rdmtx_gettype;
-    qrtree->currpiv = rdmtx_currpiv;
-    qrtree->nextpiv = rdmtx_nextpiv;
-    qrtree->prevpiv = rdmtx_prevpiv;
-    qrtree->args    = malloc( qrtree->mt * qrtree->nt * sizeof(libhqr_tile_info_t) );
-
-    /* Initialize the matrix */
-    libhqr_matrix_init(qrtree, &qrtree_init);
+    libhqr_fct_to_mtx( &qrtreefct, qrtree );
 
     /* Free the initial qrtree */
-    libhqr_finalize( &qrtree_init );
+    libhqr_finalize( &qrtreefct );
 
     return 0;
 }

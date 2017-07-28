@@ -1,6 +1,6 @@
 /**
  *
- * @file treewalk.c
+ * @file gensvg.c
  *
  * File for algorithm of treewalking.
  *
@@ -13,8 +13,7 @@
  * @date 2017-03-21
  *
  */
-
-#include "libhqr.h"
+#include "libhqr_internal.h"
 #include "libhqr_draw.h"
 #include "libhqr_queue.h"
 #include <stdio.h>
@@ -23,15 +22,124 @@
 #include <string.h>
 
 /*
- * Common prameters to the 3 following functions:
- *    k     - Factorization step for the color
- *    p     - annihilator
- *    m     - tile eliminated
- *    file  - File where the lines are drawn
- *    tiles - table stocking the tiles
+ * Global array for color
  */
 
-void draw_horizontal_line(int k, int p, int m, int step_p, int step_m, FILE *file){
+char *colortree[4] = {"red", "blue", "green", "purple"};
+
+/*
+ * functions writing in the svg file
+ */
+static void
+drawsvg_header( FILE *file )
+{
+    int rc;
+
+    rc = fprintf(file,
+                 "<?xml version=\"1.0\" standalone=\"no\"?>\n"
+                 "<!DOCTYPE svg PUBLIC \"-//W3C//DTD SVG 1.1//EN\" \n \"http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd\">\n"
+                 "<svg width=\"2000\" height=\"2000\" version=\"1.1\" \n xmlns=\"http://www.w3.org/2000/svg\">\n");
+
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_header)\n");
+    }
+    return;
+}
+
+static void
+drawsvg_top_TS( FILE *file, int k, int x, int y, int w, int h )
+{
+    int rc;
+    rc = fprintf(file,"<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill=\"%s\" /> \n", x, y, w, h, colortree[k%4]);
+
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_top_TS)\n");
+    }
+    return;
+}
+
+static void
+drawsvg_bot_TS( FILE *file, int k, int x, int y, int w, int h )
+{
+    int rc, x2, y2, w2, h2;
+
+    rc = fprintf(file,"<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill=\"%s\" /> \n", x, y, w, h, colortree[k%4]);
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_bot_TS)\n");
+        return;
+    }
+
+    x2 = x + (w / 4);
+    y2 = y + (h / 4);
+    w2 = (w / 2);
+    h2 = (h / 2);
+
+    rc = fprintf(file,"<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill =\"white\"/> \n", x2, y2, w2, h2);
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_bot_TS)\n");
+    }
+    return;
+}
+
+static void
+drawsvg_top_TT( FILE *file, int k, int x, int y, int w, int h )
+{
+    int rc;
+    rc = fprintf( file,"<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"%s\" /> \n",
+                  x + w / 2, y + h / 2, w / 2, colortree[k%4] );
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_top_TT)\n");
+    }
+    return;
+}
+
+static void
+drawsvg_bot_TT( FILE *file, int k, int x, int y, int w, int h )
+{
+    int rc;
+    rc = fprintf( file,"<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"%s\" /> \n",
+                  x + w / 2, y + h / 2, w / 2, colortree[k%4] );
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_bot_TT)\n");
+        return;
+    }
+
+    rc = fprintf( file,"<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"white\" /> \n",
+                  x + w / 2, y + h / 2, w / 4 );
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_bot_TT)\n");
+    }
+    return;
+}
+
+static void
+drawsvg_line( FILE *file, int k, int x1, int y1, int x2, int y2 )
+{
+    int rc;
+    rc = fprintf(file,"<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" style=\"fill:none;stroke:%s;stroke-width:2px;\"/> \n", x1, y1, x2, y2, colortree[k%4]);
+
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_line)\n");
+    }
+    return;
+}
+
+static void
+drawsvg_footer( FILE *file )
+{
+    int rc;
+    rc = fprintf(file, "</svg>\n");
+    if (rc < 0) {
+        fprintf(stderr, "Something wrong happened while writing the file (drawsvg_footer)\n");
+    }
+    return;
+}
+
+
+static void
+drawsvg_lines_rowm( FILE *file, int k,
+                    int p, int m, int beg_p, int beg_m, int end )
+{
     int yp, ym;
     int x, xp, xm;
 
@@ -40,153 +148,93 @@ void draw_horizontal_line(int k, int p, int m, int step_p, int step_m, FILE *fil
     yp = SIZE + SIZE * p;
 
     /* Starting position of the tiles */
-    xm = (SIZE + (SIZE / 4)) + SIZE * step_m;
-    xp = (SIZE + (SIZE / 4)) + SIZE * step_p;
+    xm = (SIZE + (SIZE / 4)) + SIZE * beg_m;
+    xp = (SIZE + (SIZE / 4)) + SIZE * beg_p;
 
     /* Final position of the tiles */
-    x = libhqr_imax(step_m, step_p) + 1;
-    x = (SIZE + (SIZE / 4)) + SIZE * x;
+    x = SIZE + SIZE * end;
 
-    libhqr_drawline( xm, ym, x, ym, k, file );
-    libhqr_drawline( xp, yp, x, yp, k, file );
+    /* Horizontal lines */
+    drawsvg_line( file, k, xm, ym, x + (SIZE / 4), ym );
+    drawsvg_line( file, k, xp, yp, x + (SIZE / 4), yp );
+
+    /* Vertical line */
+    drawsvg_line( file, k, x, ym, x, yp );
 }
 
-void draw_vertical_line(int k, int p, int m, int step_m, FILE *file){
-    int absciss, ym, yp;
-    absciss = SIZE + SIZE * step_m;
-    ym = SIZE + SIZE * m;
-    yp = SIZE + SIZE * p;
-    libhqr_drawline(absciss, ym, absciss, yp, k, file);
-}
-
-void draw_rectangle(int k, int p, int m, int step_m, FILE *file){
-    int absciss, ordinate;
-    absciss = ((SIZE * 3) /4) + SIZE * step_m;
-    ordinate = ((SIZE * 3) /4) + SIZE * m;
-    libhqr_drawTS(absciss, ordinate, WIDTH, HEIGHT, k, file);
-    ordinate = ((SIZE * 3) /4) + SIZE * p;
-    libhqr_drawTT(absciss, ordinate, WIDTH, HEIGHT, k, file);
-}
-
-void draw_lines(const libhqr_tree_t *qrtree, int k, int *tiles, int *step, FILE *file){
-    int i, m, p, tmp;
+static void
+drawsvg_lines_stepk( const libhqr_tree_t *qrtree, FILE *file,
+                     int k, int *tiles, int *step )
+{
+    int i, m, p, end;
 
     /* Get order for step k */
-    libhqr_treewalk(qrtree, k, tiles);
+    libhqr_walk_stepk( qrtree, k, tiles+(k+1) );
 
-    /* Draw lines */
-    for(i = k; i < (qrtree->mt-1); i++){
+    for(i = k+1; i < qrtree->mt; i++){
         m = tiles[i];
         p = qrtree->currpiv(qrtree, k, m);
 
-        draw_horizontal_line(k, p, m, step[p], step[m], file);
+        end = libhqr_imax( step[p], step[m] ) + 1;
 
-        tmp = libhqr_imax( step[p], step[m] ) + 1;
-        step[m] = tmp;
-        step[p] = tmp;
-        draw_vertical_line(k, p, m, tmp, file);
+        /* Draw horizontal lines for rows p and m */
+        drawsvg_lines_rowm( file, k, p, m, step[p], step[m], end );
+
+        /* Update last time the rows p and m have been modified for future lines */
+        step[m] = end;
+        step[p] = end;
     }
 }
 
-/****************************************************
- *   LIBHQR_TREEWALK
- ***************************************************/
-
-/**
- *  libhqr_treewalk
- *
- * @param[in] arg
- *         Arguments specific to the reduction tree used
- *
- * @param[in] k
- *         Factorization step
- *
- * @param[in] tiles
- *         Table stocking the tiles and their step in the order they are killed
- *
- */
-void libhqr_treewalk(const libhqr_tree_t *qrtree, int k, int *tiles)
+static void
+drawsvg_nodes_rowm( FILE *file, int k,
+                    int type, int p, int m, int step_m )
 {
-    int tsid = -1, ttid = -1;
-    int p = k;
-    int pivot = k;
-    int m = k;
-    libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
-    libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
-    libhqr_queue_tile_push(&tt, k);
+    int x, yp, ym;
+    x  = ((SIZE * 3) / 4) + SIZE * step_m;
+    ym = ((SIZE * 3) / 4) + SIZE * m;
+    yp = ((SIZE * 3) / 4) + SIZE * p;
 
-    while( tt )
-    {
-        /* Stack all elements killed on the way down */
-        p = qrtree->prevpiv(qrtree, k, pivot, p);
-        while( p != qrtree->mt ) {
-            /* If it's a TS tile, or a TT at the bottom of the tree that kills noone */
-            if( (qrtree->gettype(qrtree, k, p) == 0) ||
-                (qrtree->prevpiv(qrtree, k, p, p) != qrtree->mt) )
-            {
-                libhqr_queue_tile_push(&tt,p);
-                /* printf("PUSH TT: %d\n", p); */
-            }
-            libhqr_queue_tile_push(&ts, p);
-            /* printf("PUSH TS: %d\n", p); */
-            p = qrtree->prevpiv(qrtree, k, pivot, p);
-            assert( p != -1 );
-        }
-
-        tsid = libhqr_queue_tile_head(&ts);
-        ttid = libhqr_queue_tile_pop(&tt);
-
-        /* Unstack all element killed by TS, or by TT and already discovered */
-        while(tsid != -1 && tsid != ttid) {
-            /* printf( "TS=%d, TT=%d\n", tsid, ttid ); */
-
-            tsid = libhqr_queue_tile_pop(&ts);
-            /* printf("POP TS: %d\n", tsid); */
-            /* printf("Call function on (%d, %d)\n",
-             qrtree->currpiv(qrtree, k, tsid), tsid ); */
-            assert(m < (qrtree->mt-1));
-            tiles[m] = tsid;
-            m++;
-            tsid = libhqr_queue_tile_head(&ts);
-        }
-        pivot = p = ttid;
+    if ( type == LIBHQR_KILLED_BY_TS ) {
+        drawsvg_top_TS(file, k, x, yp, WIDTH, HEIGHT );
+        drawsvg_bot_TS(file, k, x, ym, WIDTH, HEIGHT );
     }
-
-    assert(m  == (qrtree->mt-1));
-    assert(ts == NULL);
-    assert(tt == NULL);
+    else {
+        drawsvg_top_TT(file, k, x, yp, WIDTH, HEIGHT );
+        drawsvg_bot_TT(file, k, x, ym, WIDTH, HEIGHT );
+    }
 }
 
-/****************************************************
- *   LIBHQR_PRINT_TREE
- ***************************************************/
-
-void libhqr_print_tree(const libhqr_tree_t *qrtree, libhqr_tiledesc_t *matrix){
-    int maxMN, minMN, k, i;
-    int *tiles;
-    int *step;
+void
+libhqr_print_svg( const libhqr_tree_t *qrtree,
+                  const char          *filename )
+{
     FILE *file;
+    int  *tiles, *steps;
+    int   minMN, k, i;
 
-    maxMN = libhqr_imax(matrix->mt, matrix->nt );
-    minMN = libhqr_imin(matrix->mt, matrix->nt );
+    minMN = libhqr_imin( qrtree->mt, qrtree->nt );
 
-    tiles = (int*)malloc(maxMN*sizeof(int));
-    memset( tiles, 0, maxMN*sizeof(int) );
+    tiles = (int*)calloc( qrtree->mt, sizeof(int));
+    steps = (int*)calloc( qrtree->mt, sizeof(int));
 
-    step = (int*) malloc( qrtree->mt * sizeof(int) );
-    memset( step, 0, qrtree->mt * sizeof(int) );
+    file = fopen(filename,"w+");
 
-    file = fopen("tree.svg","w+");
-    libhqr_writeheader(file);
-    for (k = 0; k < minMN; k++){
+    drawsvg_header(file);
+    for (k = 0; k < minMN; k++) {
         /* Drawing the lines */
-        draw_lines(qrtree, k, tiles, step, file);
+        drawsvg_lines_stepk( qrtree, file, k, tiles, steps );
+
         /* Drawing the rectangles */
-        for (i = k + 1; i < maxMN; i++){
-            draw_rectangle(k, qrtree->currpiv(qrtree, k, i), i, step[i], file);
+        for (i = k+1; i < qrtree->mt; i++) {
+            drawsvg_nodes_rowm( file, k,
+                                qrtree->gettype(qrtree, k, i),
+                                qrtree->currpiv(qrtree, k, i), i, steps[i] );
         }
     }
-    libhqr_writeend(file);
+    drawsvg_footer(file);
     fclose(file);
+
     free(tiles);
+    free(steps);
 }
