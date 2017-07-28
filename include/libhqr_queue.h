@@ -16,10 +16,6 @@
 #ifndef _LIBHQR_QUEUE_H_
 #define _LIBHQR_QUEUE_H_
 
-#include "libhqr_common.h"
-
-BEGIN_C_DECLS
-
 typedef struct libhqr_queue_tile_s {
     struct libhqr_queue_tile_s *prev;
     struct libhqr_queue_tile_s *next;
@@ -27,11 +23,9 @@ typedef struct libhqr_queue_tile_s {
 } libhqr_queue_tile_t;
 
 libhqr_queue_tile_t *libhqr_queue_tile_new (void);
-void libhqr_queue_tile_push  (libhqr_queue_tile_t ** queue_tile, int numero);
-int  libhqr_queue_tile_head  (libhqr_queue_tile_t ** queue_tile);
-int  libhqr_queue_tile_pop   (libhqr_queue_tile_t ** queue_tile);
-void libhqr_queue_tile_delete(libhqr_queue_tile_t ** queue_tile);
-
-END_C_DECLS
+void libhqr_queue_tile_push  (libhqr_queue_tile_t **queue_tile, int numero);
+int  libhqr_queue_tile_head  (libhqr_queue_tile_t **queue_tile);
+int  libhqr_queue_tile_pop   (libhqr_queue_tile_t **queue_tile);
+void libhqr_queue_tile_delete(libhqr_queue_tile_t **queue_tile);
 
 #endif /* _LIBHQR_QUEUE_H_ */

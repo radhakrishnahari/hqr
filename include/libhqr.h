@@ -51,8 +51,8 @@ BEGIN_C_DECLS
  *     matrices.
  *
  * @remark LIBHQR_KILLED_BY_TS needs to be 0 for all variant of QR
- * factorizations in order to distinguish TT kernels from TS kernels in
- * compuations
+ * factorizations in order to easily distinguish TT kernels from TS kernels in
+ * computations.
  *
  */
 typedef enum libhqr_type_ {
@@ -101,12 +101,16 @@ typedef struct libhqr_matrix_s {
     int p;             /**< The number of nodes per column in the data distribution */
 } libhqr_matrix_t;
 
+/**
+ * @brief Hierarchical tree structure for QR/LQ factorization like kernels.
+ *
+ * This structure holds the functions that allows one to traverse the tree, or
+ * to know form each node which ones are its neigbours in the reduction trees.
+ *
+ */
 struct libhqr_tree_s;
 typedef struct libhqr_tree_s libhqr_tree_t;
 
-/**
- * @brief Hierarchical tree structure for QR/LQ factorization like kernels.
- */
 struct libhqr_tree_s {
     /**
      * @brief Return the number of geqrt/gelqt kernels in the column/row k
@@ -192,6 +196,10 @@ struct libhqr_tree_s {
                      tree: hqr, systolic, svd, ...)                                  */
 };
 
+/**
+ * @name Initialization/Finalization functions
+ * @{
+ */
 int  libhqr_init_sys( libhqr_tree_t *qrtree,
                       libhqr_facto_e trans, libhqr_matrix_t *A,
                       int p, int q );
@@ -206,27 +214,40 @@ int  libhqr_init_hqr( libhqr_tree_t *qrtree,
                       int a, int p, int domino, int tsrr );
 void libhqr_finalize( libhqr_tree_t *qrtree );
 
+/**
+ * @}
+ * @name Function to walk the tree in correct order for STF programing model
+ * @{
+ */
 void libhqr_walk_stepk( const libhqr_tree_t *qrtree, int k, int *tiles );
 
-/*
- * Function for drawing the tree
+/**
+ * @}
+ * @name Drawing functions
+ * @{
  */
 void libhqr_print_dag( const libhqr_tree_t *qrtree,
                        const char          *filename );
 void libhqr_print_svg( const libhqr_tree_t *qrtree,
                        const char          *filename );
 
-/*
- * Debugging functions
+/**
+ * @}
+ * @name Checking/Debugging functions
+ * @{
  */
-int  libhqr_check        ( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
-void libhqr_print_type   ( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
-void libhqr_print_pivot  ( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
-void libhqr_print_nbgeqrt( libhqr_matrix_t *A, libhqr_tree_t *qrtree );
-void libhqr_print_perm   ( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int *perm );
-void libhqr_print_next_k ( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k );
-void libhqr_print_prev_k ( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k );
-void libhqr_print_geqrt_k( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k );
+int  libhqr_check        ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
+void libhqr_print_type   ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
+void libhqr_print_pivot  ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
+void libhqr_print_nbgeqrt( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
+void libhqr_print_perm   ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int *perm );
+void libhqr_print_next_k ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k );
+void libhqr_print_prev_k ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k );
+void libhqr_print_geqrt_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k );
+
+/**
+ * @}
+ */
 
 END_C_DECLS
 

@@ -321,7 +321,7 @@ hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
             return gmt;
         }
     }
-};
+}
 
 /**
  *  hqr_nextpiv - Computes the next row killed by the row p, after
@@ -559,7 +559,7 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
         default:
             return gmt;
         }
-};
+}
 
 /****************************************************
  *
@@ -659,6 +659,7 @@ hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m )
 
     /* We should never arrive here */
     myassert( 0 );
+    (void)k;
 }
 
 /**

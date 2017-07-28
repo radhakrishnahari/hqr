@@ -264,7 +264,7 @@ svd_currpiv(const libhqr_tree_t *qrtree, int k, int m)
         return gmt;
     }
     return -1;
-};
+}
 
 /**
  *  svd_nextpiv - Computes the next row killed by the row p, after
@@ -452,7 +452,7 @@ svd_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     default:
         return gmt;
     }
-};
+}
 
 /**
  *******************************************************************************

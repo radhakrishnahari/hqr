@@ -14,7 +14,7 @@ project (HQR C)
 # Check if compiled independtly or within another project
 if ( ${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
   set( BUILD_SUBPROJECT OFF )
-  set( INSTALL_HDR_DIR include/hqr )
+  set( INSTALL_HDR_DIR include )
 else()
   set( BUILD_SUBPROJECT ON )
   set( INSTALL_HDR_DIR include/chameleon )
@@ -40,31 +40,33 @@ if ( NOT BUILD_SUBPROJECT )
 endif()
 
 set(hdrs
-  include/common.h
-  include/libdraw.h
   include/libhqr.h
-  include/queue.h
+  include/libhqr_internal.h
+  include/libhqr_queue.h
 )
 set(srcs
+  # Low level tree functions
   src/low_flat.c
   src/low_binary.c
   src/low_fibonacci.c
   src/low_greedy.c
   src/low_greedy1p.c
   src/low_adaptiv.c
+  # High level tree functions
   src/high_flat.c
   src/high_binary.c
   src/high_fibonacci.c
   src/high_greedy.c
+  # Direct access tree functions
   src/systolic.c
   src/svd.c
-  src/mtxtree.c
   src/hqr.c
+  src/mtxtree.c
+  # Others
   src/check.c
   src/gendot.c
   src/gensvg.c
   src/queue.c
-  src/treedraw.c
 )
 
 include_directories(include)
@@ -75,13 +77,14 @@ add_subdirectory(testings)
 
 install(FILES
   include/libhqr.h
-  include/libhqr_common.h
-  #  include/libhqr_dbg.h
   DESTINATION ${INSTALL_HDR_DIR} )
 
-install(TARGETS hqr DESTINATION lib)
+install(TARGETS hqr
+  RUNTIME DESTINATION bin
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib)
 
-#generate_hqr_pkgconfig_file()
+generate_hqr_pkgconfig_file()
 
 #-- Add a custom target to generate tags
 add_custom_target (tags

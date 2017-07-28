@@ -17,7 +17,6 @@
 #include <string.h>
 #include <stdlib.h>
 #include <libhqr.h>
-#include <libhqr_draw.h>
 #include "common.h"
 
 int

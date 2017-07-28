@@ -14,18 +14,20 @@
  *
  */
 #include "libhqr_internal.h"
-#include "libhqr_draw.h"
-#include "libhqr_queue.h"
 #include <stdio.h>
 #include <assert.h>
 #include <stdlib.h>
 #include <string.h>
 
+#define WIDTH  50
+#define HEIGHT 50
+#define SIZE   100
+
 /*
  * Global array for color
  */
-
-char *colortree[4] = {"red", "blue", "green", "purple"};
+char *colortree[] = {"red", "blue", "green", "orange", "cyan", "purple", "yellow" };
+#define NBCOLORS (sizeof( colortree ) / sizeof( char* ))
 
 /*
  * functions writing in the svg file
@@ -50,7 +52,7 @@ static void
 drawsvg_top_TS( FILE *file, int k, int x, int y, int w, int h )
 {
     int rc;
-    rc = fprintf(file,"<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill=\"%s\" /> \n", x, y, w, h, colortree[k%4]);
+    rc = fprintf(file,"<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill=\"%s\" /> \n", x, y, w, h, colortree[k%NBCOLORS]);
 
     if (rc < 0) {
         fprintf(stderr, "Something wrong happened while writing the file (drawsvg_top_TS)\n");
@@ -63,7 +65,7 @@ drawsvg_bot_TS( FILE *file, int k, int x, int y, int w, int h )
 {
     int rc, x2, y2, w2, h2;
 
-    rc = fprintf(file,"<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill=\"%s\" /> \n", x, y, w, h, colortree[k%4]);
+    rc = fprintf(file,"<rect x=\"%d\" y=\"%d\" width=\"%d\" height=\"%d\" fill=\"%s\" /> \n", x, y, w, h, colortree[k%NBCOLORS]);
     if (rc < 0) {
         fprintf(stderr, "Something wrong happened while writing the file (drawsvg_bot_TS)\n");
         return;
@@ -86,7 +88,7 @@ drawsvg_top_TT( FILE *file, int k, int x, int y, int w, int h )
 {
     int rc;
     rc = fprintf( file,"<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"%s\" /> \n",
-                  x + w / 2, y + h / 2, w / 2, colortree[k%4] );
+                  x + w / 2, y + h / 2, w / 2, colortree[k%NBCOLORS] );
     if (rc < 0) {
         fprintf(stderr, "Something wrong happened while writing the file (drawsvg_top_TT)\n");
     }
@@ -98,7 +100,7 @@ drawsvg_bot_TT( FILE *file, int k, int x, int y, int w, int h )
 {
     int rc;
     rc = fprintf( file,"<circle cx=\"%d\" cy=\"%d\" r=\"%d\" fill=\"%s\" /> \n",
-                  x + w / 2, y + h / 2, w / 2, colortree[k%4] );
+                  x + w / 2, y + h / 2, w / 2, colortree[k%NBCOLORS] );
     if (rc < 0) {
         fprintf(stderr, "Something wrong happened while writing the file (drawsvg_bot_TT)\n");
         return;
@@ -116,7 +118,7 @@ static void
 drawsvg_line( FILE *file, int k, int x1, int y1, int x2, int y2 )
 {
     int rc;
-    rc = fprintf(file,"<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" style=\"fill:none;stroke:%s;stroke-width:2px;\"/> \n", x1, y1, x2, y2, colortree[k%4]);
+    rc = fprintf(file,"<line x1=\"%d\" y1=\"%d\" x2=\"%d\" y2=\"%d\" style=\"fill:none;stroke:%s;stroke-width:2px;\"/> \n", x1, y1, x2, y2, colortree[k%NBCOLORS]);
 
     if (rc < 0) {
         fprintf(stderr, "Something wrong happened while writing the file (drawsvg_line)\n");

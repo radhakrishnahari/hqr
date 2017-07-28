@@ -30,7 +30,8 @@
         return ret;                             \
     }
 
-int libhqr_check( libhqr_matrix_t *A, libhqr_tree_t *qrtree)
+int
+libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 {
     int minMN = libhqr_imin(A->mt, A->nt );
     int i, m, k, nb;
@@ -246,7 +247,8 @@ int libhqr_check( libhqr_matrix_t *A, libhqr_tree_t *qrtree)
     return 0;
 }
 
-void libhqr_print_type( libhqr_matrix_t *A, libhqr_tree_t *qrtree )
+void
+libhqr_print_type( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree )
 {
     int minMN = libhqr_imin(A->mt, A->nt );
     int m, k;
@@ -282,7 +284,8 @@ void libhqr_print_type( libhqr_matrix_t *A, libhqr_tree_t *qrtree )
     }
 }
 
-void libhqr_print_pivot( libhqr_matrix_t *A, libhqr_tree_t *qrtree )
+void
+libhqr_print_pivot( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree )
 {
     int minMN = libhqr_imin(A->mt, A->nt );
     int m, k;
@@ -317,7 +320,8 @@ void libhqr_print_pivot( libhqr_matrix_t *A, libhqr_tree_t *qrtree )
     }
 }
 
-void libhqr_print_next_k( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k )
+void
+libhqr_print_next_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k )
 {
     int m, s;
     printf("\n------------ Next (k = %d)--------------\n", k);
@@ -336,7 +340,8 @@ void libhqr_print_next_k( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k )
     }
 }
 
-void libhqr_print_prev_k( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k )
+void
+libhqr_print_prev_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k )
 {
     int m, s;
     printf("\n------------ Prev (k = %d)--------------\n", k);
@@ -355,7 +360,8 @@ void libhqr_print_prev_k( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k )
     }
 }
 
-void libhqr_print_perm( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int *perm )
+void
+libhqr_print_perm( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int *perm )
 {
     int minMN = libhqr_imin(A->mt, A->nt );
     int m, k;
@@ -380,7 +386,8 @@ void libhqr_print_perm( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int *perm )
     printf( "\n" );
 }
 
-void libhqr_print_nbgeqrt( libhqr_matrix_t *A, libhqr_tree_t *qrtree )
+void
+libhqr_print_nbgeqrt( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree )
 {
     int minMN = libhqr_imin(A->mt, A->nt );
     int m, k, nb;
@@ -408,7 +415,8 @@ void libhqr_print_nbgeqrt( libhqr_matrix_t *A, libhqr_tree_t *qrtree )
     printf( "\n" );
 }
 
-void libhqr_print_geqrt_k( libhqr_matrix_t *A, libhqr_tree_t *qrtree, int k )
+void
+libhqr_print_geqrt_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k )
 {
     int i, m, nb;
     (void)A;
