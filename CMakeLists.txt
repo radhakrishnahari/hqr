@@ -14,10 +14,8 @@ project (HQR C)
 # Check if compiled independtly or within another project
 if ( ${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
   set( BUILD_SUBPROJECT OFF )
-  set( INSTALL_HDR_DIR include )
 else()
   set( BUILD_SUBPROJECT ON )
-  set( INSTALL_HDR_DIR include/chameleon )
 endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake_modules")
@@ -77,7 +75,7 @@ add_subdirectory(testings)
 
 install(FILES
   include/libhqr.h
-  DESTINATION ${INSTALL_HDR_DIR} )
+  DESTINATION include )
 
 install(TARGETS hqr
   RUNTIME DESTINATION bin
