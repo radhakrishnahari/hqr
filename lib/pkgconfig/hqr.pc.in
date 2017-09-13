@@ -1,13 +1,13 @@
 prefix=@CMAKE_INSTALL_PREFIX@
 exec_prefix=${prefix}
 libdir=${exec_prefix}/lib
-includdir=${exec_prefix}/include
+includedir=${exec_prefix}/include
 
 Name: HQR
 Description: Build and Visualize Trees for Hierachical QR Factorizations
-Version: @LIBHQR_VERSION_MAJOR@.@LIBHQR_VERSION_MINOR@.@LIBHQR_VERSION_MICRO@
+Version: @HQR_VERSION_MAJOR@.@HQR_VERSION_MINOR@.@HQR_VERSION_MICRO@
 Cflags: -I${includedir}
-Libs: -L${libdir} @LIBHQR_PKGCONFIG_LIBS@
-Libs.private: @LIBHQR_PKGCONFIG_LIBS_PRIVATE@
-Requires: @LIBHQR_PKGCONFIG_REQUIRED@
-Requires.private: @LIBHQR_PKGCONFIG_REQUIRED_PRIVATE@
+Libs: -L${libdir} @HQR_PKGCONFIG_LIBS@
+Libs.private: @HQR_PKGCONFIG_LIBS_PRIVATE@
+Requires: @HQR_PKGCONFIG_REQUIRED@
+Requires.private: @HQR_PKGCONFIG_REQUIRED_PRIVATE@

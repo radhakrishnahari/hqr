@@ -69,6 +69,8 @@ set(srcs
 
 include_directories(include)
 add_library(hqr ${srcs})
+set_property(TARGET hqr PROPERTY INSTALL_NAME_DIR "${CMAKE_INSTALL_PREFIX}/lib")
+
 target_link_libraries( hqr m )
 
 add_subdirectory(testings)

@@ -75,7 +75,7 @@
 
 ###
 #
-# GENERATE_PKGCONFIG_FILE: generate files libhqr.pc
+# GENERATE_PKGCONFIG_FILE: generate files hqr.pc
 #
 ###
 macro(GENERATE_HQR_PKGCONFIG_FILE)
@@ -85,9 +85,9 @@ macro(GENERATE_HQR_PKGCONFIG_FILE)
   set(HQR_PKGCONFIG_REQUIRED "")
   set(HQR_PKGCONFIG_REQUIRED_PRIVATE "")
 
-  #clean_lib_list(LIBHQR)
+  #clean_lib_list(HQR)
 
-  set(_output_libhqr_file "${CMAKE_BINARY_DIR}/hqr.pc")
+  set(_output_hqr_file "${CMAKE_BINARY_DIR}/hqr.pc")
   configure_file(
     "${CMAKE_CURRENT_SOURCE_DIR}/lib/pkgconfig/hqr.pc.in"
     "${_output_hqr_file}"
@@ -97,6 +97,7 @@ macro(GENERATE_HQR_PKGCONFIG_FILE)
     FILES ${_output_hqr_file}
     DESTINATION lib/pkgconfig
     )
+
 endmacro(GENERATE_HQR_PKGCONFIG_FILE)
 
 ##

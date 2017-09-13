@@ -11,6 +11,12 @@
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
+if ( NOT BUILD_SUBPROJECT )
+  set( HQR_INSTALL_DIR bin/hqr )
+else()
+  set( HQR_INSTALL_DIR bin )
+endif()
+
 set(TESTINGS
   draw_hqr.c
   draw_systolic.c
@@ -26,9 +32,9 @@ foreach (_file ${TESTINGS})
 
   install(
     TARGETS ${_name_we}
-    RUNTIME DESTINATION lib/libhqr/examples )
+    RUNTIME DESTINATION ${HQR_INSTALL_DIR} )
   install(
     FILES   ${_file}
-    DESTINATION lib/libhqr/examples )
+    DESTINATION ${HQR_INSTALL_DIR} )
 
 endforeach()
