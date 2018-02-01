@@ -79,8 +79,9 @@ libhqr_print_dot( const libhqr_tree_t *qrtree,
 	    memset(done, 0, qrtree->mt * sizeof(int) );
 	    for(m=qrtree->mt-1; m > (k-1); m--) {
 		n = next[m];
-		if ( next[n] != qrtree->mt )
+		if ( next[n] != qrtree->mt ) {
 		    continue;
+                }
 		if ( n != qrtree->mt ) {
 		    lpos = libhqr_imax( pos[m], pos[n] );
 		    lpos++;
@@ -96,16 +97,18 @@ libhqr_print_dot( const libhqr_tree_t *qrtree,
 			    color[ (m%qrtree->p) % DAG_NBCOLORS ]);
 
 		    prev = qrtree->prevpiv( qrtree, k, n, n );
-		    if ( qrtree->gettype(qrtree, k, n) == 0 )
+		    if ( qrtree->gettype(qrtree, k, n) == 0 ) {
 			fprintf(f, DAG_EDGE_TS,
 				n, prev, k,
 				m, n, k,
 				color[ (m%qrtree->p) % DAG_NBCOLORS ]);
-		    else
+                    }
+		    else {
 			fprintf(f, DAG_EDGE_TT,
 				n, prev, k,
 				m, n, k,
 				color[ (m%qrtree->p) % DAG_NBCOLORS ]);
+                    }
 
 		    next[m] = qrtree->nextpiv( qrtree, k, m, n);
 		    done[m] = done[n] = 1;

@@ -31,9 +31,11 @@ hqr_high_greedy_nextpiv(const hqr_subpiv_t *arg, int k, int p, int start)
 {
     int i;
     myassert( (start >= k && start < k+arg->p) || start == arg->ldd );
-    for( i=libhqr_imin(start-1, k+arg->p-1); i > k; i-- )
-        if ( (arg->ipiv)[i-k + k* (arg->p)] == p )
+    for( i=libhqr_imin(start-1, k+arg->p-1); i > k; i-- ) {
+        if ( (arg->ipiv)[i-k + k* (arg->p)] == p ) {
             return i;
+        }
+    }
     return (arg->ldd);
 }
 
@@ -42,9 +44,11 @@ hqr_high_greedy_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start)
 {
     int i;
     myassert( (start >= k && start < k+arg->p) || start == p );
-    for( i=start-k+1; i<arg->p; i++ )
-        if ( (arg->ipiv)[i +  k * (arg->p)] == p )
+    for( i=start-k+1; i<arg->p; i++ ) {
+        if ( (arg->ipiv)[i +  k * (arg->p)] == p ) {
             return k+i;
+        }
+    }
     return arg->ldd;
 }
 
@@ -94,14 +98,18 @@ hqr_high_greedy_init(hqr_subpiv_t *arg, int minMN) {
             start = mt - nZ[k] - 1;
             end = start - height;
             nZ[k] += height;
-            if (k < minMN-1) nT[k+1] = nZ[k];
+            if (k < minMN-1) {
+                nT[k+1] = nZ[k];
+            }
 
             for( j=start; j > end; j-- ) {
                 ipiv[ k*p + j-k ] = (j - height);
             }
 
             k++;
-            if (k > minMN-1) k = firstk;
+            if (k > minMN-1) {
+                k = firstk;
+            }
         }
 
         free(nT);

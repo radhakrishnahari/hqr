@@ -22,10 +22,12 @@ static inline int
 hqr_low_flat_currpiv(const hqr_subpiv_t *arg, int k, int m)
 {
     (void)m;
-    if ( arg->domino )
+    if ( arg->domino ) {
         return k / arg->a;
-    else
+    }
+    else {
         return (k + arg->p - 1 - m%(arg->p)) / arg->p / arg->a ;
+    }
 }
 
 static inline int
@@ -35,18 +37,22 @@ hqr_low_flat_nextpiv(const hqr_subpiv_t *arg, int k, int p, int start_pa)
     int p_pa = (p / arg->p ) / arg->a;
 
 #ifdef FLAT_UP
-    if ( ( p_pa == k_a ) && (start_pa > k_a+1 ) )
+    if ( ( p_pa == k_a ) && (start_pa > k_a+1 ) ) {
         return start_pa-1;
-    else
+    }
 #else /* FLAT_DOWN */
-        if ( start_pa <= p_pa )
-            return arg->ldd;
+
+    if ( start_pa <= p_pa ) {
+        return arg->ldd;
+    }
 
     if ( p_pa == k_a && ( arg->ldd - k_a ) > 1 ) {
-        if ( start_pa == arg->ldd )
+        if ( start_pa == arg->ldd ) {
             return p_pa+1;
-        else if ( start_pa < arg->ldd )
+        }
+        else if ( start_pa < arg->ldd ) {
             return start_pa+1;
+        }
     }
 #endif
     return arg->ldd;
@@ -59,16 +65,18 @@ hqr_low_flat_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start_pa)
     int p_pa = (p / arg->p ) / arg->a;
 
 #ifdef FLAT_UP
-    if ( p_pa == k_a && (start_pa+1 < arg->ldd) )
+    if ( p_pa == k_a && (start_pa+1 < arg->ldd) ) {
         return start_pa+1;
-    else
+    }
 #else
-        if ( p_pa == k_a && ( arg->ldd - k_a ) > 1  ) {
-            if ( start_pa == p_pa )
-                return arg->ldd - 1;
-            else if ( start_pa > p_pa + 1 )
-                return start_pa-1;
+    if ( p_pa == k_a && ( arg->ldd - k_a ) > 1  ) {
+        if ( start_pa == p_pa ) {
+            return arg->ldd - 1;
         }
+        else if ( start_pa > p_pa + 1 ) {
+            return start_pa-1;
+        }
+    }
 #endif
     return arg->ldd;
 }

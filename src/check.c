@@ -50,8 +50,9 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 	for (k=0; k<minMN; k++) {
 	    nb = 0;
 	    for (m=k; m < A->mt; m++) {
-		if ( qrtree->gettype( qrtree, k, m ) > 0 )
+		if ( qrtree->gettype( qrtree, k, m ) > 0 ) {
 		    nb++;
+                }
 	    }
 
 	    if ( nb != qrtree->getnbgeqrf( qrtree, k ) ) {
@@ -131,8 +132,9 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 	    for(m=k; m<A->mt; m++) {
 		nb = 0;
 		for(s=A->mt; s>k; s--) {
-		    if ( qrtree->nextpiv(qrtree, k, m, s) == A->mt )
+		    if ( qrtree->nextpiv(qrtree, k, m, s) == A->mt ) {
 			nb++;
+                    }
 		}
 		if ( nb > 1 ) {
 		    libhqr_print_next_k( A, qrtree, k);
@@ -174,8 +176,9 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 	    for(m=k; m<A->mt; m++) {
 		nb = 0;
 		for(s=k; s<A->mt; s++) {
-		    if ( qrtree->prevpiv(qrtree, k, m, s) == A->mt )
+		    if ( qrtree->prevpiv(qrtree, k, m, s) == A->mt ) {
 			nb++;
+                    }
 		}
 		if ( nb > 1 ) {
 		    libhqr_print_next_k( A, qrtree, k);
@@ -219,10 +222,12 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 
 		do {
 		    next = qrtree->nextpiv(qrtree, k, m, start);
-		    if ( next == A->mt )
+		    if ( next == A->mt ) {
 			prev = qrtree->prevpiv(qrtree, k, m, m);
-		    else
+                    }
+		    else {
 			prev = qrtree->prevpiv(qrtree, k, m, next);
+                    }
 
 		    if ( start != prev ) {
 			libhqr_print_next_k( A, qrtree, k);
@@ -402,8 +407,9 @@ libhqr_print_nbgeqrt( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree )
     for (k=0; k<minMN; k++) {
 	nb = 0;
 	for (m=k; m < A->mt; m++) {
-	    if ( qrtree->gettype(qrtree, k, m) > 0 )
+	    if ( qrtree->gettype(qrtree, k, m) > 0 ) {
 		nb++;
+            }
 	}
 	printf( "%3d ", nb );
     }
@@ -427,10 +433,12 @@ libhqr_print_geqrt_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int
     nb = qrtree->getnbgeqrf( qrtree, k );
     for (i=0; i < nb; i++) {
 	m = qrtree->getm( qrtree, k, i );
-	if ( i == qrtree->geti( qrtree, k, m) )
+	if ( i == qrtree->geti( qrtree, k, m) ) {
 	    printf( "%3d ", m );
-	else
+        }
+	else {
 	    printf( "x%2d ", qrtree->geti( qrtree, k, m) );
+        }
     }
     printf( "\n" );
 }
