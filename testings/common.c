@@ -49,13 +49,14 @@ print_usage(void)
             "                      (0: Flat, 1: Greedy, 2: Fibonacci, 3: Binary, 4: Replicated greedy)\n"
             "\n"
             " -x --check        : verify the results\n"
+            " -X                  Check the results and print statistics for cdash\n"
             " -v --verbose      : extra verbose output\n"
             " -h --help         : this message\n"
             "\n"
             );
 }
 
-#define GETOPT_STRING "M:N:P:Q:c:a:p:d::rl:L:xv::h"
+#define GETOPT_STRING "M:N:P:Q:c:a:p:d::rl:L:xXv::h"
 #if defined(LIBHQR_HAVE_GETOPT_LONG)
 static struct option long_options[] =
 {
@@ -86,6 +87,7 @@ static struct option long_options[] =
     /* Auxiliary options */
     {"check",       no_argument,        0, 'x'},
     {"x",           no_argument,        0, 'x'},
+    {"X",           no_argument,        0, 'X'},
     {"verbose",     optional_argument,  0, 'v'},
     {"v",           optional_argument,  0, 'v'},
     {"help",        no_argument,        0, 'h'},
@@ -148,6 +150,7 @@ parse_arguments(int *_argc, char ***_argv, int *iparam)
             case 'M': iparam[IPARAM_MT]     = atoi(optarg); break;
             case 'N': iparam[IPARAM_NT]     = atoi(optarg); break;
             case 'x': iparam[IPARAM_CHECK]  = 1; iparam[IPARAM_VERBOSE] = max(2, iparam[IPARAM_VERBOSE]); break;
+            case 'X': iparam[IPARAM_CHECK]  = 2; iparam[IPARAM_VERBOSE] = max(2, iparam[IPARAM_VERBOSE]); break;
 
                 /* HQR parameters */
             case 'a': iparam[IPARAM_QR_TS_SZE]    = atoi(optarg); break;

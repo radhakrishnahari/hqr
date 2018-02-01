@@ -11,7 +11,7 @@
 
 include_directories(${CMAKE_CURRENT_SOURCE_DIR})
 
-if ( NOT BUILD_SUBPROJECT )
+if ( BUILD_SUBPROJECT )
   set( HQR_INSTALL_DIR bin/hqr )
 else()
   set( HQR_INSTALL_DIR bin )
@@ -38,3 +38,7 @@ foreach (_file ${TESTINGS})
     DESTINATION ${HQR_INSTALL_DIR} )
 
 endforeach()
+
+
+add_test( hqr ./testing_hqr -X )
+add_test( hqr ./testing_systolic -X )

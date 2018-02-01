@@ -99,8 +99,10 @@ main(int argc, char ** argv)
                             if (rc != 0) {
                                 fprintf(stderr, "%s -M %d -N %d --treel=%d --qr_a=%d %s      FAILED(%d)\n",
                                         argv[0], MT, NT, llvl, qr_a, (tsrr ? "-r" : "  "), rc);
-                                ret |= 1;
-                                return 0;
+                                ret++;
+                                if (check == 1) {
+                                    return 0;
+                                }
                             }
 
                             done++;
@@ -159,8 +161,10 @@ main(int argc, char ** argv)
                                         if (rc != 0) {
                                             fprintf(stderr, "%s -M %d -N %d --treel=%d --treeh=%d --qr_a=%d --qr_p=%d -d=%d %s      FAILED(%d)\n",
                                                     argv[0], MT, NT, llvl, hlvl, qr_a, qr_p, domino, (tsrr ? "-r" : "  "), rc);
-                                            ret |= 1;
-                                            return 0;
+                                            ret++;
+                                            if (check == 1) {
+                                                return 0;
+                                            }
                                         }
 
                                         done++;
@@ -189,7 +193,7 @@ main(int argc, char ** argv)
         if (rc != 0) {
             fprintf(stderr, "%s -M %d -N %d --treel=%d --treeh=%d --qr_a=%d --qr_p=%d -d=%d %s      FAILED(%d)\n",
                     argv[0], MT, NT, llvl, hlvl, qr_a, qr_p, domino, (tsrr ? "-r" : "  "), rc);
-            ret |= 1;
+            ret++;
         }
         else {
             fprintf(stderr, "%s -M %d -N %d --treel=%d --treeh=%d --qr_a=%d --qr_p=%d -d=%d %s      SUCCESS\n",
@@ -201,7 +205,16 @@ main(int argc, char ** argv)
         return EXIT_SUCCESS;
     }
     else {
-        fprintf(stderr, "ret = %d\n", ret);
+        if ( check > 1 ) {
+            printf( "<DartMeasurement name=\"failures\" type=\"numeric/integer\"\n"
+                    "                 encoding=\"none\" compression=\"none\">\n"
+                    "%d\n"
+                    "</DartMeasurement>\n",
+                    ret );
+        }
+        else {
+            printf( "%d tests failed !!!\n", ret  );
+        }
         return EXIT_FAILURE;
     }
 }
