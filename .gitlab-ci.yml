@@ -37,8 +37,8 @@ hqr_test:
     - source install/bin/hqr_env.sh
     - cd build
     - ctest -D ExperimentalTest
-            -D ExperimentalCoverage | tee hqr-tests.log
-    - lcov --directory . --capture --output-file hqr.lcov
+            -D ExperimentalCoverage | tee ../hqr-tests.log
+    - lcov --directory . --capture --output-file ../hqr.lcov
 
 hqr_sonar:
   stage: sonar
