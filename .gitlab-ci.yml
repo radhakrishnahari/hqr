@@ -27,7 +27,7 @@ build:
 test:
   stage: test
   dependencies:
-  - build_hqr
+  - build
   artifacts:
     name: hqr_analysis
     expire_in: 42 minutes
@@ -45,8 +45,8 @@ test:
 sonar:
   stage: sonar
   dependencies:
-  - build_hqr
-  - test_hqr
+  - build
+  - test
   artifacts:
     name: hqr_sonar
     expire_in: 1 week
@@ -70,4 +70,3 @@ sonar:
 #       - public
 #   only:
 #     - master
-
