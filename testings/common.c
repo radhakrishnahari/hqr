@@ -144,38 +144,80 @@ parse_arguments(int *_argc, char ***_argv, int *iparam)
 
         switch(c)
         {
-            case 'c': iparam[IPARAM_NCORES] = atoi(optarg); break;
-            case 'P': iparam[IPARAM_P]      = atoi(optarg); break;
-            case 'Q': iparam[IPARAM_Q]      = atoi(optarg); break;
-            case 'M': iparam[IPARAM_MT]     = atoi(optarg); break;
-            case 'N': iparam[IPARAM_NT]     = atoi(optarg); break;
-            case 'x': iparam[IPARAM_CHECK]  = 1; iparam[IPARAM_VERBOSE] = max(2, iparam[IPARAM_VERBOSE]); break;
-            case 'X': iparam[IPARAM_CHECK]  = 2; iparam[IPARAM_VERBOSE] = max(2, iparam[IPARAM_VERBOSE]); break;
+        case 'c':
+            iparam[IPARAM_NCORES] = atoi(optarg);
+            break;
+        case 'P':
+            iparam[IPARAM_P] = atoi(optarg);
+            break;
+        case 'Q':
+            iparam[IPARAM_Q] = atoi(optarg);
+            break;
+        case 'M':
+            iparam[IPARAM_MT] = atoi(optarg);
+            break;
+        case 'N':
+            iparam[IPARAM_NT] = atoi(optarg);
+            break;
+        case 'x':
+            iparam[IPARAM_CHECK] = 1;
+            iparam[IPARAM_VERBOSE] = max(2, iparam[IPARAM_VERBOSE]);
+            break;
+        case 'X':
+            iparam[IPARAM_CHECK] = 2;
+            iparam[IPARAM_VERBOSE] = max(2, iparam[IPARAM_VERBOSE]);
+            break;
 
-                /* HQR parameters */
-            case 'a': iparam[IPARAM_QR_TS_SZE]    = atoi(optarg); break;
-            case 'p': iparam[IPARAM_QR_HLVL_SZE]  = atoi(optarg); break;
-            case 'd': iparam[IPARAM_QR_DOMINO]    = atoi(optarg) ? 1 : 0; break;
-            case 'r': iparam[IPARAM_QR_TSRR]      = 1; break;
-            case 'l': iparam[IPARAM_LOWLVL_TREE]  = atoi(optarg); break;
-            case 'L': iparam[IPARAM_HIGHLVL_TREE] = atoi(optarg); break;
+            /* HQR parameters */
+        case 'a':
+            iparam[IPARAM_QR_TS_SZE] = atoi(optarg);
+            break;
+        case 'p':
+            iparam[IPARAM_QR_HLVL_SZE] = atoi(optarg);
+            break;
+        case 'd':
+            iparam[IPARAM_QR_DOMINO] = atoi(optarg) ? 1 : 0;
+            break;
+        case 'r':
+            iparam[IPARAM_QR_TSRR] = 1;
+            break;
+        case 'l':
+            iparam[IPARAM_LOWLVL_TREE]  = atoi(optarg);
+            break;
+        case 'L':
+            iparam[IPARAM_HIGHLVL_TREE] = atoi(optarg);
+            break;
 
-            case 'v':
-                if(optarg)  iparam[IPARAM_VERBOSE] = atoi(optarg);
-                else        iparam[IPARAM_VERBOSE] = 2;
-                break;
+        case 'v':
+            if(optarg) {
+                iparam[IPARAM_VERBOSE] = atoi(optarg);
+            }
+            else {
+                iparam[IPARAM_VERBOSE] = 2;
+            }
+            break;
 
-            case 'h': print_usage(); exit(0);
-            case '?': /* getopt_long already printed an error message. */
-                exit(1);
-            default:
-                break; /* Assume anything else is parsec/mpi stuff */
+        case 'h':
+            print_usage();
+            exit(0);
+
+        case '?': /* getopt_long already printed an error message. */
+            exit(1);
+
+        default:
+            break; /* Assume anything else is parsec/mpi stuff */
         }
     } while(-1 != c);
 
-    if(-'N' == iparam[IPARAM_MT]) iparam[IPARAM_MT] = iparam[IPARAM_NT];
-    if(-'P' == iparam[IPARAM_QR_HLVL_SZE]) iparam[IPARAM_QR_HLVL_SZE] = iparam[IPARAM_P];
-    if(-'Q' == iparam[IPARAM_QR_HLVL_SZE]) iparam[IPARAM_QR_HLVL_SZE] = iparam[IPARAM_Q];
+    if(-'N' == iparam[IPARAM_MT]) {
+        iparam[IPARAM_MT] = iparam[IPARAM_NT];
+    }
+    if(-'P' == iparam[IPARAM_QR_HLVL_SZE]) {
+        iparam[IPARAM_QR_HLVL_SZE] = iparam[IPARAM_P];
+    }
+    if(-'Q' == iparam[IPARAM_QR_HLVL_SZE]) {
+        iparam[IPARAM_QR_HLVL_SZE] = iparam[IPARAM_Q];
+    }
 
     iparam[IPARAM_NNODES] = iparam[IPARAM_P] * iparam[IPARAM_Q];
 }

@@ -65,7 +65,9 @@ main(int argc, char ** argv)
             /*
              * Tests w/o high level trees
              */
-            hlvl = -1; domino = 0; qr_p = -1;
+            hlvl   = -1;
+            domino = 0;
+            qr_p   = -1;
             matrix.nodes = 1;
             matrix.p = 1;
 
