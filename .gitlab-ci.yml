@@ -10,7 +10,7 @@ before_script:
   - git submodule update --init --recursive
   - mkdir -p build
 
-build:
+hqr_build:
   stage: build
   artifacts:
     name: hqr_build
@@ -24,12 +24,12 @@ build:
             -D ExperimentalSubmit | tee -a hqr_build.log
     - make install | tee -a ../hqr-build.log
 
-test:
+hqr_test:
   stage: test
   dependencies:
-  - build
+    - hqr_build
   artifacts:
-    name: hqr_analysis
+    name: hqr_test
     expire_in: 42 minutes
     paths:
       - hqr.lcov
@@ -42,11 +42,11 @@ test:
             -D ExperimentalSubmit | tee hqr-tests.log
     - lcov --directory . --capture --output-file hqr.lcov
 
-sonar:
+hqr_sonar:
   stage: sonar
   dependencies:
-  - build
-  - test
+  - hqr_build
+  - hqr_test
   artifacts:
     name: hqr_sonar
     expire_in: 1 week
