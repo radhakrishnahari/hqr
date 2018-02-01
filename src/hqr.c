@@ -1082,7 +1082,7 @@ libhqr_finalize( libhqr_tree_t *qrtree )
     if (arg != NULL) {
 
         if ( (qrtree->init == LIBHQR_QRTREE_HQR) ||
-             (qrtree->init == LIBHQR_QRTREE_HQR) )
+             (qrtree->init == LIBHQR_QRTREE_SVD) )
         {
             if ( arg->llvl != NULL) {
                 if ( arg->llvl->ipiv != NULL )

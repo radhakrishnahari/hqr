@@ -15,8 +15,8 @@
  * @date 2017-03-21
  *
  */
-#ifndef _LIBHQR_H_
-#define _LIBHQR_H_
+#ifndef _libhqr_h_
+#define _libhqr_h_
 
 #ifdef BEGIN_C_DECLS
 #undef BEGIN_C_DECLS
@@ -251,4 +251,4 @@ void libhqr_print_geqrt_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree
 
 END_C_DECLS
 
-#endif /* _LIBHQR_H_ */
+#endif /* _libhqr_h_ */

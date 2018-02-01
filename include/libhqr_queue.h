@@ -13,8 +13,8 @@
  * @date 2017-03-21
  *
  */
-#ifndef _LIBHQR_QUEUE_H_
-#define _LIBHQR_QUEUE_H_
+#ifndef _libhqr_queue_h_
+#define _libhqr_queue_h_
 
 typedef struct libhqr_queue_tile_s {
     struct libhqr_queue_tile_s *prev;
@@ -28,4 +28,4 @@ int  libhqr_queue_tile_head  (libhqr_queue_tile_t **queue_tile);
 int  libhqr_queue_tile_pop   (libhqr_queue_tile_t **queue_tile);
 void libhqr_queue_tile_delete(libhqr_queue_tile_t **queue_tile);
 
-#endif /* _LIBHQR_QUEUE_H_ */
+#endif /* _libhqr_queue_h_ */

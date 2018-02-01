@@ -127,6 +127,7 @@ libhqr_print_dot( const libhqr_tree_t *qrtree,
     printf("Tic Max = %d\n", length-1);
 
     fclose( f );
+    free(done);
     free(pos);
     free(next);
 }

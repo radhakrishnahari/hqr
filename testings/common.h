@@ -10,8 +10,8 @@
  * @date 2017-04-27
  *
  */
-#ifndef _COMMON_H_
-#define _COMMON_H_
+#ifndef _hqr_testings_common_h_
+#define _hqr_testings_common_h_
 
 /**
  * @brief List of integer options
@@ -55,4 +55,4 @@ typedef enum iparam_e {
 
 void parse_arguments(int *_argc, char ***_argv, int *iparam);
 
-#endif /* _COMMON_H_ */
+#endif /* _hqr_testings_common_h_ */
