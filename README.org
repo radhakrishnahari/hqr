@@ -3,7 +3,9 @@
 #+OPTIONS: H:3 num:t \n:nil @:t ::t |:t _:nil ^:nil -:t f:t *:t <:t
 #+OPTIONS: TeX:t LaTeX:t skip:nil d:nil pri:nil tags:not-in-toc html-style:nil
 
-[[https://gitlab.inria.fr/solverstack/hqr/commits/master][[[https://gitlab.inria.fr/solverstack/hqr/badges/master/pipeline.svg]]]
+#+CAPTION: Pipeline Report
+#+NAME:    fig:pipeline
+[[https://gitlab.inria.fr/solverstack/hqr/commits/master][https://gitlab.inria.fr/solverstack/hqr/badges/master/pipeline.svg]]
 [![coverage report](https://gitlab.inria.fr/solverstack/hqr/badges/master/coverage.svg)](https://gitlab.inria.fr/solverstack/hqr/commits/master)
 
 HQR is a C library providing tools to generate hierachical trees
