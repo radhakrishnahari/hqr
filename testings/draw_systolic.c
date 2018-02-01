@@ -39,5 +39,5 @@ main(int argc, char ** argv)
     libhqr_print_svg( &qrtree, "systolic.svg" );
     libhqr_finalize( &qrtree );
 
-    return 1;
+    return EXIT_SUCCESS;
 }
