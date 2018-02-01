@@ -30,9 +30,7 @@ hqr_test:
   artifacts:
     name: hqr_test
     expire_in: 42 minutes
-    paths:
-      - hqr.lcov
-      - hqr-tests.log
+    untracked: true
   script:
     - source install/bin/hqr_env.sh
     - cd build
