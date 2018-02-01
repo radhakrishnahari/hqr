@@ -100,6 +100,26 @@ macro(GENERATE_HQR_PKGCONFIG_FILE)
 
 endmacro(GENERATE_HQR_PKGCONFIG_FILE)
 
+###
+#
+# generate_env_file: generate files pastix.pc
+#
+###
+macro(generate_env_file)
+
+    # Create .sh file
+    # ---------------
+    configure_file(
+      "${CMAKE_CURRENT_SOURCE_DIR}/hqr_env.sh.in"
+      "${CMAKE_BINARY_DIR}/bin/hqr_env.sh" @ONLY)
+
+    # installation
+    # ------------
+    install(FILES "${CMAKE_BINARY_DIR}/bin/hqr_env.sh"
+      DESTINATION bin)
+
+endmacro(generate_env_file)
+
 ##
 ## @end file GenPkgConfig.cmake
 ##

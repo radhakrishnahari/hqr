@@ -1,0 +1,73 @@
+image: hpclib/hiepacs
+
+stages:
+  - build
+  - test
+  - sonar
+#  - doc
+
+before_script:
+  - git submodule update --init --recursive
+  - mkdir -p build
+
+build:
+  stage: build
+  artifacts:
+    name: hqr_build
+    expire_in: 42 minutes
+    untracked: true
+  script:
+    - cd build
+    - cmake .. -DCMAKE_INSTALL_PREFIX=${PWD}/../install -DBUILD_SHARED_LIBS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_C_FLAGS="-O0 -g -fPIC --coverage -Wall -fdiagnostics-show-option -fno-inline" -DCMAKE_EXE_LINKER_FLAGS="--coverage" | tee ../hqr-build.log
+    - ctest --no-compress-output -V -j 5
+            -D ExperimentalBuild
+            -D ExperimentalSubmit | tee -a hqr_build.log
+    - make install | tee -a ../hqr-build.log
+
+test:
+  stage: test
+  dependencies:
+  - build_hqr
+  artifacts:
+    name: hqr_analysis
+    expire_in: 42 minutes
+    paths:
+      - hqr.lcov
+      - hqr-tests.log
+  script:
+    - source install/bin/hqr_env.sh
+    - cd build
+    - ctest -D ExperimentalTest
+            -D ExperimentalCoverage
+            -D ExperimentalSubmit | tee hqr-tests.log
+    - lcov --directory . --capture --output-file hqr.lcov
+
+sonar:
+  stage: sonar
+  dependencies:
+  - build_hqr
+  - test_hqr
+  artifacts:
+    name: hqr_sonar
+    expire_in: 1 week
+    paths:
+      - hqr-coverage.xml
+      - hqr-cppcheck.xml
+      - hqr-rats.xml
+      - sonar.log
+  script:
+    - lcov_cobertura.py hqr.lcov --output hqr-coverage.xml
+    - ./analysis.sh
+
+# pages:
+#   stage: doc
+#   script:
+#     - cmake . -DBUILD_DOCUMENTATION=ON
+#     - make
+#     - mv docs/out/html ../public/
+#   artifacts:
+#     paths:
+#       - public
+#   only:
+#     - master
+

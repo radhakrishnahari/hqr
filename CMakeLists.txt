@@ -85,6 +85,7 @@ install(TARGETS hqr
   LIBRARY DESTINATION lib)
 
 generate_hqr_pkgconfig_file()
+generate_env_file()
 
 #-- Add a custom target to generate tags
 add_custom_target (tags
