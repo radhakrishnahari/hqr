@@ -2,7 +2,7 @@
 
 # Performs an analysis of HQR source code:
 # - we consider to be in HQR's source code root
-# - we consider having the coverage file hqr-coverage.xml in the root directory
+# - we consider having the coverage file hqr.lcov in the root directory
 # - we consider having cppcheck, rats, sonar-scanner programs available in the environment
 
 # List source files:
@@ -11,6 +11,10 @@ git ls-files | grep "\.[ch]$" > filelist.txt
 
 # Undefine this because not relevant in our configuration
 export UNDEFINITIONS="-UWIN32 -UWIN64 -U_MSC_EXTENSIONS -U_MSC_VER -U__SUNPRO_C -U__SUNPRO_CC -U__sun -Usun -U__cplusplus"
+
+# Generate coverage analysis report
+lcov_cobertura.py hqr.lcov --output hqr-coverage.xml
+
 # run cppcheck analysis
 cppcheck -v -f --language=c --platform=unix64 --enable=all --xml --xml-version=2 --suppress=missingIncludeSystem ${UNDEFINITIONS} --file-list=./filelist.txt 2> hqr-cppcheck.xml
 # run rats analysis
