@@ -24,11 +24,11 @@
 /* static int libhqr_qrtree_getinon0( const qr_piv_t *arg,  */
 /*                                 const int k, int i, int mt ); */
 
-#define ENDCHECK( test, ret )                   \
+#define ENDCHECK( test, ret ) do {              \
     if ( !test ) {                              \
         assert( ret == 0 );                     \
         return ret;                             \
-    }
+    } while (0);
 
 int
 libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
