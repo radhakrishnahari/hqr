@@ -21,20 +21,6 @@
 #include <string.h>
 #include <assert.h>
 
-#define DAG_HEADER        "digraph G { orientation=portrait; \n"
-#define DAG_FOOTER        "} // close graph\n"
-#define DAG_LABELNODE     "%d [label=\"%d\",color=white,pos=\"-1.,-%d.!\"]\n"
-#define DAG_LENGTHNODE    "l%d [label=\"%d\",color=white,pos=\"%d.,0.5!\"]\n"
-#define DAG_INVISEDGE     "%d->%d [style=\"invis\"];\n"
-#define DAG_STARTNODE     "p%d_m%d_k%d [shape=point,width=0.1, pos=\"%d.,-%d.!\",color=\"%s\"];\n"
-#define DAG_NODE          "p%d_m%d_k%d [shape=point,width=0.1, pos=\"%d.,-%d.!\",color=\"%s\"];\n"
-#define DAG_FIRSTEDGE_PIV "%d->p%d_m%d_k0\n"
-#define DAG_FIRSTEDGE_TS  "%d->p%d_m%d_k0 [style=dotted,width=0.1]\n"
-#define DAG_FIRSTEDGE_TT  "%d->p%d_m%d_k0 [style=dotted,width=0.1]\n"
-#define DAG_EDGE_PIV      "p%d_m%d_k%d->p%d_m%d_k%d [width=0.1,color=\"%s\"]\n"
-#define DAG_EDGE_TS       "p%d_m%d_k%d->p%d_m%d_k%d [style=dotted, width=0.1,color=\"%s\"]\n"
-#define DAG_EDGE_TT       "p%d_m%d_k%d->p%d_m%d_k%d [style=dashed, width=0.1,color=\"%s\"]\n"
-
 char *color[] = {
     "red",
     "blue",
@@ -62,16 +48,20 @@ libhqr_print_dot( const libhqr_tree_t *qrtree,
     memset(next, 0, qrtree->mt * sizeof(int) );
 
     /* Print header */
-    fprintf(f, DAG_HEADER ); /*, A->mt+2, minMN+2 );*/
+    fprintf(f, "digraph G { orientation=portrait; \n" );
+
+    /* Print labels */
     for(m=0; m < qrtree->mt; m++) {
-	fprintf(f, DAG_LABELNODE, m, m, m);
+	fprintf( f, "%d [label=\"%d\",color=white,pos=\"-1.,-%d.!\"]\n",
+                 m, m, m );
     }
 
     for(k=0; k<minMN; k++ ) {
 	int nb2reduce = qrtree->mt - k - 1;
 
 	for(m=k; m < qrtree->mt; m++) {
-	    fprintf(f, DAG_STARTNODE, m, qrtree->mt, k, pos[m], m, color[ (m%qrtree->p) % DAG_NBCOLORS ]);
+	    fprintf( f, "p%d_m%d_k%d [shape=point,width=0.1, pos=\"%d.,-%d.!\",color=\"%s\"];\n",
+                     m, qrtree->mt, k, pos[m], m, color[ (m%qrtree->p) % DAG_NBCOLORS ] );
 	    next[m] = qrtree->nextpiv( qrtree, k, m, qrtree->mt);
 	}
 
@@ -88,26 +78,27 @@ libhqr_print_dot( const libhqr_tree_t *qrtree,
 		    pos[m] = lpos;
 		    pos[n] = lpos;
 
-		    fprintf(f, DAG_NODE, m, n, k, pos[m], m, color[ (m%qrtree->p) % DAG_NBCOLORS ]);
+		    fprintf( f, "p%d_m%d_k%d [shape=point,width=0.1, pos=\"%d.,-%d.!\",color=\"%s\"];\n",
+                             m, n, k, pos[m], m, color[ (m%qrtree->p) % DAG_NBCOLORS ] );
 
 		    prev = qrtree->prevpiv( qrtree, k, m, n );
-		    fprintf(f, DAG_EDGE_PIV,
-			    m, prev, k,
-			    m, n,    k,
-			    color[ (m%qrtree->p) % DAG_NBCOLORS ]);
+		    fprintf( f, "p%d_m%d_k%d->p%d_m%d_k%d [width=0.1,color=\"%s\"]\n",
+                             m, prev, k,
+                             m, n,    k,
+                             color[ (m%qrtree->p) % DAG_NBCOLORS ] );
 
 		    prev = qrtree->prevpiv( qrtree, k, n, n );
 		    if ( qrtree->gettype(qrtree, k, n) == 0 ) {
-			fprintf(f, DAG_EDGE_TS,
-				n, prev, k,
-				m, n, k,
-				color[ (m%qrtree->p) % DAG_NBCOLORS ]);
+			fprintf( f, "p%d_m%d_k%d->p%d_m%d_k%d [style=dotted, width=0.1,color=\"%s\"]\n",
+                                 n, prev, k,
+                                 m, n, k,
+                                 color[ (m%qrtree->p) % DAG_NBCOLORS ] );
                     }
 		    else {
-			fprintf(f, DAG_EDGE_TT,
-				n, prev, k,
-				m, n, k,
-				color[ (m%qrtree->p) % DAG_NBCOLORS ]);
+			fprintf( f, "p%d_m%d_k%d->p%d_m%d_k%d [style=dashed, width=0.1,color=\"%s\"]\n",
+                                 n, prev, k,
+                                 m, n, k,
+                                 color[ (m%qrtree->p) % DAG_NBCOLORS ] );
                     }
 
 		    next[m] = qrtree->nextpiv( qrtree, k, m, n);
@@ -123,9 +114,11 @@ libhqr_print_dot( const libhqr_tree_t *qrtree,
 	length = libhqr_imax(length, pos[m]);
     }
     length++;
-    for(k=0; k<length; k++)
-	fprintf(f, DAG_LENGTHNODE, k, k, k);
-    fprintf(f, DAG_FOOTER);
+    for(k=0; k<length; k++) {
+	fprintf( f, "l%d [label=\"%d\",color=white,pos=\"%d.,0.5!\"]\n",
+                 k, k, k );
+    }
+    fprintf( f, "} // close graph\n" );
 
     printf("Tic Max = %d\n", length-1);
 

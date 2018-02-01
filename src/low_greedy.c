@@ -62,7 +62,7 @@ hqr_low_greedy_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa ) 
         }
     }
 
-    return (qrpiv->ldd);
+    return qrpiv->ldd;
 }
 
 void
@@ -117,7 +117,9 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
                 continue;
             }
 
-            if (k < minMN-1) nT[k+1] += height;
+            if (k < minMN-1) {
+                nT[k+1] += height;
+            }
             start = mt - nZ[k] - 1;
             end = start - height;
             nZ[k] += height;
@@ -162,7 +164,8 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
                 }
             }
 
-            k = 0; firstk = 0;
+            k = 0;
+            firstk = 0;
             while ( (!( ( nT[lminMN-1] == nT2DO[lminMN-1] ) &&
                         ( nZ[lminMN-1]+1 == nT[lminMN-1] ) ) )
                     && ( firstk < lminMN ) ) {

@@ -56,7 +56,7 @@ hqr_high_fibonacci_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start )
             return i + k;
         }
     }
-    return (qrpiv->ldd);
+    return qrpiv->ldd;
 }
 
 void

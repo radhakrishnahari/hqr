@@ -53,7 +53,7 @@ hqr_low_fibonacci_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa
             return i;
         }
     }
-    return (qrpiv->ldd);
+    return qrpiv->ldd;
 }
 
 void

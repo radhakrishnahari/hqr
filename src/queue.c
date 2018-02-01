@@ -21,7 +21,7 @@
 libhqr_queue_tile_t *
 libhqr_queue_tile_new(void)
 {
-   return (NULL);
+   return NULL;
 }
 
 void
@@ -80,5 +80,5 @@ libhqr_queue_tile_pop ( libhqr_queue_tile_t **queue_tile )
         free (p_l);
         *queue_tile = p_p;
     }
-    return (ret);
+    return ret;
 }

@@ -36,7 +36,7 @@ hqr_high_greedy_nextpiv(const hqr_subpiv_t *arg, int k, int p, int start)
             return i;
         }
     }
-    return (arg->ldd);
+    return arg->ldd;
 }
 
 static int

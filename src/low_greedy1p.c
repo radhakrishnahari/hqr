@@ -61,7 +61,7 @@ hqr_low_greedy1p_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa 
         }
     }
 
-    return (qrpiv->ldd);
+    return qrpiv->ldd;
 }
 
 void
