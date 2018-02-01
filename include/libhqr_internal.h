@@ -15,8 +15,8 @@
  * @date 2017-03-21
  *
  */
-#ifndef _LIBHQR_INTERNAL_H_
-#define _LIBHQR_INTERNAL_H_
+#ifndef _libhqr_internal_h_
+#define _libhqr_internal_h_
 
 #include "libhqr.h"
 #include <stdio.h>
@@ -178,4 +178,4 @@ void hqr_high_greedy1p_init ( hqr_subpiv_t *arg );
 
 void libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out );
 
-#endif /* _LIBHQR_INTERNAL_H_ */
+#endif /* _libhqr_internal_h_ */

@@ -10,8 +10,8 @@
  * @date 2017-04-27
  *
  */
-#ifndef _COMMON_H_
-#define _COMMON_H_
+#ifndef _hqr_testings_common_h_
+#define _hqr_testings_common_h_
 
 /**
  * @brief List of integer options
@@ -49,10 +49,21 @@ typedef enum iparam_e {
     int qr_p  = iparam[IPARAM_QR_HLVL_SZE];                             \
     int domino= iparam[IPARAM_QR_DOMINO];                               \
     int tsrr  = iparam[IPARAM_QR_TSRR];                                 \
-    (void)nodes;(void)cores;(void)P;(void)Q;(void)MT;(void)NT;          \
-    (void)llvl;(void)hlvl;(void)qr_a;(void)qr_p;(void)domino;(void)tsrr;\
-    (void)loud;(void)check;
+    (void)nodes;                                                        \
+    (void)cores;                                                        \
+    (void)P;                                                            \
+    (void)Q;                                                            \
+    (void)MT;                                                           \
+    (void)NT;                                                           \
+    (void)llvl;                                                         \
+    (void)hlvl;                                                         \
+    (void)qr_a;                                                         \
+    (void)qr_p;                                                         \
+    (void)domino;                                                       \
+    (void)tsrr;                                                         \
+    (void)loud;                                                         \
+    (void)check;
 
 void parse_arguments(int *_argc, char ***_argv, int *iparam);
 
-#endif /* _COMMON_H_ */
+#endif /* _hqr_testings_common_h_ */

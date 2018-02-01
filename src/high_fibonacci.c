@@ -37,9 +37,11 @@ hqr_high_fibonacci_prevpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start )
     int lp    = p - k;
     int lstart= start - k;
     int end   = libhqr_imin(qrpiv->ldd-k, qrpiv->p);
-    for( i=lstart+1; i<end; i++ )
-        if ( (qrpiv->ipiv)[i] == lp )
+    for( i=lstart+1; i<end; i++ ) {
+        if ( (qrpiv->ipiv)[i] == lp ) {
             return i+k;
+        }
+    }
     return qrpiv->ldd;
 }
 
@@ -49,10 +51,12 @@ hqr_high_fibonacci_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start )
     int i;
     myassert( p>=k && (start == qrpiv->ldd || start-k <= qrpiv->p) );
 
-    for( i=libhqr_imin(start-k-1, qrpiv->p-1); i>0; i-- )
-        if ( (qrpiv->ipiv)[i] == (p-k) )
+    for( i=libhqr_imin(start-k-1, qrpiv->p-1); i>0; i-- ) {
+        if ( (qrpiv->ipiv)[i] == (p-k) ) {
             return i + k;
-    return (qrpiv->ldd);
+        }
+    }
+    return qrpiv->ldd;
 }
 
 void
@@ -136,14 +140,18 @@ void hqr_high_greedy1p_init(hqr_subpiv_t *arg){
             start = mt - nZ[k] - 1;
             end = start - height;
             nZ[k] += height;
-            if (k < minMN-1) nT[k+1] = nZ[k];
+            if (k < minMN-1) {
+                nT[k+1] = nZ[k];
+            }
 
             for( j=start; j > end; j-- ) {
                 ipiv[ k*p + j-k ] = (j - height);
             }
 
             k++;
-            if (k > minMN-1) k = firstk;
+            if (k > minMN-1) {
+                k = firstk;
+            }
         }
 
         free(nT);

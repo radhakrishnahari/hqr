@@ -33,9 +33,11 @@ hqr_low_fibonacci_prevpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa
     int k_a = qrpiv->domino ? k / qrpiv->a :  (k + qrpiv->p - 1 - p%(qrpiv->p)) / qrpiv->p / qrpiv->a;
     int p_pa = (p / qrpiv->p ) / qrpiv->a;
 
-    for( i=start_pa+1; i<(qrpiv->ldd); i++ )
-        if ( (qrpiv->ipiv)[i +  k_a * (qrpiv->ldd)] == p_pa )
+    for( i=start_pa+1; i<(qrpiv->ldd); i++ ) {
+        if ( (qrpiv->ipiv)[i +  k_a * (qrpiv->ldd)] == p_pa ) {
             return i;
+        }
+    }
     return i;
 }
 
@@ -46,10 +48,12 @@ hqr_low_fibonacci_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa
     int k_a = qrpiv->domino ? k / qrpiv->a :  (k + qrpiv->p - 1 - p%(qrpiv->p)) / qrpiv->p / qrpiv->a;
     int p_pa = (p / qrpiv->p ) / qrpiv->a;
 
-    for( i=start_pa-1; i>k_a; i-- )
-        if ( (qrpiv->ipiv)[i + k_a * (qrpiv->ldd)] == p_pa )
+    for( i=start_pa-1; i>k_a; i-- ) {
+        if ( (qrpiv->ipiv)[i + k_a * (qrpiv->ldd)] == p_pa ) {
             return i;
-    return (qrpiv->ldd);
+        }
+    }
+    return qrpiv->ldd;
 }
 
 void

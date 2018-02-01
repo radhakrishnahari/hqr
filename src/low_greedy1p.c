@@ -22,11 +22,13 @@
 /* Return the pivot to use for the row m at step k */
 static inline int
 hqr_low_greedy1p_currpiv( const hqr_subpiv_t *qrpiv, int k, int m ) {
-    if (qrpiv->domino)
+    if (qrpiv->domino) {
         return (qrpiv->ipiv)[ k * (qrpiv->ldd) + ( (m / qrpiv->p) / qrpiv->a ) ];
-    else
+    }
+    else {
         return (qrpiv->ipiv)[ ( (m%qrpiv->p) * qrpiv->minMN + k ) * (qrpiv->ldd)
                               + ( ( m  / qrpiv->p ) / qrpiv->a ) ];
+    }
 }
 
 /* Return the last row which has used the row m as a pivot in step k before the row start */
@@ -36,9 +38,11 @@ hqr_low_greedy1p_prevpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa 
     int p_pa = p / qrpiv->p / qrpiv->a;
     int *ipiv = qrpiv->domino ? qrpiv->ipiv : qrpiv->ipiv + p%qrpiv->p * qrpiv->minMN *qrpiv->ldd;
 
-    for( i=start_pa+1; i<(qrpiv->ldd); i++ )
-        if ( ipiv[i +  k * (qrpiv->ldd)] == p_pa )
+    for( i=start_pa+1; i<(qrpiv->ldd); i++ ) {
+        if ( ipiv[i +  k * (qrpiv->ldd)] == p_pa ) {
             return i;
+        }
+    }
     return i;
 }
 
@@ -51,11 +55,13 @@ hqr_low_greedy1p_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa 
     int p_pa = p / pa;
     int *ipiv = qrpiv->domino ? qrpiv->ipiv : qrpiv->ipiv + p%qrpiv->p * qrpiv->minMN *qrpiv->ldd;
 
-    for( i=start_pa-1; i> k_a; i-- )
-        if ( ipiv[i + k * (qrpiv->ldd)] == p_pa )
+    for( i=start_pa-1; i> k_a; i-- ) {
+        if ( ipiv[i + k * (qrpiv->ldd)] == p_pa ) {
             return i;
+        }
+    }
 
-    return (qrpiv->ldd);
+    return qrpiv->ldd;
 }
 
 void
@@ -164,10 +170,12 @@ hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN) {
                 printf("%3d | ", m);
                 for (k=0; k<minMN; k++) {
                     int k_a = (k + p - 1 - myrank) / p / a;
-                    if ( m >= k_a )
+                    if ( m >= k_a ) {
                         printf( "%3d ", ipiv[k*mt + m] );
-                    else
+                    }
+                    else {
                         printf( "--- " );
+                    }
                 }
                 printf("\n");
             }

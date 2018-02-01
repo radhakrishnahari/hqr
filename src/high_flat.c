@@ -30,10 +30,12 @@ static int
 hqr_high_flat_nextpiv(const hqr_subpiv_t *arg, int k, int p, int start)
 {
     if ( p == k && arg->ldd > 1 ) {
-        if ( start == arg->ldd )
+        if ( start == arg->ldd ) {
             return p+1;
-        else if ( start < arg->ldd && (start-k < arg->p-1) )
+        }
+        else if ( start < arg->ldd && (start-k < arg->p-1) ) {
             return start+1;
+        }
     }
     return arg->ldd;
 }
@@ -43,10 +45,12 @@ hqr_high_flat_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start)
 {
     assert( arg->p > 1 );
     if ( p == k && arg->ldd > 1 ) {
-        if ( start == p && p != arg->ldd-1 )
+        if ( start == p && p != arg->ldd-1 ) {
             return libhqr_imin( p + arg->p - 1, arg->ldd - 1 );
-        else if ( start > p + 1 && (start-k < arg->p))
+        }
+        else if ( start > p + 1 && (start-k < arg->p)) {
             return start-1;
+        }
     }
     return arg->ldd;
 }

@@ -23,11 +23,13 @@
 /* Return the pivot to use for the row m at step k */
 static inline int
 hqr_low_greedy_currpiv( const hqr_subpiv_t *qrpiv, int k, int m ) {
-    if (qrpiv->domino)
+    if (qrpiv->domino) {
         return (qrpiv->ipiv)[ k * (qrpiv->ldd) + ( (m / qrpiv->p) / qrpiv->a ) ];
-    else
+    }
+    else {
         return (qrpiv->ipiv)[ ( (m%qrpiv->p) * qrpiv->minMN + k ) * (qrpiv->ldd)
                               + ( ( m  / qrpiv->p ) / qrpiv->a ) ];
+    }
 }
 
 /* Return the last row which has used the row m as a pivot in step k before the row start */
@@ -37,11 +39,13 @@ hqr_low_greedy_prevpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa ) 
     int p_pa = p / qrpiv->p / qrpiv->a;
     int *ipiv = qrpiv->domino ? qrpiv->ipiv : qrpiv->ipiv + p%qrpiv->p * qrpiv->minMN *qrpiv->ldd;
 
-    for( i=start_pa+1; i<(qrpiv->ldd); i++ )
-        if ( ipiv[i +  k * (qrpiv->ldd)] == p_pa )
+    for( i=start_pa+1; i<(qrpiv->ldd); i++ ) {
+        if ( ipiv[i +  k * (qrpiv->ldd)] == p_pa ) {
             return i;
+        }
+    }
     return i;
- }
+}
 
 /* Return the next row which will use the row m as a pivot in step k after it has been used by row start */
 static inline int
@@ -52,11 +56,13 @@ hqr_low_greedy_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa ) 
     int p_pa = p / pa;
     int *ipiv = qrpiv->domino ? qrpiv->ipiv : qrpiv->ipiv + p%qrpiv->p * qrpiv->minMN *qrpiv->ldd;
 
-    for( i=start_pa-1; i> k_a; i-- )
-        if ( ipiv[i + k * (qrpiv->ldd)] == p_pa )
+    for( i=start_pa-1; i> k_a; i-- ) {
+        if ( ipiv[i + k * (qrpiv->ldd)] == p_pa ) {
             return i;
+        }
+    }
 
-    return (qrpiv->ldd);
+    return qrpiv->ldd;
 }
 
 void
@@ -92,23 +98,28 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
 
         k = 0;
         while ( (!( ( nT[minMN-1] == mt - ( (minMN - 1) / a ) ) &&
-                     ( nZ[minMN-1]+1 == nT[minMN-1] ) ) )
+                    ( nZ[minMN-1]+1 == nT[minMN-1] ) ) )
                 && ( firstk < minMN ) ) {
             height = (nT[k] - nZ[k]) / 2;
             if ( height == 0 ) {
                 while ( (firstk < minMN) &&
                         ( nT[firstk] == mt - ( firstk / a ) ) &&
-                        ( nZ[firstk]+1 == nT[firstk] ) ) {
+                        ( nZ[firstk]+1 == nT[firstk] ) )
+                {
                     if (  (( firstk % a) != a-1 )
                           && ( firstk < minMN-1 ) )
+                    {
                         nT[firstk+1]++;
+                    }
                     firstk++;
                 }
                 k = firstk;
                 continue;
             }
 
-            if (k < minMN-1) nT[k+1] += height;
+            if (k < minMN-1) {
+                nT[k+1] += height;
+            }
             start = mt - nZ[k] - 1;
             end = start - height;
             nZ[k] += height;
@@ -118,7 +129,9 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
             }
 
             k++;
-            if (k > minMN-1) k = firstk;
+            if (k > minMN-1) {
+                k = firstk;
+            }
         }
 
         free(nT);
@@ -151,7 +164,8 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
                 }
             }
 
-            k = 0; firstk = 0;
+            k = 0;
+            firstk = 0;
             while ( (!( ( nT[lminMN-1] == nT2DO[lminMN-1] ) &&
                         ( nZ[lminMN-1]+1 == nT[lminMN-1] ) ) )
                     && ( firstk < lminMN ) ) {
@@ -159,17 +173,22 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
                 if ( height == 0 ) {
                     while ( (firstk < lminMN) &&
                             ( nT[firstk] == nT2DO[firstk] ) &&
-                            ( nZ[firstk]+1 == nT[firstk] ) ) {
+                            ( nZ[firstk]+1 == nT[firstk] ) )
+                    {
                         if (  ( firstk < lminMN-1 )  &&
                               (( (firstk) % pa) != ((a-1)*p+myrank) ) )
+                        {
                             nT[firstk+1]++;
+                        }
                         firstk++;
                     }
                     k = firstk;
                     continue;
                 }
 
-                if (k < lminMN-1) nT[k+1] += height;
+                if (k < lminMN-1) {
+                    nT[k+1] += height;
+                }
                 start = mt - nZ[k] - 1;
                 end = start - height;
                 nZ[k] += height;
@@ -179,7 +198,9 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
                 }
 
                 k++;
-                if (k > lminMN-1) k = firstk;
+                if (k > lminMN-1) {
+                    k = firstk;
+                }
             }
         }
 
@@ -207,11 +228,13 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
             for(m=0; m<mt; m++) {
                 printf("%3d | ", m);
                 for (k=0; k<minMN; k++) {
-                  int k_a = (k + p - 1 - myrank) / p / a;
-                  if ( m >= k_a )
-                    printf( "%3d ", ipiv[k*mt + m] );
-                  else
-                    printf( "--- " );
+                    int k_a = (k + p - 1 - myrank) / p / a;
+                    if ( m >= k_a ) {
+                        printf( "%3d ", ipiv[k*mt + m] );
+                    }
+                    else {
+                        printf( "--- " );
+                    }
                 }
                 printf("\n");
             }

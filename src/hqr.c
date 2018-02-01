@@ -1080,24 +1080,26 @@ libhqr_finalize( libhqr_tree_t *qrtree )
     }
 
     if (arg != NULL) {
-
         if ( (qrtree->init == LIBHQR_QRTREE_HQR) ||
-             (qrtree->init == LIBHQR_QRTREE_HQR) )
+             (qrtree->init == LIBHQR_QRTREE_SVD) )
         {
             if ( arg->llvl != NULL) {
-                if ( arg->llvl->ipiv != NULL )
+                if ( arg->llvl->ipiv != NULL ) {
                     free( arg->llvl->ipiv );
+                }
                 free( arg->llvl );
             }
 
             if ( arg->hlvl != NULL) {
-                if ( arg->hlvl->ipiv != NULL )
+                if ( arg->hlvl->ipiv != NULL ) {
                     free( arg->hlvl->ipiv );
+                }
                 free( arg->hlvl );
             }
 
-            if ( arg->perm != NULL )
+            if ( arg->perm != NULL ) {
                 free(arg->perm);
+            }
         }
 
         free(arg);

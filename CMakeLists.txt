@@ -73,8 +73,17 @@ set_property(TARGET hqr PROPERTY INSTALL_NAME_DIR "${CMAKE_INSTALL_PREFIX}/lib")
 
 target_link_libraries( hqr m )
 
+###############################################################################
+# Executables and Tests #
+#########################
+enable_testing()
+include(CTest)
+
 add_subdirectory(testings)
 
+###############################################################################
+# Installation
+#
 install(FILES
   include/libhqr.h
   DESTINATION include )
@@ -84,7 +93,11 @@ install(TARGETS hqr
   ARCHIVE DESTINATION lib
   LIBRARY DESTINATION lib)
 
+###############################################################################
+# Config files (pkg_config, hqr_env.sh)
+#
 generate_hqr_pkgconfig_file()
+generate_env_file()
 
 #-- Add a custom target to generate tags
 add_custom_target (tags

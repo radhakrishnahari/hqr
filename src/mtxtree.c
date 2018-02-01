@@ -141,11 +141,11 @@ int mtxtree_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     myassert( m >= p && p >= k && m < gmt );
     myassert( m == p || p == mtxtree_currpiv( qrtree, k, m ) );
 
-    if(m == p){
+    if(m == p) {
         id = (k * qrtree->mt) + p;
         return arg[id].first_prevpiv;
     }
-    else{
+    else {
         id = (k * qrtree->mt) + m;
         return arg[id].prevpiv;
     }

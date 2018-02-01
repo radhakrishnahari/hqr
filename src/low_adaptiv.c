@@ -43,9 +43,11 @@ svd_low_adaptiv_prevpiv( const hqr_subpiv_t *arg,
     int p_pa = p / arg->p / a;
 
     ipiv+=2;
-    for( i=start_pa+1; i<ldd; i++ )
-        if ( ipiv[i] == p_pa )
+    for( i=start_pa+1; i<ldd; i++ ) {
+        if ( ipiv[i] == p_pa ) {
             return i;
+        }
+    }
     return i;
 }
 
@@ -63,9 +65,11 @@ svd_low_adaptiv_nextpiv( const hqr_subpiv_t *arg,
     int p_pa = p / pa;
 
     ipiv+=2;
-    for( i=start_pa-1; i> k_a; i-- )
-        if ( ipiv[i] == p_pa )
+    for( i=start_pa-1; i> k_a; i-- ) {
+        if ( ipiv[i] == p_pa ) {
             return i;
+        }
+    }
 
     return ldd;
 }
@@ -189,10 +193,12 @@ svd_low_adaptiv_init( hqr_subpiv_t *arg,
                 printf("%3d | ", m);
                 for (k=0; k<minMN; k++) {
                     int k_a = (k + p - 1 - myrank) / p / a;
-                    if ( m >= k_a )
+                    if ( m >= k_a ) {
                         printf( "%3d ", ipiv[k * arg->ldd + m] );
-                    else
+                    }
+                    else {
                         printf( "--- " );
+                    }
                 }
                 printf("\n");
             }
