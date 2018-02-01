@@ -15,8 +15,12 @@ export UNDEFINITIONS="-UWIN32 -UWIN64 -U_MSC_EXTENSIONS -U_MSC_VER -U__SUNPRO_C 
 # Generate coverage analysis report
 lcov_cobertura.py hqr.lcov --output hqr-coverage.xml
 
+# to get it displayed and captured by gitlab to expose the badge on the main page
+gcovr -r $PWD
+
 # run cppcheck analysis
 cppcheck -v -f --language=c --platform=unix64 --enable=all --xml --xml-version=2 --suppress=missingIncludeSystem ${UNDEFINITIONS} --file-list=./filelist.txt 2> hqr-cppcheck.xml
+
 # run rats analysis
 rats -w 3 --xml  `cat filelist.txt` > hqr-rats.xml
 
