@@ -6,7 +6,9 @@
 #+CAPTION: Pipeline Report
 #+NAME:    fig:pipeline
 [[https://gitlab.inria.fr/solverstack/hqr/commits/master][https://gitlab.inria.fr/solverstack/hqr/badges/master/pipeline.svg]]
-[![coverage report](https://gitlab.inria.fr/solverstack/hqr/badges/master/coverage.svg)](https://gitlab.inria.fr/solverstack/hqr/commits/master)
+#+CAPTION: Coverage Report
+#+NAME:    fig:coverage
+[[https://gitlab.inria.fr/solverstack/hqr/commits/master][https://gitlab.inria.fr/solverstack/hqr/badges/master/coverage.svg]]
 
 HQR is a C library providing tools to generate hierachical trees
 adapted to 2D block-cyclic data distribution and algorithms based on
