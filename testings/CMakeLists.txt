@@ -39,6 +39,5 @@ foreach (_file ${TESTINGS})
 
 endforeach()
 
-
 add_test( hqr ./testing_hqr -X )
-add_test( hqr ./testing_systolic -X )
+add_test( systolic ./testing_systolic -X )
