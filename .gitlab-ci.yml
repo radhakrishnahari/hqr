@@ -20,7 +20,8 @@ hqr_build:
     - cd build
     - cmake .. -DCMAKE_INSTALL_PREFIX=${PWD}/../install -DBUILD_SHARED_LIBS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_C_FLAGS="-O0 -g -fPIC --coverage -Wall -fdiagnostics-show-option -fno-inline" -DCMAKE_EXE_LINKER_FLAGS="--coverage" | tee ../hqr-build.log
     - ctest --no-compress-output -V -j 5
-            -D ExperimentalBuild | tee -a hqr_build.log
+            -D ExperimentalBuild
+            -D ExperimentalSubmit | tee -a hqr_build.log
     - make install | tee -a ../hqr-build.log
 
 hqr_test:
@@ -35,7 +36,8 @@ hqr_test:
     - source install/bin/hqr_env.sh
     - cd build
     - ctest -D ExperimentalTest
-            -D ExperimentalCoverage | tee ../hqr-tests.log
+            -D ExperimentalCoverage
+            -D ExperimentalSubmit | tee ../hqr-tests.log
     - lcov --directory . --capture --output-file ../hqr.lcov
 
 hqr_sonar:
