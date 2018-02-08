@@ -26,26 +26,29 @@ rats -w 3 --xml  `cat filelist.txt` > hqr-rats.xml
 
 # create the sonarqube config file
 cat > sonar-project.properties << EOF
-sonar.host.url=https://hpclib-sed.bordeaux.inria.fr/sonarqube-dev
+sonar.host.url=https://sonarqube.bordeaux.inria.fr/
+sonar.login=$SONARQUBE_LOGIN
+
 sonar.links.homepage=https://gitlab.inria.fr/solverstack/hqr
+sonar.links.scm=https://gitlab.inria.fr/solverstack/hqr.git
 sonar.links.ci=https://gitlab.inria.fr/solverstack/hqr/pipelines
-sonar.links.scm=https://gitlab.inria.fr/solverstack/hqr/
-sonar.projectKey=hqr
-sonar.projectName=hqr
+sonar.links.issue=https://gitlab.inria.fr/solverstack/hqr/issues
+
+sonar.projectKey=hiepacs:hqr:gitlab:master
 sonar.projectDescription=Library for hierarchical QR/LQ reduction trees
 sonar.projectVersion=master
-sonar.language=c++
+sonar.language=c
 sonar.sources=include, src, testings
 sonar.inclusions=`cat filelist.txt | xargs echo | sed 's/ /, /g'`
 sonar.sourceEncoding=UTF-8
-sonar.cxx.compiler.charset=UTF-8
-sonar.cxx.compiler.parser=GCC
-sonar.cxx.compiler.regex=^(.*):(\\d+):\\d+: warning: (.*)\\[(.*)\\]$
-sonar.cxx.compiler.reportPath=hqr-build.log
-sonar.cxx.coverage.reportPath=hqr-coverage.xml
-sonar.cxx.cppcheck.reportPath=hqr-cppcheck.xml
-sonar.cxx.rats.reportPath=hqr-rats.xml
+sonar.c.compiler.charset=UTF-8
+sonar.c.compiler.parser=GCC
+sonar.c.compiler.regex=^(.*):(\\d+):\\d+: warning: (.*)\\[(.*)\\]$
+sonar.c.compiler.reportPath=hqr-build.log
+sonar.c.coverage.reportPath=hqr-coverage.xml
+sonar.c.cppcheck.reportPath=hqr-cppcheck.xml
+sonar.c.rats.reportPath=hqr-rats.xml
 EOF
 
 # run sonar analysis + publish on sonarqube-dev
-sonar-scanner -X -Dsonar.login=077ef775a8b4fe9ba722497ef0511ca6dcfb3fcd > sonar.log
+sonar-scanner -X > sonar.log
