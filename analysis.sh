@@ -19,7 +19,7 @@ lcov_cobertura.py hqr.lcov --output hqr-coverage.xml
 gcovr -r $PWD
 
 # run cppcheck analysis
-cppcheck -v -f --language=c --platform=unix64 --enable=all --xml --xml-version=2 --suppress=missingIncludeSystem ${UNDEFINITIONS} --file-list=./filelist.txt 2> hqr-cppcheck.xml
+cppcheck -v -f --language=c --platform=unix64 --enable=all --xml --xml-version=2 --suppress=missingInclude ${UNDEFINITIONS} --file-list=./filelist.txt 2> hqr-cppcheck.xml
 
 # run rats analysis
 rats -w 3 --xml  `cat filelist.txt` > hqr-rats.xml
