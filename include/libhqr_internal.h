@@ -29,6 +29,9 @@
 #define myassert(test) {assert((test)); return -1;}
 #endif
 
+/**
+ * @brief Enum of the different type of tree functions
+ */
 typedef enum qrtree_type_ {
     LIBHQR_QRTREE_UNSET = 0,
     LIBHQR_QRTREE_HQR,
@@ -44,7 +47,7 @@ struct hqr_subpiv_s;
 typedef struct hqr_subpiv_s hqr_subpiv_t;
 
 /**
- * @brief jhj
+ * @brief Argument structure to store the high and low level trees used in the hierarchical reduction tree
  */
 struct hqr_args_s {
     int domino;  /**< Switch to enable/disable the domino tree linking high and lw level reduction trees */
@@ -101,12 +104,23 @@ struct hqr_subpiv_s {
  */
 typedef struct libhqr_tile_info_s {
     int type;          /**< The type of the reduction applied to the tile (@sa libhqr_type_e) */
+    int index;         /**< The index of the killer in the column if not killed by TS         */
     int currpiv;       /**< The row index of the pivot for this tile                          */
     int nextpiv;       /**< The next tile for which the currpiv is a pivot                    */
     int prevpiv;       /**< The previous tile for which currpiv was a pivot                   */
     int first_nextpiv; /**< If type != 0, the first tile for which this tile is a pivot       */
     int first_prevpiv; /**< If type != 0, the last tile for which this tile is a pivot        */
 } libhqr_tile_info_t;
+
+/**
+ * @brief Arguments structure for the rdmtx driver
+ */
+typedef struct libhqr_tile_args_s {
+    libhqr_tile_info_t *tileinfo; /**< Matrix of tile information to regenerate the reduction tree        */
+    int                *pivots;   /**< Main pivot at each step of the factorization (k at step k if NULL) */
+    int                *killers;  /**< Matrix array to store the indices of the geqrf at each
+                                       step when it is not possible to compute them                       */
+} libhqr_tile_args_t;
 
 static inline int libhqr_imin(int a, int b){
     return (a > b) ? b : a;
@@ -123,24 +137,6 @@ static inline int libhqr_iceil(int a, int b){
 
 /* Number of extra tile of type 1 between the tile of type 3 and the first of nb11 */
 #define nbextra1_formula (( (k % pa) > (pa - p) ) ? (-k)%pa + pa : 0)
-
-/*
- * Common functions
- */
-/* int hqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k ); */
-/* int hqr_getm(       const libhqr_tree_t *qrtree, int k, int i   ); */
-/* int hqr_geti(       const libhqr_tree_t *qrtree, int k, int m   ); */
-/* int hqr_gettype(    const libhqr_tree_t *qrtree, int k, int m   ); */
-
-/*
- * Subtree for low-level
- */
-void libhqr_matrix_init(libhqr_tree_t *qrtree, const libhqr_tree_t *qrtree_init);
-int  rdmtx_gettype(const libhqr_tree_t *qrtree, int k, int m);
-int  rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m);
-int  rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m);
-int  rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m);
-void libhqr_matrix_finalize(libhqr_tree_t *qrtree);
 
 /*
  * function for drawing the tree
@@ -177,5 +173,6 @@ void hqr_high_greedy1p_init ( hqr_subpiv_t *arg );
  */
 
 void libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out );
+void libhqr_rdmtx_initfct( libhqr_tree_t *out );
 
 #endif /* _libhqr_internal_h_ */

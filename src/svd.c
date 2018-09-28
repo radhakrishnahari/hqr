@@ -578,10 +578,10 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
     qrtree->nextpiv    = svd_nextpiv;
     qrtree->prevpiv    = svd_prevpiv;
 
-    qrtree->init = LIBHQR_QRTREE_SVD;
-
-    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
-    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
+    qrtree->init  = LIBHQR_QRTREE_SVD;
+    qrtree->facto = trans;
+    qrtree->mt    = (trans == LIBHQR_QR) ? A->mt : A->nt;
+    qrtree->nt    = (trans == LIBHQR_QR) ? A->nt : A->mt;
 
     qrtree->a    = a;
     qrtree->p    = p;

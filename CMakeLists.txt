@@ -11,7 +11,7 @@
 cmake_minimum_required (VERSION 3.0)
 project (HQR C)
 
-# Check if compiled independtly or within another project
+# Check if compiled independently or within another project
 if ( ${CMAKE_SOURCE_DIR} STREQUAL ${CMAKE_CURRENT_SOURCE_DIR})
   set( BUILD_SUBPROJECT OFF )
 else()
@@ -59,6 +59,7 @@ set(srcs
   src/systolic.c
   src/svd.c
   src/hqr.c
+  src/tshqr.c
   src/mtxtree.c
   # Others
   src/check.c

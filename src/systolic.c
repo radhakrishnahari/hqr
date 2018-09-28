@@ -378,9 +378,10 @@ libhqr_initfct_sys( libhqr_tree_t *qrtree,
     qrtree->nextpiv    = systolic_nextpiv;
     qrtree->prevpiv    = systolic_prevpiv;
 
-    qrtree->init = LIBHQR_QRTREE_SYS;
-    qrtree->mt   = (trans == LIBHQR_QR) ? A->mt : A->nt;
-    qrtree->nt   = (trans == LIBHQR_QR) ? A->nt : A->mt;
+    qrtree->init  = LIBHQR_QRTREE_SYS;
+    qrtree->facto = trans;
+    qrtree->mt    = (trans == LIBHQR_QR) ? A->mt : A->nt;
+    qrtree->nt    = (trans == LIBHQR_QR) ? A->nt : A->mt;
 
     qrtree->a    = libhqr_imax( q, 1 );
     qrtree->p    = libhqr_imax( p, 1 );

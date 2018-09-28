@@ -792,16 +792,16 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
     hqr_args_t *arg;
 
     if (qrtree == NULL) {
-      fprintf(stderr, "libhqr_hqr_init, illegal value of qrtree");
+      fprintf(stderr, "libhqr_initfct_hqr, illegal value of qrtree");
       return -1;
     }
     if ((trans != LIBHQR_QR) &&
         (trans != LIBHQR_LQ)) {
-      fprintf(stderr, "libhqr_hqr_init, illegal value of trans");
+      fprintf(stderr, "libhqr_initfct_hqr, illegal value of trans");
       return -2;
     }
     if (A == NULL) {
-      fprintf(stderr, "libhqr_hqr_init, illegal value of A");
+      fprintf(stderr, "libhqr_initfct_hqr, illegal value of A");
       return -3;
     }
 
@@ -853,8 +853,8 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
     qrtree->nextpiv    = hqr_nextpiv;
     qrtree->prevpiv    = hqr_prevpiv;
 
-    qrtree->init = LIBHQR_QRTREE_HQR;
-
+    qrtree->init  = LIBHQR_QRTREE_HQR;
+    qrtree->facto = trans;
     qrtree->mt = (trans == LIBHQR_QR) ? A->mt : A->nt;
     qrtree->nt = minMN;
 
@@ -977,6 +977,34 @@ libhqr_init_hqr( libhqr_tree_t *qrtree,
 }
 
 /**
+ * @brief Returns the element that is used at the top of the tree to initialize
+ * the walk algorithm.
+ *
+ * @param[in] qrtree
+ *         The qrtree in which to look for the main pivot at step k.
+ *
+ * @param[in] k
+ *         Factorization step
+ *
+ * @return The index of the main pivot atstep k.
+ *
+ */
+static inline int
+libhqr_getfirst_pivot( const libhqr_tree_t *qrtree, int k )
+{
+    libhqr_tile_args_t *args = (libhqr_tile_args_t*)(qrtree->args);
+
+    if ( ( qrtree->init != LIBHQR_QRTREE_MTX ) ||
+         ((qrtree->init == LIBHQR_QRTREE_MTX) && (args->pivots == NULL)) )
+    {
+        return k;
+    }
+    else {
+        return args->pivots[k];
+    }
+}
+
+/**
  *  libhqr_walk_stepk
  *
  * @param[in] arg
@@ -995,12 +1023,15 @@ libhqr_walk_stepk( const libhqr_tree_t *qrtree,
                    int k, int *tiles )
 {
     int tsid = -1, ttid = -1;
-    int p = k;
-    int pivot = k;
+    int p, pivot;
     int m = 0;
     libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
     libhqr_queue_tile_t *ts = libhqr_queue_tile_new();
-    libhqr_queue_tile_push(&tt, k);
+
+    p = libhqr_getfirst_pivot( qrtree, k );
+    pivot = p;
+
+    libhqr_queue_tile_push(&tt, p);
 
     while( tt )
     {
@@ -1051,8 +1082,8 @@ libhqr_walk_stepk( const libhqr_tree_t *qrtree,
  *
  * @ingroup dplasma
  *
- * libhqr_hqr_finalize - Cleans the qrtree data structure allocated by call to
- * libhqr_hqr_init().
+ * libhqr_finalize - Cleans the qrtree data structure allocated by call to
+ * libhqr_init_hqr(), libhqr_init_sys(), or libhqr_init_svd().
  *
  *******************************************************************************
  *
@@ -1099,6 +1130,16 @@ libhqr_finalize( libhqr_tree_t *qrtree )
 
             if ( arg->perm != NULL ) {
                 free(arg->perm);
+            }
+        }
+        if ( qrtree->init == LIBHQR_QRTREE_MTX ) {
+            libhqr_tile_args_t *args = qrtree->args;
+            free( args->tileinfo );
+            if ( args->pivots ) {
+                free( args->pivots );
+            }
+            if ( args->killers ) {
+                free( args->killers );
             }
         }
 
