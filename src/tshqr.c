@@ -1,0 +1,339 @@
+#include "libhqr_internal.h"
+#include "libhqr_list.h"
+#include <assert.h>
+#include <stdlib.h>
+#include <stdio.h>
+#include <math.h>
+#include <string.h>
+
+void print_onelist( libhqr_list_t *list )
+{
+    libhqr_list_elt_t *elt = *list;
+    while( elt != NULL ) {
+        printf("{ %-3d, %-3d } ", elt->id, elt->date );
+        elt = elt->next;
+    }
+    printf("\n");
+}
+
+void print_alllist( int nblist, libhqr_list_t *lists )
+{
+    int i;
+
+    for(i=0; i<nblist; i++) {
+        print_onelist( lists + i );
+    }
+}
+
+static int
+tshqr_getm( const libhqr_tree_t *qrtree, int k, int i )
+{
+    int *killers  = (int*)(((char*)qrtree->args) + qrtree->mt * qrtree->nt * sizeof(libhqr_tile_info_t));
+    killers += k * qrtree->mt;
+
+    return killers[i];
+}
+
+int
+libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
+                      libhqr_facto_e trans, libhqr_matrix_t *A,
+                      int a, int p )
+{
+    libhqr_tile_args_t *args;
+    libhqr_tile_info_t *tileinfo;
+    int *killers, *pivots;
+    int low_mt, i, j, k, l;
+    int lp, la, killer_index;
+
+    if (qrtree == NULL) {
+      fprintf(stderr, "libhqr_hqr_init, illegal value of qrtree");
+      return -1;
+    }
+    if ((trans != LIBHQR_TSQR) &&
+        (trans != LIBHQR_TSLQ)) {
+      fprintf(stderr, "libhqr_hqr_init, illegal value of trans");
+      return -2;
+    }
+    if (A == NULL) {
+      fprintf(stderr, "libhqr_hqr_init, illegal value of A");
+      return -3;
+    }
+
+    /* Compute parameters */
+    if ( a == -1) {
+        a = 4; /* TODO: add automatic computation */
+    }
+    else {
+        a = libhqr_imax( a, 1 );
+    }
+
+    if ( p == -1 ) {
+        if ( trans == LIBHQR_TSQR ) {
+            p = A->p;
+        }
+        else {
+            p = A->nodes / A->p;
+        }
+    }
+    else {
+        p = libhqr_imax( p, 1 );
+    }
+
+    libhqr_rdmtx_initfct( qrtree );
+    qrtree->init  = LIBHQR_QRTREE_MTX;
+    qrtree->facto = trans;
+    qrtree->getm  = tshqr_getm;
+    qrtree->mt = (trans == LIBHQR_TSQR) ? A->mt : A->nt;
+    qrtree->nt = (trans == LIBHQR_TSQR) ? A->nt : A->mt;
+
+    a = libhqr_imin( a, qrtree->mt );
+    low_mt = (qrtree->mt + p * a - 1) / ( p * a );
+
+    qrtree->p  = p;
+    qrtree->a  = a;
+
+    qrtree->args = malloc( sizeof(libhqr_tile_args_t) );
+    args = (libhqr_tile_args_t*)qrtree->args;
+    args->tileinfo = malloc( qrtree->mt * qrtree->nt * sizeof(libhqr_tile_info_t) );
+    args->killers  = malloc( low_mt * p * qrtree->nt * sizeof(int) );
+    args->pivots   = malloc( qrtree->nt * sizeof(int) );
+    tileinfo = args->tileinfo;
+    killers  = args->killers;
+    pivots   = args->pivots;
+
+    /**
+     * Compute the number of sets:
+     *   -1) No list, Rows have been eliminated
+     *    0) 1 for the top level (Reduction between nodes)
+     *    1) p for the middle level (reduction within a node of the masters of the TS domains)
+     *    2) low_mt * p for the low level TS trees
+     *    3) low_mt * p to temporary save the node that will be reduced at the next step
+     */
+    libhqr_list_t     *lists = calloc( (2 * low_mt + 1) * p + 1, sizeof(libhqr_list_t) );
+    libhqr_list_t     *lists0, *lists1, *lists2, *lists3;
+    libhqr_list_elt_t *elts  = malloc( qrtree->mt * sizeof(libhqr_list_elt_t) );
+    libhqr_list_elt_t *elt1, *elt2;
+
+    lists3 = lists;
+    lists2 = lists3 + low_mt * p;
+    lists1 = lists2 + low_mt * p;
+    lists0 = lists1 + p;
+
+    for (k=0; k<qrtree->mt; k++) {
+        elts[k].next = NULL;
+        elts[k].id   = k;
+        elts[k].date = 0;
+
+        lp = k % p;
+        la = ( k / p ) / a;
+        assert( lp * low_mt + la < low_mt * p );
+        libhqr_list_push( lists3 + lp * low_mt + la, elts + k );
+    }
+
+    /* Initialize the matrix */
+    for (k=0; k<qrtree->nt; k++, killers += (low_mt*p), tileinfo += qrtree->mt)
+    {
+        killer_index = 0;
+
+        /* Move remaining rows from level 3 to level 2 */
+        for (i=0; i<(low_mt*p); i++) {
+            assert( lists2[i] == NULL );
+            lists2[i] = lists3[i];
+            lists3[i] = NULL;
+        }
+
+        /* Handle TS tiles */
+        l = 0;
+        for (i=0; i<p; i++) {
+            for (j=0; j<low_mt; j++, l++) {
+
+                elt1 = libhqr_list_pop( lists2 + l );
+                elt2 = libhqr_list_pop( lists2 + l );
+
+                if ( elt1 == NULL ) {
+                    continue;
+                }
+                assert( (elt1 != NULL) && (elt1->next == NULL) );
+
+                tileinfo[elt1->id].type          = LIBHQR_KILLED_BY_LOCALTREE;
+                tileinfo[elt1->id].index         = killer_index;
+                tileinfo[elt1->id].currpiv       = -1;
+                tileinfo[elt1->id].nextpiv       = qrtree->mt;
+                tileinfo[elt1->id].prevpiv       = qrtree->mt;
+                tileinfo[elt1->id].first_nextpiv = qrtree->mt;
+                tileinfo[elt1->id].first_prevpiv = qrtree->mt;
+                killers[killer_index] = elt1->id;
+                killer_index++;
+
+                /* Let's kill the tiles with the main one */
+                while( elt2 != NULL )
+                {
+                    assert( (elt2 != NULL) && (elt2->next == NULL) );
+
+                    int date = libhqr_imax( elt1->date, elt2->date ) + 1;
+                    elt1->date = date;
+                    elt2->date = date;
+
+                    tileinfo[elt2->id].type          = LIBHQR_KILLED_BY_TS;
+                    tileinfo[elt2->id].index         = -2;
+                    tileinfo[elt2->id].currpiv       = elt1->id;
+                    tileinfo[elt2->id].nextpiv       = qrtree->mt;
+                    tileinfo[elt2->id].prevpiv       = qrtree->mt;
+                    tileinfo[elt2->id].first_nextpiv = qrtree->mt;
+                    tileinfo[elt2->id].first_prevpiv = qrtree->mt;
+
+                    /* If first_nextpiv is undefined, it is the current tile */
+                    if ( tileinfo[elt1->id].first_nextpiv == qrtree->mt ) {
+                        tileinfo[elt1->id].first_nextpiv = elt2->id;
+                    }
+
+                    /* The previous tile is the former first_prevpiv, and the current one become the first_prevpiv */
+                    if ( tileinfo[elt1->id].first_prevpiv != qrtree->mt ) {
+                        tileinfo[tileinfo[elt1->id].first_prevpiv].nextpiv = elt2->id;
+                        tileinfo[elt2->id].prevpiv = tileinfo[elt1->id].first_prevpiv;
+                    }
+                    tileinfo[elt1->id].first_prevpiv = elt2->id;
+
+                    /* Push back elt2 to level3 for next round */
+                    libhqr_list_push( lists3 + l, elt2 );
+                    elt2 = libhqr_list_pop( lists2 + l );
+                }
+
+                libhqr_list_push( lists1 + i, elt1 );
+            }
+        }
+
+        /* Handle local tree */
+        for (i=0; i<p; i++) {
+            elt1 = libhqr_list_pop( lists1 + i );
+            elt2 = libhqr_list_pop( lists1 + i );
+
+            if ( elt1 == NULL ) {
+                continue;
+            }
+
+            /* if ( elt2 != NULL ) { */
+            /*     libhqr_list_elt_t *tmp; */
+            /*     if ( (elt2->id < elt1->id) && (elt2->date == elt1->date) ) { */
+            /*         tmp = elt1; */
+            /*         elt1 = elt2; */
+            /*         elt2 = tmp; */
+            /*     } */
+            /* } */
+
+            /* Upgrade elt1 */
+            tileinfo[elt1->id].type = LIBHQR_KILLED_BY_DISTTREE;
+
+            while( elt2 != NULL )
+            {
+                int date = libhqr_imax( elt1->date, elt2->date ) + 1;
+                elt1->date = date;
+                elt2->date = date;
+
+                assert( tileinfo[elt2->id].type == LIBHQR_KILLED_BY_LOCALTREE);
+                tileinfo[elt2->id].currpiv = elt1->id;
+
+                /* If first_nextpiv is undefined, it is the current tile */
+                if ( tileinfo[elt1->id].first_nextpiv == qrtree->mt ) {
+                    tileinfo[elt1->id].first_nextpiv = elt2->id;
+                }
+
+                /* The previous tile is the former first_prevpiv, and the current one become the first_prevpiv */
+                if ( tileinfo[elt1->id].first_prevpiv != qrtree->mt ) {
+                    tileinfo[tileinfo[elt1->id].first_prevpiv].nextpiv = elt2->id;
+                    tileinfo[elt2->id].prevpiv = tileinfo[elt1->id].first_prevpiv;
+                }
+                tileinfo[elt1->id].first_prevpiv = elt2->id;
+
+                /* Push back elt2 to level3 for next round */
+                l = ( elt2->id / p ) / a;
+                libhqr_list_push( lists3 + i * low_mt + l, elt2 );
+                elt2 = libhqr_list_pop( lists1 + i );
+            }
+            libhqr_list_push( lists0, elt1 );
+        }
+
+        /* Handle distributed tree */
+        {
+            elt1 = libhqr_list_pop( lists0 );
+            elt2 = libhqr_list_pop( lists0 );
+
+            if ( elt1 == NULL ) {
+                continue;
+            }
+
+            while( elt2 != NULL )
+            {
+                int date = libhqr_imax( elt1->date, elt2->date ) + 1;
+                elt1->date = date;
+                elt2->date = date;
+
+                assert( tileinfo[elt2->id].type == LIBHQR_KILLED_BY_DISTTREE);
+                tileinfo[elt2->id].currpiv = elt1->id;
+
+                /* If first_nextpiv is undefined, it is the current tile */
+                if ( tileinfo[elt1->id].first_nextpiv == qrtree->mt ) {
+                    tileinfo[elt1->id].first_nextpiv = elt2->id;
+                }
+
+                /* The previous tile is the former first_prevpiv, and the current one become the first_prevpiv */
+                if ( tileinfo[elt1->id].first_prevpiv != qrtree->mt ) {
+                    tileinfo[tileinfo[elt1->id].first_prevpiv].nextpiv = elt2->id;
+                    tileinfo[elt2->id].prevpiv = tileinfo[elt1->id].first_prevpiv;
+                }
+                tileinfo[elt1->id].first_prevpiv = elt2->id;
+
+                /* Push back elt2 to level3 for next round */
+                i = elt2->id % p;
+                l = ( elt2->id / p ) / a;
+                libhqr_list_push( lists3 + i * low_mt + l, elt2 );
+                elt2 = libhqr_list_pop( lists0 );
+            }
+
+            i = elt1->id % p;
+            l = ( elt1->id / p ) / a;
+            libhqr_list_push( lists3 + i * low_mt + l, elt1 );
+
+            /* Let's register elt1 as the first pivot */
+            pivots[k] = elt1->id;
+        }
+    }
+
+    if (0)
+    {
+        tileinfo = args->tileinfo;
+        for (j=0; j<qrtree->nt; j++, tileinfo += qrtree->mt) {
+            printf("---- Step %d ----\n", j );
+            for (i=0; i<qrtree->mt; i++) {
+                printf( "{type = %-1d, index = %-2d, currpiv = %-3d, nextpiv = %-3d, prevpiv = %-3d, first_nextpiv = %-3d, first_prevpiv = %-3d}\n",
+                        tileinfo[i].type,
+                        tileinfo[i].index,
+                        tileinfo[i].currpiv,
+                        tileinfo[i].nextpiv,
+                        tileinfo[i].prevpiv,
+                        tileinfo[i].first_nextpiv,
+                        tileinfo[i].first_prevpiv );
+                //printf("%-4d ", qrtree->currpiv( qrtree, j, i ) );
+            }
+        }
+    }
+
+    if (0)
+    {
+        print_alllist( low_mt*p, lists );
+    }
+
+    free(elts);
+    free(lists);
+    return 1;
+}
+
+
+int
+libhqr_init_tshqr( libhqr_tree_t *qrtree,
+                   libhqr_facto_e trans, libhqr_matrix_t *A,
+                   int a, int p )
+{
+    return libhqr_initmtx_tshqr( qrtree, trans, A, a, p );
+}
+

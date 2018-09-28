@@ -166,14 +166,16 @@ drawsvg_lines_rowm( FILE *file, int k,
 
 static void
 drawsvg_lines_stepk( const libhqr_tree_t *qrtree, FILE *file,
-                     int k, int *tiles, int *step )
+                     int full, int k, int *tiles, int *step )
 {
     int i, m, p, end;
+    int imax = qrtree->mt - 1;
+    if (!full) imax -= k;
 
     /* Get order for step k */
-    libhqr_walk_stepk( qrtree, k, tiles+(k+1) );
+    libhqr_walk_stepk( qrtree, k, tiles );
 
-    for(i = k+1; i < qrtree->mt; i++){
+    for(i = 0; i < imax; i++){
         m = tiles[i];
         p = qrtree->currpiv(qrtree, k, m);
 
@@ -213,22 +215,23 @@ libhqr_print_svg( const libhqr_tree_t *qrtree,
 {
     FILE *file;
     int  *tiles, *steps;
-    int   minMN, k, i;
-
-    minMN = libhqr_imin( qrtree->mt, qrtree->nt );
-
+    int   k, i;
+    int   full = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
     tiles = (int*)calloc( qrtree->mt, sizeof(int));
     steps = (int*)calloc( qrtree->mt, sizeof(int));
 
     file = fopen(filename,"w+");
 
     drawsvg_header(file);
-    for (k = 0; k < minMN; k++) {
+    for (k = 0; k < qrtree->nt; k++) {
         /* Drawing the lines */
-        drawsvg_lines_stepk( qrtree, file, k, tiles, steps );
+        drawsvg_lines_stepk( qrtree, file, full, k, tiles, steps );
 
         /* Drawing the rectangles */
-        for (i = k+1; i < qrtree->mt; i++) {
+        for (i = 0; i < qrtree->mt; i++) {
+            if (qrtree->currpiv( qrtree, k, i) < 0) {
+                continue;
+            }
             drawsvg_nodes_rowm( file, k,
                                 qrtree->gettype(qrtree, k, i),
                                 qrtree->currpiv(qrtree, k, i), i, steps[i] );

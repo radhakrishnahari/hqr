@@ -19,6 +19,7 @@ endif()
 
 set(TESTINGS
   draw_hqr.c
+  draw_tshqr.c
   draw_systolic.c
   testing_hqr.c
   testing_systolic.c

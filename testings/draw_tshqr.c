@@ -1,0 +1,42 @@
+/**
+ *
+ * @file draw_tshqr.c
+ *
+ * Binary to draw hierarchical trees used to compute the tsqrt/tslqt of a full matrix.
+ *
+ * @copyright 2017      Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Mathieu Faverge
+ * @date 2018-09-28
+ *
+ */
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <libhqr.h>
+#include "common.h"
+
+int
+main(int argc, char ** argv)
+{
+    libhqr_tree_t qrtree;
+    libhqr_matrix_t matrix;
+    int iparam[IPARAM_SIZEOF];
+
+    /* Get options */
+    parse_arguments( &argc, &argv, iparam );
+    PASTE_CODE_IPARAM_LOCALS( iparam );
+
+    matrix.nodes = nodes;
+    matrix.p     = P;
+    matrix.mt    = MT;
+    matrix.nt    = NT;
+
+    libhqr_init_tshqr( &qrtree, LIBHQR_QR, &matrix, qr_a, qr_p );
+    libhqr_print_svg( &qrtree, "tshqr.svg" );
+    libhqr_finalize( &qrtree );
+
+    return EXIT_SUCCESS;
+}

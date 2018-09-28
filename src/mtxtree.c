@@ -84,6 +84,15 @@
 #include <math.h>
 #include <string.h>
 
+static int
+rdmtx_geti( const libhqr_tree_t *qrtree, int k, int m )
+{
+    libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
+    libhqr_tile_info_t *tileinfo = args->tileinfo;
+    tileinfo += k * qrtree->mt;
+    return tileinfo[m].index;
+}
+
 /****************************************************
  * Reading functions
  **************************************************
@@ -94,23 +103,27 @@
  *    m      - line anhilated
  */
 
-int  mtxtree_gettype(const libhqr_tree_t *qrtree, int k, int m){
+static int
+rdmtx_gettype(const libhqr_tree_t *qrtree, int k, int m){
     int id;
-    libhqr_tile_info_t *arg = (libhqr_tile_info_t*)(qrtree->args);
+    libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
+    libhqr_tile_info_t *tileinfo = args->tileinfo;
     id = (k * qrtree->mt) + m;
-    return arg[id].type;
+    return tileinfo[id].type;
 }
 
-int mtxtree_currpiv(const libhqr_tree_t *qrtree, int k, int m){
+static int
+rdmtx_currpiv(const libhqr_tree_t *qrtree, int k, int m){
     int id, perm_m, p, a;
-    libhqr_tile_info_t *arg = (libhqr_tile_info_t*)(qrtree->args);
+    libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
+    libhqr_tile_info_t *tileinfo = args->tileinfo;
     perm_m = m;
     p = qrtree->p;
     a = qrtree->a;
     myassert( (p==1) || (perm_m / (p*a)) == (m / (p*a)) );
     myassert( (p==1) || (perm_m % p) == (m % p) );
     id = (k * qrtree->mt) + m;
-    return arg[id].currpiv;
+    return tileinfo[id].currpiv;
 }
 
 /*
@@ -118,42 +131,61 @@ int mtxtree_currpiv(const libhqr_tree_t *qrtree, int k, int m){
  *    p - line used as pivot
  */
 
-int mtxtree_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
+static int
+rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     int id;
-    libhqr_tile_info_t *arg = (libhqr_tile_info_t*)(qrtree->args);
+    libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
+    libhqr_tile_info_t *tileinfo = args->tileinfo;
     int gmt = qrtree->mt;
-    myassert( m > p && p >= k );
-    myassert( m == gmt || p == mtxtree_currpiv( qrtree, k, m ) );
+    //    myassert( (m > p) && (p >= k) );
+    myassert( (m == gmt) || (p == rdmtx_currpiv( qrtree, k, m )) );
     if(m == qrtree->mt){
         id = (k * qrtree->mt) + p;
-        return arg[id].first_nextpiv;
+        return tileinfo[id].first_nextpiv;
     }
     else{
         id = (k * qrtree->mt) + m;
-        return arg[id].nextpiv;
+        return tileinfo[id].nextpiv;
     }
 }
 
-int mtxtree_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
+static int
+rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     int id;
-    libhqr_tile_info_t *arg = (libhqr_tile_info_t*)(qrtree->args);
+    libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
+    libhqr_tile_info_t *tileinfo = args->tileinfo;
     int gmt = qrtree->mt;
-    myassert( m >= p && p >= k && m < gmt );
-    myassert( m == p || p == mtxtree_currpiv( qrtree, k, m ) );
+    //myassert( m >= p && p >= k );
+    myassert( m < gmt );
+    myassert( m == p || p == rdmtx_currpiv( qrtree, k, m ) );
 
     if(m == p) {
         id = (k * qrtree->mt) + p;
-        return arg[id].first_prevpiv;
+        return tileinfo[id].first_prevpiv;
     }
     else {
         id = (k * qrtree->mt) + m;
-        return arg[id].prevpiv;
+        return tileinfo[id].prevpiv;
     }
+}
+
+void
+libhqr_rdmtx_initfct( libhqr_tree_t *qrtree )
+{
+    qrtree->init    = LIBHQR_QRTREE_MTX;
+    //qrtree->getm    = rdmtx_getm;
+    qrtree->geti    = rdmtx_geti;
+    qrtree->gettype = rdmtx_gettype;
+    qrtree->currpiv = rdmtx_currpiv;
+    qrtree->nextpiv = rdmtx_nextpiv;
+    qrtree->prevpiv = rdmtx_prevpiv;
+    return;
 }
 
 void
 libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out )
 {
+    libhqr_tile_args_t *args;
     libhqr_tile_info_t *tileinfo;
     int i, minMN, p, k;
 
@@ -163,14 +195,14 @@ libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out )
     memcpy( out, in, sizeof(libhqr_tree_t) );
 
     /* Switch to matrix storage format and functions */
-    out->init    = LIBHQR_QRTREE_MTX;
-    out->gettype = mtxtree_gettype;
-    out->currpiv = mtxtree_currpiv;
-    out->nextpiv = mtxtree_nextpiv;
-    out->prevpiv = mtxtree_prevpiv;
-    out->args    = malloc( out->mt * minMN * sizeof(libhqr_tile_info_t) );
+    libhqr_rdmtx_initfct( out );
+    out->args = malloc( sizeof(libhqr_tile_args_t) );
+    args = out->args;
+    args->tileinfo = malloc( out->mt * minMN * sizeof(libhqr_tile_info_t) );
+    args->pivots   = NULL;
+    args->killers  = NULL;
 
-    tileinfo = (libhqr_tile_info_t*)(out->args);
+    tileinfo = args->tileinfo;
 
     /* Initialize the matrix */
     for (k=0; k<minMN; k++)
@@ -178,6 +210,7 @@ libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out )
         for (i=0; i<in->mt; i++, tileinfo++)
         {
             tileinfo->type          = in->gettype(in, k, i);
+            tileinfo->index         = (tileinfo->type == LIBHQR_KILLED_BY_TS) ? -1 : in->geti(in, k, i);
             tileinfo->currpiv = p   = in->currpiv(in, k, i);
             tileinfo->first_nextpiv = in->nextpiv(in, k, i, in->mt);
             tileinfo->first_prevpiv = in->prevpiv(in, k, i, i);

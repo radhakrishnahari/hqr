@@ -83,6 +83,8 @@ typedef enum libhqr_tree_ {
 typedef enum libhqr_facto_ {
     LIBHQR_QR = 0,     /**< QR factorization will be performed, and A shape is considered   */
     LIBHQR_LQ = 1,     /**< LQ factorization will be performed, and A^t shape is considered */
+    LIBHQR_TSQR = 2,   /**< Equivalent of the tpqrt kernel on tiled matrices */
+    LIBHQR_TSLQ = 3,   /**< Equivalent of the tplqt kernel on tiled matrices */
 } libhqr_facto_e;
 
 /**
@@ -182,18 +184,19 @@ struct libhqr_tree_s {
      */
     int (*prevpiv)(const libhqr_tree_t *qrtree, int k, int p, int m);
 
-    int init;   /**< Internal variable                                               */
-    int mt;     /**< Number of rows of tile A if QR factorization, and in A^t if LQ
-                     factorization                                                   */
-    int nt;     /**< Number of tile reflectors to compute. This is equal to
-                     min(A->mt, A->nt)                                               */
-    int a;      /**< Size of the local flat TS trees                                 */
-    int p;      /**< Size of the highest level tree (distributed one), recommended
-                     to be the number of process rows in the 2D-cyclic distribution  */
-    int domino; /**< Enable the domino tree to connect high and low level trees
-                     in T&S matrices                                                 */
-    void *args; /**< Arguments of the qrtree structure (depends on the kind of
-                     tree: hqr, systolic, svd, ...)                                  */
+    int init;             /**< Internal variable                                               */
+    libhqr_facto_e facto; /**< Type of facto                                                   */
+    int mt;               /**< Number of rows of tile A if QR factorization, and in A^t if LQ
+                               factorization                                                   */
+    int nt;               /**< Number of tile reflectors to compute. This is equal to
+                               min(A->mt, A->nt)                                               */
+    int a;                /**< Size of the local flat TS trees                                 */
+    int p;                /**< Size of the highest level tree (distributed one), recommended
+                               to be the number of process rows in the 2D-cyclic distribution  */
+    int domino;           /**< Enable the domino tree to connect high and low level trees
+                               in T&S matrices                                                 */
+    void *args;           /**< Arguments of the qrtree structure (depends on the kind of
+                               tree: hqr, systolic, svd, ...)                                  */
 };
 
 /**
@@ -212,6 +215,11 @@ int  libhqr_init_hqr( libhqr_tree_t *qrtree,
                       libhqr_facto_e trans, libhqr_matrix_t *A,
                       int type_llvl, int type_hlvl,
                       int a, int p, int domino, int tsrr );
+
+int  libhqr_init_tshqr( libhqr_tree_t *qrtree,
+                        libhqr_facto_e trans, libhqr_matrix_t *A,
+                        int a, int p );
+
 void libhqr_finalize( libhqr_tree_t *qrtree );
 
 /**
