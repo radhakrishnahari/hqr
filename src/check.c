@@ -40,6 +40,7 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 
     int a = qrtree->a;
     int p = qrtree->p;
+    int checkTS = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
 
     /*
      * Check Formula for NB geqrt
@@ -50,7 +51,7 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
         check = 1;
         for (k=0; k<qrtree->nt; k++) {
             nb = 0;
-            m0 = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ) ? 0 : k;
+            m0 = checkTS ? 0 : k;
             for (m=m0; m < qrtree->mt; m++) {
                 if ( qrtree->gettype( qrtree, k, m ) > 0 ) {
                     nb++;
@@ -74,12 +75,11 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
      * Check indices of geqrt
      */
     {
-        /* int prevm = -1; */
+        int prevm = -1;
         check = 1;
         for (k=0; k<qrtree->nt; k++) {
-            /* libhqr_print_geqrt_k( A, qrtree, k ); */
             nb = qrtree->getnbgeqrf( qrtree, k );
-            /* prevm = -1; */
+            prevm = -1;
             for (i=0; i < nb; i++) {
 
                 m = qrtree->getm( qrtree, k, i );
@@ -96,18 +96,19 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
                            a, p, A->mt, A->nt,
                            k, i, m, k, m, qrtree->geti( qrtree, k, m));
                 }
-                /* tile before the diagonal are factorized and
+                /*
+                 * Tiles before the diagonal are factorized and
                  * the m is a growing list (not true with round-robin inside TS)
                  */
-                /* else if ( (a == 1) && (( m < k ) || ( m < prevm )) ) { */
-                /*     check = 0; */
-                /*     printf(" ----------------------------------------------------\n" */
-                /*            "  - a = %d, p = %d, M = %d, N = %d\n" */
-                /*            "     Check indices of geqrt:\n" */
-                /*            "        getm( k=%d, i=%d ) => m = %d", */
-                /*            a, p, A->mt, A->nt, k, i, m); */
-                /* } */
-                /* prevm = m; */
+                else if ( !checkTS && (a == 1) && (( m < k ) || ( m < prevm )) ) {
+                    check = 0;
+                    printf(" ----------------------------------------------------\n"
+                           "  - a = %d, p = %d, M = %d, N = %d\n"
+                           "     Check indices of geqrt:\n"
+                           "        getm( k=%d, i=%d ) => m = %d",
+                           a, p, A->mt, A->nt, k, i, m);
+                }
+                prevm = m;
             }
         }
         ENDCHECK( check, 2 );
@@ -121,7 +122,7 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
         check = 1;
 
         for (k=0; k<qrtree->nt; k++) {
-            m0 = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ) ? 0 : k;
+            m0 = checkTS ? 0 : k;
             for(m=m0; m<qrtree->mt; m++) {
                 nb = 0;
                 for(s=qrtree->mt; s>=m0; s--) {
@@ -167,7 +168,7 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 
         for (k=0; k<qrtree->nt; k++) {
 
-            m0 = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ) ? 0 : k;
+            m0 = checkTS ? 0 : k;
             for(m=m0; m<qrtree->mt; m++) {
                 nb = 0;
                 for(s=m0; s<qrtree->mt; s++) {
@@ -214,7 +215,7 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
         for (k=0; k<qrtree->nt; k++) {
             start = A->mt;
 
-            m0 = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ) ? 0 : k;
+            m0 = checkTS ? 0 : k;
             for(m=m0; m<qrtree->mt; m++) {
 
                 do {
