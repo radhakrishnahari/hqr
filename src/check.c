@@ -74,12 +74,12 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
      * Check indices of geqrt
      */
     {
-        int prevm = -1;
+        /* int prevm = -1; */
         check = 1;
         for (k=0; k<qrtree->nt; k++) {
             /* libhqr_print_geqrt_k( A, qrtree, k ); */
             nb = qrtree->getnbgeqrf( qrtree, k );
-            prevm = -1;
+            /* prevm = -1; */
             for (i=0; i < nb; i++) {
 
                 m = qrtree->getm( qrtree, k, i );
@@ -107,7 +107,7 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
                 /*            "        getm( k=%d, i=%d ) => m = %d", */
                 /*            a, p, A->mt, A->nt, k, i, m); */
                 /* } */
-                prevm = m;
+                /* prevm = m; */
             }
         }
         ENDCHECK( check, 2 );
