@@ -42,7 +42,7 @@ hqr_test:
             -D ExperimentalCoverage
             -D ExperimentalSubmit | tee ../hqr-tests.log
     - lcov --directory . --capture --output-file ../hqr.lcov
-    - lcov --summary hqr.lcov | tee -a hqr-gcov.log
+    - lcov --summary ../hqr.lcov | tee -a ../hqr-gcov.log
 
 hqr_sonar:
   stage: sonar
