@@ -35,7 +35,6 @@
 int
 libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
 {
-    int minMN = libhqr_imin(A->mt, A->nt );
     int i, m, k, nb, m0;
     int check;
 

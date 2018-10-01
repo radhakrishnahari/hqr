@@ -20,6 +20,7 @@ endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake_modules")
 include(GenHQRPkgConfig)
+include (CheckCCompilerFlag)
 
 # The current version number
 # --------------------------
@@ -57,6 +58,7 @@ int main(void) {
 "
   HAVE_FALLTHROUGH
   FAIL_REGEX ".*fallthrough.*" )
+
 if ( HAVE_FALLTHROUGH )
   add_definitions( -DLIBHQR_HAVE_FALLTHROUGH )
 endif()
