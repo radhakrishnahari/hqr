@@ -132,53 +132,68 @@ systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     switch( ls )
 	{
 	case -1:
-
 	    if ( lp == LIBHQR_KILLED_BY_TS ) {
 		myassert( start == mt );
 		return mt;
 	    }
+            libhqr_attr_fallthrough;
 
 	case LIBHQR_KILLED_BY_TS:
 
-	    if ( start == mt )
+	    if ( start == mt ) {
 		nextp = pivot + pq;
-	    else
+            }
+	    else {
 		nextp = start + pq;
+            }
 
-	    if ( nextp < mt )
+	    if ( nextp < mt ) {
 		return nextp;
+            }
 
 	    start = mt;
+            libhqr_attr_fallthrough;
 
 	case LIBHQR_KILLED_BY_LOCALTREE:
 
-	    if (lp < LIBHQR_KILLED_BY_DISTTREE)
+	    if (lp < LIBHQR_KILLED_BY_DISTTREE) {
 		return mt;
+            }
 
-	    if ( start == mt )
+	    if ( start == mt ) {
 		nextp = pivot + p;
-	    else
+            }
+	    else {
 		nextp = start + p;
+            }
 
 	    if ( (nextp >= k + p) &&
 		 (nextp < k + pq) &&
 		 (nextp < mt) )
+            {
 		return nextp;
+            }
 
 	    start = mt;
+            libhqr_attr_fallthrough;
 
 	case LIBHQR_KILLED_BY_DISTTREE:
 
-	    if (pivot > k)
+	    if (pivot > k) {
 		return mt;
+            }
 
-	    if ( start == mt )
+	    if ( start == mt ) {
 		nextp = pivot + 1;
-	    else
+            }
+	    else {
 		nextp = start + 1;
+            }
 
-	    if ( nextp < k + p )
+	    if ( nextp < k + p ) {
 		return nextp;
+            }
+            libhqr_attr_fallthrough;
 
 	default:
 	    return mt;
@@ -234,17 +249,21 @@ systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 		if ( start == pivot ) {
 		    nextp = start + p-1;
 
-		    while( pivot < nextp && nextp >= mt )
+		    while( pivot < nextp && nextp >= mt ) {
 			nextp--;
+                    }
 		} else {
 		    nextp = start - 1;
 		}
 
-		if ( pivot < nextp &&
-		     nextp < k + p )
+		if ( (pivot < nextp) &&
+		     (nextp < k + p) )
+                {
 		    return nextp;
+                }
 	    }
 	    start = pivot;
+            libhqr_attr_fallthrough;
 
 	case LIBHQR_KILLED_BY_LOCALTREE:
 
@@ -252,18 +271,23 @@ systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 		if ( start == pivot ) {
 		    nextp = start + (q-1) * p;
 
-		    while( pivot < nextp &&
-			   nextp >= mt )
+		    while( (pivot < nextp) &&
+			   (nextp >= mt  ) )
+                    {
 			nextp -= p;
+                    }
 		} else {
 		    nextp = start - p;
 		}
 
-		if ( pivot < nextp &&
-		     nextp < k + pq )
+		if ( (pivot < nextp ) &&
+		     (nextp < k + pq) )
+                {
 		    return nextp;
+                }
 	    }
 	    start = pivot;
+            libhqr_attr_fallthrough;
 
 	case LIBHQR_KILLED_BY_TS:
 	    /* Search for predecessor in TS tree */
@@ -271,15 +295,18 @@ systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 		if ( start == pivot ) {
 		    nextp = mt - (mt - rpivot - 1)%pq - 1;
 
-		    while( pivot < nextp && nextp >= mt )
+		    while( pivot < nextp && nextp >= mt ) {
 			nextp -= pq;
+                    }
 		} else {
 		    nextp = start - pq;
 		}
 		assert(nextp < mt);
-		if ( pivot < nextp )
+		if ( pivot < nextp ) {
 		    return nextp;
+                }
 	    }
+            libhqr_attr_fallthrough;
 
 	default:
 	    return mt;
@@ -381,7 +408,7 @@ libhqr_initfct_sys( libhqr_tree_t *qrtree,
     qrtree->init  = LIBHQR_QRTREE_SYS;
     qrtree->facto = trans;
     qrtree->mt    = (trans == LIBHQR_QR) ? A->mt : A->nt;
-    qrtree->nt    = (trans == LIBHQR_QR) ? A->nt : A->mt;
+    qrtree->nt    = libhqr_imin( A->mt, A->nt );
 
     qrtree->a    = libhqr_imax( q, 1 );
     qrtree->p    = libhqr_imax( p, 1 );

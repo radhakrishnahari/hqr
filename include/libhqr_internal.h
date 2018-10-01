@@ -29,6 +29,12 @@
 #define myassert(test) {assert((test)); return -1;}
 #endif
 
+#if defined(LIBHQR_HAVE_FALLTHROUGH)
+#define libhqr_attr_fallthrough __attribute__((fallthrough))
+#else
+#define libhqr_attr_fallthrough do {} while(0)
+#endif
+
 /**
  * @brief Enum of the different type of tree functions
  */
