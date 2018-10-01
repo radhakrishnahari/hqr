@@ -258,8 +258,10 @@ svd_currpiv(const libhqr_tree_t *qrtree, int k, int m)
         assert(0);
         break;
     case 3:
-        if ( arg->hlvl != NULL )
+        if ( arg->hlvl != NULL ) {
             return arg->hlvl->currpiv(arg->hlvl, k, m);
+        }
+        libhqr_attr_fallthrough;
     default:
         return gmt;
     }
@@ -312,40 +314,52 @@ static int svd_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     {
     case LIBHQR_KILLED_BY_DOMINO:
         assert(0);
+        libhqr_attr_fallthrough;
+
     case -1:
 
         if ( lp == LIBHQR_KILLED_BY_TS ) {
             myassert( start == gmt );
             return gmt;
         }
+        libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_TS:
-        if ( start == gmt )
+        if ( start == gmt ) {
             nextp = pivot + p;
-        else
+        }
+        else {
             nextp = start + p;
+        }
 
         if ( ( nextp < gmt ) &&
-             ( nextp < pivot + a*p ) &&
+             ( nextp < (pivot + a*p) ) &&
              ( (nextp/p)%a != 0 ) )
+        {
             return nextp;
+        }
         start = gmt;
         lstart = ldd * a;
+        libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_LOCALTREE:
         /* Get the next pivot for the low level tree */
         tmp = arg->llvl->nextpiv(arg->llvl, k, pivot, lstart / a );
 
-        if ( (tmp * a * p + rpivot >= gmt)
-             && (tmp == ldd-1) )
+        if ( ((tmp * a * p + rpivot) >= gmt) &&
+             (tmp == ldd-1) )
+        {
             tmp = arg->llvl->nextpiv(arg->llvl, k, pivot, tmp);
+        }
 
-        if ( tmp != ldd )
+        if ( tmp != ldd ) {
             return tmp * a * p + rpivot;
+        }
 
         /* no next of type 1, we reset start to search the next 2 */
         start = gmt;
         lstart = ldd * a;
+        libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_DISTTREE:
 
@@ -355,9 +369,11 @@ static int svd_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 
         if( arg->hlvl != NULL ) {
             tmp = arg->hlvl->nextpiv( arg->hlvl, k, pivot, start );
-            if ( tmp != gmt )
+            if ( tmp != gmt ) {
                 return tmp;
+            }
         }
+        libhqr_attr_fallthrough;
 
     default:
         return gmt;
@@ -405,49 +421,63 @@ svd_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     ls = svd_gettype( qrtree, k, start );
     lp = svd_gettype( qrtree, k, pivot );
 
-    if ( lp == LIBHQR_KILLED_BY_TS )
+    if ( lp == LIBHQR_KILLED_BY_TS ) {
         return gmt;
+    }
 
     myassert( lp >= ls );
     switch( ls )
     {
     case LIBHQR_KILLED_BY_DOMINO:
         assert(0);
+        libhqr_attr_fallthrough;
+
     case LIBHQR_KILLED_BY_DISTTREE:
         if( arg->hlvl != NULL ) {
             tmp = arg->hlvl->prevpiv( arg->hlvl, k, pivot, start );
-            if ( tmp != gmt )
+            if ( tmp != gmt ) {
                 return tmp;
+            }
         }
 
         start = pivot;
         lstart = pivot / p;
+        libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_LOCALTREE:
         tmp = arg->llvl->prevpiv(arg->llvl, k, pivot, lstart / a);
 
-        if ( (tmp * a * p + rpivot >= gmt)
-             && (tmp == ldd-1) )
+        if ( ((tmp * a * p + rpivot) >= gmt) &&
+             (tmp == ldd-1) )
+        {
             tmp = arg->llvl->prevpiv(arg->llvl, k, pivot, tmp);
+        }
 
-        if ( tmp != ldd )
+        if ( tmp != ldd ) {
             return tmp * a * p + rpivot;
+        }
 
         start = pivot;
+        libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_TS:
         if ( start == pivot ) {
             tmp = lpivot + a - 1 - lpivot%a;
             nextp = tmp * p + rpivot;
 
-            while( pivot < nextp && nextp >= gmt )
+            while( (pivot < nextp) &&
+                   (nextp >= gmt ) )
+            {
                 nextp -= p;
+            }
         } else {
             nextp = start - p; /*(lstart - 1) * p + rpivot;*/
         }
         assert(nextp < gmt);
-        if ( pivot < nextp )
+        if ( pivot < nextp ) {
             return nextp;
+        }
+        libhqr_attr_fallthrough;
 
     default:
         return gmt;

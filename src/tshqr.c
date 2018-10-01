@@ -26,9 +26,19 @@ void print_alllist( int nblist, libhqr_list_t *lists )
 }
 
 static int
+tshqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
+{
+    libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
+    int *nbgeqrf = args->nbgeqrf;
+    return nbgeqrf[k];
+}
+
+static int
 tshqr_getm( const libhqr_tree_t *qrtree, int k, int i )
 {
-    int *killers  = (int*)(((char*)qrtree->args) + qrtree->mt * qrtree->nt * sizeof(libhqr_tile_info_t));
+    libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
+    int *killers  = args->killers;
+
     killers += k * qrtree->mt;
 
     return killers[i];
@@ -82,21 +92,25 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
     libhqr_rdmtx_initfct( qrtree );
     qrtree->init  = LIBHQR_QRTREE_MTX;
     qrtree->facto = trans;
-    qrtree->getm  = tshqr_getm;
+    qrtree->getnbgeqrf = tshqr_getnbgeqrf;
+    qrtree->getm       = tshqr_getm;
     qrtree->mt = (trans == LIBHQR_TSQR) ? A->mt : A->nt;
     qrtree->nt = (trans == LIBHQR_TSQR) ? A->nt : A->mt;
 
     a = libhqr_imin( a, qrtree->mt );
-    low_mt = (qrtree->mt + p * a - 1) / ( p * a );
 
-    qrtree->p  = p;
-    qrtree->a  = a;
+    low_mt = libhqr_iceil( qrtree->mt, p );
+    low_mt = libhqr_iceil( low_mt, a );
+
+    qrtree->p = p;
+    qrtree->a = a;
 
     qrtree->args = malloc( sizeof(libhqr_tile_args_t) );
     args = (libhqr_tile_args_t*)qrtree->args;
     args->tileinfo = malloc( qrtree->mt * qrtree->nt * sizeof(libhqr_tile_info_t) );
-    args->killers  = malloc( low_mt * p * qrtree->nt * sizeof(int) );
-    args->pivots   = malloc( qrtree->nt * sizeof(int) );
+    args->killers  = malloc( qrtree->mt * qrtree->nt * sizeof(int) );
+    args->pivots   = malloc( 2 * qrtree->nt * sizeof(int) );
+    args->nbgeqrf  = args->pivots + qrtree->nt;
     tileinfo = args->tileinfo;
     killers  = args->killers;
     pivots   = args->pivots;
@@ -131,7 +145,7 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
     }
 
     /* Initialize the matrix */
-    for (k=0; k<qrtree->nt; k++, killers += (low_mt*p), tileinfo += qrtree->mt)
+    for (k=0; k<qrtree->nt; k++, killers += qrtree->mt, tileinfo += qrtree->mt)
     {
         killer_index = 0;
 
@@ -297,6 +311,10 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
             /* Let's register elt1 as the first pivot */
             pivots[k] = elt1->id;
         }
+
+        assert( killer_index <= qrtree->mt );
+        //assert( killer_index <= (low_mt*p) );
+        args->nbgeqrf[k] = killer_index;
     }
 
     if (0)

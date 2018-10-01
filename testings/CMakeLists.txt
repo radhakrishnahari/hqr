@@ -23,6 +23,7 @@ set(TESTINGS
   draw_systolic.c
   testing_hqr.c
   testing_systolic.c
+  testing_tshqr.c
   )
 
 foreach (_file ${TESTINGS})
@@ -42,5 +43,7 @@ endforeach()
 
 add_test( test_hqr      ./testing_hqr      -X )
 add_test( test_systolic ./testing_systolic -X )
+add_test( test_tshqr    ./testing_tshqr    -X )
 add_test( draw_hqr      ./draw_hqr      -M 27 -N 7 -P 2)
 add_test( draw_systolic ./draw_systolic -M 27 -N 7 -P 3)
+add_test( draw_tshqr    ./draw_tshqr    -M 27 -P 2)

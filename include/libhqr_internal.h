@@ -29,15 +29,21 @@
 #define myassert(test) {assert((test)); return -1;}
 #endif
 
+#if defined(LIBHQR_HAVE_FALLTHROUGH)
+#define libhqr_attr_fallthrough __attribute__((fallthrough))
+#else
+#define libhqr_attr_fallthrough do {} while(0)
+#endif
+
 /**
  * @brief Enum of the different type of tree functions
  */
 typedef enum qrtree_type_ {
-    LIBHQR_QRTREE_UNSET = 0,
-    LIBHQR_QRTREE_HQR,
-    LIBHQR_QRTREE_SVD,
-    LIBHQR_QRTREE_SYS,
-    LIBHQR_QRTREE_MTX,
+    LIBHQR_QRTREE_UNSET = 0, /**< Undefined QR tree */
+    LIBHQR_QRTREE_HQR,       /**< Hierarchical tree for QR factorization */
+    LIBHQR_QRTREE_SVD,       /**< Hierarchical tree for SVD computation  */
+    LIBHQR_QRTREE_SYS,       /**< Systolic tree for QR factorization     */
+    LIBHQR_QRTREE_MTX,       /**< Any kind of tree stored in a matrix    */
 } qrtree_type_e;
 
 struct hqr_args_s;
@@ -118,6 +124,7 @@ typedef struct libhqr_tile_info_s {
 typedef struct libhqr_tile_args_s {
     libhqr_tile_info_t *tileinfo; /**< Matrix of tile information to regenerate the reduction tree        */
     int                *pivots;   /**< Main pivot at each step of the factorization (k at step k if NULL) */
+    int                *nbgeqrf;  /**< Nbr of geqrf per column                                            */
     int                *killers;  /**< Matrix array to store the indices of the geqrf at each
                                        step when it is not possible to compute them                       */
 } libhqr_tile_args_t;

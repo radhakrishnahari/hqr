@@ -20,13 +20,48 @@ endif()
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake_modules")
 include(GenHQRPkgConfig)
+include (CheckCCompilerFlag)
 
 # The current version number
+# --------------------------
 set (HQR_VERSION_MAJOR 0)
 set (HQR_VERSION_MINOR 1)
 set (HQR_VERSION_MICRO 0)
 
 set( HQR_VERSION "${HQR_VERSION_MAJOR}.${HQR_VERSION_MINOR}.${HQR_VERSION_MICRO}" )
+
+# Set warnings for debug builds
+# -----------------------------
+check_c_compiler_flag( "-Wall" HAVE_WALL )
+if( HAVE_WALL )
+    set( C_WFLAGS "${C_WFLAGS} -Wall" )
+endif( HAVE_WALL )
+check_c_compiler_flag( "-Wextra" HAVE_WEXTRA )
+if( HAVE_WEXTRA )
+    set( C_WFLAGS "${C_WFLAGS} -Wextra" )
+endif( HAVE_WEXTRA )
+
+# Check for attribute fallthrough
+# -------------------------------
+check_c_source_compiles("
+#include <stdarg.h>
+int main(void) {
+  int a = 2;
+  switch( a ){
+  case 0:
+     __attribute__((fallthrough));
+  default:
+      ;
+  }
+  return 0;
+}
+"
+  HAVE_FALLTHROUGH
+  FAIL_REGEX ".*fallthrough.*" )
+
+if ( HAVE_FALLTHROUGH )
+  add_definitions( -DLIBHQR_HAVE_FALLTHROUGH )
+endif()
 
 ### Misc options
 if ( NOT BUILD_SUBPROJECT )

@@ -126,17 +126,17 @@ hqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
 
     /* Number of tasks of type 2 */
     if ( domino ) {
-      nb_2 = k * (p - 1);
+        nb_2 = k * (p - 1);
 
-      /* First multiple of p*a under the diagonal of step k */
-      nb_11 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
+        /* First multiple of p*a under the diagonal of step k */
+        nb_11 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
     }
     else {
-      /* Number of extra tile of type 1 between the tile of type 3 and the first of nb11 */
-      nb_2 = nbextra1_formula;
+        /* Number of extra tile of type 1 between the tile of type 3 and the first of nb11 */
+        nb_2 = nbextra1_formula;
 
-      /* First multiple of p*a under the diagonal of step 1 */
-      nb_11 = ( (k + p + pa - 1 ) / pa ) * pa;
+        /* First multiple of p*a under the diagonal of step 1 */
+        nb_11 = ( (k + p + pa - 1 ) / pa ) * pa;
     }
 
     /* Last multiple of p*a lower than A->mt */
@@ -169,16 +169,19 @@ hqr_getm( const libhqr_tree_t *qrtree, int k, int i )
     int nb23 = p + (domino ? k*(p-1) : nbextra1 );
 
     /* Tile of type 2 or 3 or the 1 between the diagonal and the multiple after the diagonal */
-    if ( i < nb23 )
+    if ( i < nb23 ) {
         return k+i;
+    }
     /* Tile of type 1 */
     else {
         j = i - nb23;
         pa = p * a;
-        if ( domino )
-          pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
-        else
-          pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
+        if ( domino ) {
+            pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
+        }
+        else {
+            pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
+        }
         return pos1 + (j/p) * pa + j%p;
     }
 }
@@ -208,9 +211,9 @@ hqr_geti( const libhqr_tree_t *qrtree, int k, int m )
     /* Tile of type 1 */
     else {
         if ( domino )
-          pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
+            pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
         else
-          pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
+            pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
         j = lm - pos1;
         return nb23 + (j / pa) * p + j%pa;
     }
@@ -241,14 +244,17 @@ hqr_gettype( const libhqr_tree_t *qrtree, int k, int m )
         return 3;
     }
     /* Element on the local diagonal */
-    else if ( domino && lm < p * (k+1) )
-      return 2;
+    else if ( domino && (lm < p * (k+1)) ) {
+        return 2;
+    }
     /* Lower triangle of the matrix */
     else {
-        if( (lm / p) % a == 0 )
+        if( (lm / p) % a == 0 ) {
             return 1;
-        else
+        }
+        else {
             return 0;
+        }
     }
 }
 
@@ -277,10 +283,12 @@ hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
         {
         case 0:
             tmp = lm / a;
-            if ( tmp == k / a )
+            if ( tmp == k / a ) {
                 return        k * p + rank ; /* Below to the first bloc including the diagonal */
-            else
+            }
+            else {
                 return  tmp * a * p + rank ;
+            }
             break;
         case 1:
             tmp = arg->llvl->currpiv(arg->llvl, k, m);
@@ -290,8 +298,10 @@ hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
             return m - p;
             break;
         case 3:
-            if ( arg->hlvl != NULL )
+            if ( arg->hlvl != NULL ) {
                 return arg->hlvl->currpiv(arg->hlvl, k, m);
+            }
+            libhqr_attr_fallthrough;
         default:
             return gmt;
         }
@@ -315,8 +325,10 @@ hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
             return  m - p;
             break;
         case 3:
-            if ( arg->hlvl != NULL )
+            if ( arg->hlvl != NULL ) {
                 return arg->hlvl->currpiv(arg->hlvl, k, m);
+            }
+            libhqr_attr_fallthrough;
         default:
             return gmt;
         }
@@ -366,86 +378,102 @@ hqr_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     lp = hqr_gettype( qrtree, k, pivot );
 
     switch( ls )
-        {
-        case -1:
+    {
+    case -1:
 
-            if ( lp == LIBHQR_KILLED_BY_TS ) {
-                myassert( start == gmt );
-                return gmt;
-            }
-
-        case LIBHQR_KILLED_BY_TS:
-
-            /* If the tile is over the diagonal of step k, skip directly to type 2 */
-            if ( arg->domino && lpivot < k )
-                goto next_2;
-
-            if ( start == gmt )
-                nextp = pivot + p;
-            else
-                nextp = start + p;
-
-            if ( ( nextp < gmt ) &&
-                 ( nextp < pivot + a*p ) &&
-                 ( (nextp/p)%a != 0 ) )
-                return nextp;
-            start = gmt;
-            lstart = arg->llvl->ldd * a;
-
-        case LIBHQR_KILLED_BY_LOCALTREE:
-
-            /* If the tile is over the diagonal of step k, skip directly to type 2 */
-            if ( arg->domino && lpivot < k )
-                goto next_2;
-
-            /* Get the next pivot for the low level tree */
-            tmp = arg->llvl->nextpiv(arg->llvl, k, pivot, lstart / a );
-
-            if ( (tmp * a * p + rpivot >= gmt)
-                 && (tmp == arg->llvl->ldd-1) )
-                tmp = arg->llvl->nextpiv(arg->llvl, k, pivot, tmp);
-
-            if ( tmp != arg->llvl->ldd )
-                return tmp * a * p + rpivot;
-
-        next_2:
-            /* no next of type 1, we reset start to search the next 2 */
-            start = gmt;
-            lstart = arg->llvl->ldd * a;
-
-        case LIBHQR_KILLED_BY_DOMINO:
-
-            if ( lp < LIBHQR_KILLED_BY_DOMINO ) {
-                return gmt;
-            }
-
-            /* Type 2 are killed only once if they are strictly in the band */
-            if ( arg->domino &&
-                 (start == gmt) &&
-                 (lpivot < k)             &&
-                 (pivot+p < gmt) ) {
-                return pivot+p;
-            }
-
-            /* no next of type 2, we reset start to search the next 3 */
-            start = gmt;
-            lstart = arg->llvl->ldd * a;
-
-        case LIBHQR_KILLED_BY_DISTTREE:
-
-            if ( lp < LIBHQR_KILLED_BY_DISTTREE ) {
-                return gmt;
-            }
-
-            if( arg->hlvl != NULL ) {
-                tmp = arg->hlvl->nextpiv( arg->hlvl, k, pivot, start );
-                if ( tmp != gmt )
-                    return tmp;
-            }
-
-        default:
+        if ( lp == LIBHQR_KILLED_BY_TS ) {
+            myassert( start == gmt );
             return gmt;
         }
+        libhqr_attr_fallthrough;
+
+    case LIBHQR_KILLED_BY_TS:
+
+        /* If the tile is over the diagonal of step k, skip directly to type 2 */
+        if ( arg->domino && lpivot < k ) {
+            goto next_2;
+        }
+
+        if ( start == gmt ) {
+            nextp = pivot + p;
+        }
+        else {
+            nextp = start + p;
+        }
+
+        if ( ( nextp < gmt ) &&
+             ( nextp < pivot + a*p ) &&
+             ( (nextp/p)%a != 0 ) )
+        {
+            return nextp;
+        }
+        start = gmt;
+        lstart = arg->llvl->ldd * a;
+        libhqr_attr_fallthrough;
+
+    case LIBHQR_KILLED_BY_LOCALTREE:
+
+        /* If the tile is over the diagonal of step k, skip directly to type 2 */
+        if ( arg->domino && (lpivot < k) ) {
+            goto next_2;
+        }
+
+        /* Get the next pivot for the low level tree */
+        tmp = arg->llvl->nextpiv(arg->llvl, k, pivot, lstart / a );
+
+        if ( (tmp * a * p + rpivot >= gmt) &&
+             (tmp == arg->llvl->ldd-1) )
+        {
+            tmp = arg->llvl->nextpiv(arg->llvl, k, pivot, tmp);
+        }
+
+        if ( tmp != arg->llvl->ldd ) {
+            return tmp * a * p + rpivot;
+        }
+
+    next_2:
+        /* no next of type 1, we reset start to search the next 2 */
+        start = gmt;
+        lstart = arg->llvl->ldd * a;
+        libhqr_attr_fallthrough;
+
+    case LIBHQR_KILLED_BY_DOMINO:
+
+        if ( lp < LIBHQR_KILLED_BY_DOMINO ) {
+            return gmt;
+        }
+
+        /* Type 2 are killed only once if they are strictly in the band */
+        if ( arg->domino    &&
+             (start == gmt) &&
+             (lpivot < k)   &&
+             (pivot+p < gmt) )
+        {
+            return pivot+p;
+        }
+
+        /* no next of type 2, we reset start to search the next 3 */
+        start = gmt;
+        lstart = arg->llvl->ldd * a;
+        libhqr_attr_fallthrough;
+
+    case LIBHQR_KILLED_BY_DISTTREE:
+
+        if ( lp < LIBHQR_KILLED_BY_DISTTREE ) {
+            return gmt;
+        }
+
+        if( arg->hlvl != NULL ) {
+            tmp = arg->hlvl->nextpiv( arg->hlvl, k, pivot, start );
+            if ( tmp != gmt ) {
+                return tmp;
+            }
+        }
+        libhqr_attr_fallthrough;
+
+    default:
+        return gmt;
+    }
 }
 
 /**
@@ -487,78 +515,93 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     ls = hqr_gettype( qrtree, k, start );
     lp = hqr_gettype( qrtree, k, pivot );
 
-    if ( lp == LIBHQR_KILLED_BY_TS )
-      return gmt;
+    if ( lp == LIBHQR_KILLED_BY_TS ) {
+        return gmt;
+    }
 
     myassert( lp >= ls );
     switch( ls )
-        {
-        case LIBHQR_KILLED_BY_DISTTREE:
-            if( arg->hlvl != NULL ) {
-                tmp = arg->hlvl->prevpiv( arg->hlvl, k, pivot, start );
-                if ( tmp != gmt )
-                    return tmp;
+    {
+    case LIBHQR_KILLED_BY_DISTTREE:
+        if( arg->hlvl != NULL ) {
+            tmp = arg->hlvl->prevpiv( arg->hlvl, k, pivot, start );
+            if ( tmp != gmt ) {
+                return tmp;
+            }
+        }
+
+        start = pivot;
+        lstart = pivot / p;
+        libhqr_attr_fallthrough;
+
+    case LIBHQR_KILLED_BY_DOMINO:
+        /* If the tile is over the diagonal of step k, process it as type 2 */
+        if ( arg->domino && lpivot < k ) {
+
+            if ( ( start == pivot ) &&
+                 (start+p < gmt ) )
+            {
+                return start+p;
             }
 
-            start = pivot;
-            lstart = pivot / p;
-
-        case LIBHQR_KILLED_BY_DOMINO:
-            /* If the tile is over the diagonal of step k, process it as type 2 */
-            if ( arg->domino && lpivot < k ) {
-
-                if ( ( start == pivot ) &&
-                     (start+p < gmt ) )
-                    return start+p;
-
-                if ( lp > LIBHQR_KILLED_BY_LOCALTREE )
-                    return gmt;
-            }
-
-            start = pivot;
-            lstart = pivot / p;
-
-            /* If it is the 'local' diagonal block, we go to 1 */
-
-        case LIBHQR_KILLED_BY_LOCALTREE:
-            /* If the tile is over the diagonal of step k and is of type 2,
-               it cannot annihilate type 0 or 1 */
-            if ( arg->domino && lpivot < k )
+            if ( lp > LIBHQR_KILLED_BY_LOCALTREE ) {
                 return gmt;
-
-            tmp = arg->llvl->prevpiv(arg->llvl, k, pivot, lstart / a);
-
-            if ( (tmp * a * p + rpivot >= gmt)
-                 && (tmp == arg->llvl->ldd-1) )
-                tmp = arg->llvl->prevpiv(arg->llvl, k, pivot, tmp);
-
-            if ( tmp != arg->llvl->ldd )
-                return tmp * a * p + rpivot;
-
-            start = pivot;
-
-        case LIBHQR_KILLED_BY_TS:
-            /* Search for predecessor in TS tree */
-            /* if ( ( start+p < gmt ) &&  */
-            /*      ( (((start+p) / p) % a) != 0 ) ) */
-            /*     return start + p; */
-
-            if ( start == pivot ) {
-                tmp = lpivot + a - 1 - lpivot%a;
-                nextp = tmp * p + rpivot;
-
-                while( pivot < nextp && nextp >= gmt )
-                    nextp -= p;
-            } else {
-                nextp = start - p; /*(lstart - 1) * p + rpivot;*/
             }
-            assert(nextp < gmt);
-            if ( pivot < nextp )
-                return nextp;
+        }
 
-        default:
+        start = pivot;
+        lstart = pivot / p;
+        libhqr_attr_fallthrough;
+
+        /* If it is the 'local' diagonal block, we go to 1 */
+
+    case LIBHQR_KILLED_BY_LOCALTREE:
+        /* If the tile is over the diagonal of step k and is of type 2,
+         it cannot annihilate type 0 or 1 */
+        if ( arg->domino && lpivot < k ) {
             return gmt;
         }
+
+        tmp = arg->llvl->prevpiv(arg->llvl, k, pivot, lstart / a);
+
+        if ( (tmp * a * p + rpivot >= gmt) &&
+             (tmp == arg->llvl->ldd-1) )
+        {
+            tmp = arg->llvl->prevpiv(arg->llvl, k, pivot, tmp);
+        }
+
+        if ( tmp != arg->llvl->ldd ) {
+            return tmp * a * p + rpivot;
+        }
+
+        start = pivot;
+        libhqr_attr_fallthrough;
+
+    case LIBHQR_KILLED_BY_TS:
+        /* Search for predecessor in TS tree */
+        /* if ( ( start+p < gmt ) &&  */
+        /*      ( (((start+p) / p) % a) != 0 ) ) */
+        /*     return start + p; */
+
+        if ( start == pivot ) {
+            tmp = lpivot + a - 1 - lpivot%a;
+            nextp = tmp * p + rpivot;
+
+            while( pivot < nextp && nextp >= gmt ) {
+                nextp -= p;
+            }
+        } else {
+            nextp = start - p; /*(lstart - 1) * p + rpivot;*/
+        }
+        assert(nextp < gmt);
+        if ( pivot < nextp ) {
+            return nextp;
+        }
+        libhqr_attr_fallthrough;
+
+    default:
+        return gmt;
+    }
 }
 
 /****************************************************
@@ -648,13 +691,15 @@ hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m )
     int stop  = libhqr_imin( start + pa, gmt ) - start;
     int i;
 
-    if (a == 1)
+    if (a == 1) {
         return m;
+    }
 
     for ( i=m%p; i < stop; i+=p ) {
         //if( perm[i] == m )
-        if( i == m )
+        if( i == m ) {
             return i+start;
+        }
     }
 
     /* We should never arrive here */
@@ -792,17 +837,17 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
     hqr_args_t *arg;
 
     if (qrtree == NULL) {
-      fprintf(stderr, "libhqr_initfct_hqr, illegal value of qrtree");
-      return -1;
+        fprintf(stderr, "libhqr_initfct_hqr, illegal value of qrtree");
+        return -1;
     }
     if ((trans != LIBHQR_QR) &&
         (trans != LIBHQR_LQ)) {
-      fprintf(stderr, "libhqr_initfct_hqr, illegal value of trans");
-      return -2;
+        fprintf(stderr, "libhqr_initfct_hqr, illegal value of trans");
+        return -2;
     }
     if (A == NULL) {
-      fprintf(stderr, "libhqr_initfct_hqr, illegal value of A");
-      return -3;
+        fprintf(stderr, "libhqr_initfct_hqr, illegal value of A");
+        return -3;
     }
 
     /* Compute parameters */
