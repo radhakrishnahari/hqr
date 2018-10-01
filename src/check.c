@@ -99,24 +99,14 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
                 /* tile before the diagonal are factorized and
                  * the m is a growing list (not true with round-robin inside TS)
                  */
-                else if ( (a == 1) && (( m < k ) || ( m < prevm )) ) {
-                    check = 0;
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Check indices of geqrt:\n"
-                           "        getm( k=%d, i=%d ) => m = %d",
-                           a, p, A->mt, A->nt, k, i, m);
-                }
-#if 0
-                else if ( m != qrtree->getinon0( qrtree, k, i, A->mt ) ) {
-                    check = 0;
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Check indices of geqrt:\n"
-                           "        getm( k=%d, i=%d ) => m = %d but should be %d",
-                           a, p, A->mt, A->nt, k, i, m, qrtree->getinon0( qrtree, k, i, A->mt));
-                }
-#endif
+                /* else if ( (a == 1) && (( m < k ) || ( m < prevm )) ) { */
+                /*     check = 0; */
+                /*     printf(" ----------------------------------------------------\n" */
+                /*            "  - a = %d, p = %d, M = %d, N = %d\n" */
+                /*            "     Check indices of geqrt:\n" */
+                /*            "        getm( k=%d, i=%d ) => m = %d", */
+                /*            a, p, A->mt, A->nt, k, i, m); */
+                /* } */
                 prevm = m;
             }
         }
@@ -134,7 +124,7 @@ libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
             m0 = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ) ? 0 : k;
             for(m=m0; m<qrtree->mt; m++) {
                 nb = 0;
-                for(s=qrtree->mt; s>m0; s--) {
+                for(s=qrtree->mt; s>=m0; s--) {
                     if ( qrtree->nextpiv(qrtree, k, m, s) == A->mt ) {
                         nb++;
                     }

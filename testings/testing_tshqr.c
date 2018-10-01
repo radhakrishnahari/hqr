@@ -71,12 +71,15 @@ main(int argc, char ** argv)
                     MT = all_mt[m];
                     matrix.mt = MT;
 
-                    /* NT */
                     for( n=0; n<nb_nt; n++) {
                         NT = all_nt[n];
+
+                        /* if ( NT > MT ) { */
+                        /*     goto done; */
+                        /* } */
                         matrix.nt = NT;
 
-                        libhqr_init_tshqr( &qrtree, LIBHQR_QR, &matrix,
+                        libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
                                            qr_a, qr_p );
 
                         rc = libhqr_check( &matrix, &qrtree );
@@ -91,6 +94,7 @@ main(int argc, char ** argv)
                             }
                         }
 
+                      /* done: */
                         done++;
                         printf("\r%6d / %6d", done, todo);
                     }
@@ -104,7 +108,7 @@ main(int argc, char ** argv)
         matrix.mt    = MT;
         matrix.nt    = NT;
 
-        libhqr_init_tshqr( &qrtree, LIBHQR_QR, &matrix,
+        libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
                            qr_a, qr_p );
 
         rc = libhqr_check( &matrix, &qrtree );
