@@ -56,10 +56,10 @@ BEGIN_C_DECLS
  *
  */
 typedef enum libhqr_type_ {
-    LIBHQR_KILLED_BY_TS        = 0,
-    LIBHQR_KILLED_BY_LOCALTREE = 1,
-    LIBHQR_KILLED_BY_DOMINO    = 2,
-    LIBHQR_KILLED_BY_DISTTREE  = 3,
+    LIBHQR_KILLED_BY_TS        = 0, /**< The tile is killed by a TS kernel                         */
+    LIBHQR_KILLED_BY_LOCALTREE = 1, /**< The tile is killed by a TT kernel in a local tree         */
+    LIBHQR_KILLED_BY_DOMINO    = 2, /**< The tile is killed by a TT kernel in the domino tree      */
+    LIBHQR_KILLED_BY_DISTTREE  = 3, /**< The tile is killed by a TT kernel in the distributed tree */
 } libhqr_type_e;
 
 /**
@@ -70,11 +70,11 @@ typedef enum libhqr_type_ {
  * kinds of trees are not available for both levels.
  */
 typedef enum libhqr_tree_ {
-    LIBHQR_FLAT_TREE      = 0,
-    LIBHQR_GREEDY_TREE    = 1,
-    LIBHQR_FIBONACCI_TREE = 2,
-    LIBHQR_BINARY_TREE    = 3,
-    LIBHQR_GREEDY1P_TREE  = 4,
+    LIBHQR_FLAT_TREE      = 0, /**< Describe a flat tree that kill rows one by one                                */
+    LIBHQR_GREEDY_TREE    = 1, /**< Describe a greedy tree that kills any couple of tiles available at each step  */
+    LIBHQR_FIBONACCI_TREE = 2, /**< Describe a fibonacci tree                                                     */
+    LIBHQR_BINARY_TREE    = 3, /**< Describe a binary tree                                                        */
+    LIBHQR_GREEDY1P_TREE  = 4, /**< Describe a greedy tree that is computed for one step and replicated on others */
 } libhqr_tree_e;
 
 /**
@@ -113,6 +113,9 @@ typedef struct libhqr_matrix_s {
 struct libhqr_tree_s;
 typedef struct libhqr_tree_s libhqr_tree_t;
 
+/**
+ * @brief Main data structure used to describe a QR reduction tree
+ */
 struct libhqr_tree_s {
     /**
      * @brief Return the number of geqrt/gelqt kernels in the column/row k
