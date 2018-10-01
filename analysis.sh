@@ -5,18 +5,24 @@
 # - we consider having the coverage file hqr.lcov in the root directory
 # - we consider having cppcheck, rats, sonar-scanner programs available in the environment
 
+if [ $# -gt 0 ]
+then
+    BUILDDIR=$1
+fi
+BUILDDIR=${BUILDDIR:-build}
+
 # List source files:
 rm -f filelist.txt
 git ls-files | grep "\.[ch]$" > filelist.txt
-
-# Undefine this because not relevant in our configuration
-export UNDEFINITIONS="-UWIN32 -UWIN64 -U_MSC_EXTENSIONS -U_MSC_VER -U__SUNPRO_C -U__SUNPRO_CC -U__sun -Usun -U__cplusplus"
 
 # Generate coverage analysis report
 lcov_cobertura.py hqr.lcov --output hqr-coverage.xml
 
 # to get it displayed and captured by gitlab to expose the badge on the main page
-gcovr -r $PWD
+cat ./hqr-gcov.log
+
+# Undefine this because not relevant in our configuration
+export UNDEFINITIONS="-UWIN32 -UWIN64 -U_MSC_EXTENSIONS -U_MSC_VER -U__SUNPRO_C -U__SUNPRO_CC -U__sun -Usun -U__cplusplus"
 
 # run cppcheck analysis
 cppcheck -v -f --language=c --platform=unix64 --enable=all --xml --xml-version=2 --suppress=missingInclude ${UNDEFINITIONS} --file-list=./filelist.txt 2> hqr-cppcheck.xml
@@ -26,7 +32,7 @@ rats -w 3 --xml  `cat filelist.txt` > hqr-rats.xml
 
 # create the sonarqube config file
 cat > sonar-project.properties << EOF
-sonar.host.url=https://sonarqube.bordeaux.inria.fr/
+sonar.host.url=https://sonarqube.bordeaux.inria.fr/sonarqube
 sonar.login=$SONARQUBE_LOGIN
 
 sonar.links.homepage=https://gitlab.inria.fr/solverstack/hqr
@@ -37,6 +43,7 @@ sonar.links.issue=https://gitlab.inria.fr/solverstack/hqr/issues
 sonar.projectKey=hiepacs:hqr:gitlab:master
 sonar.projectDescription=Library for hierarchical QR/LQ reduction trees
 sonar.projectVersion=master
+
 sonar.language=c
 sonar.sources=include, src, testings
 sonar.inclusions=`cat filelist.txt | xargs echo | sed 's/ /, /g'`
@@ -48,6 +55,7 @@ sonar.c.compiler.reportPath=hqr-build.log
 sonar.c.coverage.reportPath=hqr-coverage.xml
 sonar.c.cppcheck.reportPath=hqr-cppcheck.xml
 sonar.c.rats.reportPath=hqr-rats.xml
+sonar.c.jsonCompilationDatabase=build/compile_commands.json
 EOF
 
 # run sonar analysis + publish on sonarqube-dev

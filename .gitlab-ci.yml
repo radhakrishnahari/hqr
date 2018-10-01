@@ -4,7 +4,7 @@ stages:
   - build
   - test
   - sonar
-#  - doc
+#  - deploy
 
 before_script:
   - git submodule update --init --recursive
@@ -18,11 +18,14 @@ hqr_build:
     untracked: true
   script:
     - cd build
-    - cmake .. -DCMAKE_INSTALL_PREFIX=${PWD}/../install -DBUILD_SHARED_LIBS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_C_FLAGS="-O0 -g -fPIC --coverage -Wall -fdiagnostics-show-option -fno-inline" -DCMAKE_EXE_LINKER_FLAGS="--coverage" | tee ../hqr-build.log
+    - cmake .. -DCMAKE_INSTALL_PREFIX=${PWD}/../install -DBUILD_SHARED_LIBS=ON -DCMAKE_VERBOSE_MAKEFILE=ON -DCMAKE_C_FLAGS="-O0 -g -fPIC --coverage -Wall -fdiagnostics-show-option -fno-inline" -DCMAKE_EXE_LINKER_FLAGS="--coverage" -DCMAKE_EXPORT_COMPILE_COMMANDS=ON | tee ../hqr-build.log
     - ctest --no-compress-output -V -j 5
             -D ExperimentalBuild
             -D ExperimentalSubmit | tee -a hqr_build.log
     - make install | tee -a ../hqr-build.log
+  only:
+    - branches
+    - master@solverstack/hqr
 
 hqr_test:
   stage: test
@@ -39,6 +42,7 @@ hqr_test:
             -D ExperimentalCoverage
             -D ExperimentalSubmit | tee ../hqr-tests.log
     - lcov --directory . --capture --output-file ../hqr.lcov
+    - lcov --summary hqr.lcov | tee -a hqr-gcov.log
 
 hqr_sonar:
   stage: sonar
@@ -59,7 +63,7 @@ hqr_sonar:
     - master@solverstack/hqr
 
 # pages:
-#   stage: doc
+#   stage: deploy
 #   script:
 #     - cmake . -DBUILD_DOCUMENTATION=ON
 #     - make
@@ -68,4 +72,4 @@ hqr_sonar:
 #     paths:
 #       - public
 #   only:
-#     - master
+#     - master@solverstack/hqr
