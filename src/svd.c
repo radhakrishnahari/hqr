@@ -599,6 +599,7 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
 
     /* Compute parameters */
     p = libhqr_imax( p, 1 );
+    minMN = libhqr_imin(A->mt, A->nt);
 
     qrtree->getnbgeqrf = svd_getnbgeqrf;
     qrtree->getm       = svd_getm;
@@ -611,7 +612,7 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
     qrtree->init  = LIBHQR_QRTREE_SVD;
     qrtree->facto = trans;
     qrtree->mt    = (trans == LIBHQR_QR) ? A->mt : A->nt;
-    qrtree->nt    = (trans == LIBHQR_QR) ? A->nt : A->mt;
+    qrtree->nt    = minMN;
 
     qrtree->a    = a;
     qrtree->p    = p;
@@ -625,7 +626,6 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
     arg->llvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
     arg->hlvl = NULL;
 
-    minMN = libhqr_imin(A->mt, A->nt);
     low_mt = (qrtree->mt + p - 1) / ( p );
 
     arg->llvl->minMN  = minMN;
