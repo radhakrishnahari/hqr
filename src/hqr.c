@@ -994,13 +994,11 @@ libhqr_getfirst_pivot( const libhqr_tree_t *qrtree, int k )
 {
     libhqr_tile_args_t *args = (libhqr_tile_args_t*)(qrtree->args);
 
-    if ( ( qrtree->init != LIBHQR_QRTREE_MTX ) ||
-         ((qrtree->init == LIBHQR_QRTREE_MTX) && (args->pivots == NULL)) )
-    {
-        return k;
+    if ( (qrtree->init == LIBHQR_QRTREE_MTX) && (args->pivots != NULL) ) {
+        return args->pivots[k];
     }
     else {
-        return args->pivots[k];
+        return k;
     }
 }
 
