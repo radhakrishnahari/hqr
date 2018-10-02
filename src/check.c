@@ -305,7 +305,7 @@ libhqr_check( const libhqr_tree_t *qrtree )
     ENDCHECK( check, 3 );
 
     /* Check number of exit in prev */
-    check = libhqr_check_next_exit( qrtree );
+    check = libhqr_check_prev_exit( qrtree );
     ENDCHECK( check, 4 );
 
     /* Check next/prev */
