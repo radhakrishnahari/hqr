@@ -53,7 +53,8 @@ libhqr_print_type( const libhqr_tree_t *qrtree )
         for (k=libhqr_imin(minMN, lmg+1); k<minMN; k++) {
             printf( "    " );
         }
-        lm++; lmg+=qrtree->p;
+        lm++;
+        lmg += qrtree->p;
         if ( lmg >= qrtree->mt ) {
             rank++;
             lmg = rank;
@@ -94,7 +95,8 @@ libhqr_print_pivot( const libhqr_tree_t *qrtree )
         for (k=libhqr_imin(minMN, lmg+1); k<minMN; k++) {
             printf( "    " );
         }
-        lm++; lmg+=qrtree->p;
+        lm++;
+        lmg += qrtree->p;
         if ( lmg >= qrtree->mt ) {
             rank++;
             lmg = rank;

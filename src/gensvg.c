@@ -287,7 +287,9 @@ drawsvg_lines_stepk( const libhqr_tree_t *qrtree, FILE *file,
 {
     int i, m, p, end;
     int imax = qrtree->mt - 1;
-    if (!full) { imax -= k; }
+    if (!full) {
+        imax -= k;
+    }
 
     /* Get order for step k */
     libhqr_walk_stepk( qrtree, k, tiles );
