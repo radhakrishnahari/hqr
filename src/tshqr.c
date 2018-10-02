@@ -238,15 +238,6 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                 continue;
             }
 
-            /* if ( elt2 != NULL ) { */
-            /*     libhqr_list_elt_t *tmp; */
-            /*     if ( (elt2->id < elt1->id) && (elt2->date == elt1->date) ) { */
-            /*         tmp = elt1; */
-            /*         elt1 = elt2; */
-            /*         elt2 = tmp; */
-            /*     } */
-            /* } */
-
             /* Upgrade elt1 */
             tileinfo[elt1->id].type = LIBHQR_KILLED_BY_DISTTREE;
 
@@ -325,7 +316,7 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
         }
 
         assert( killer_index <= qrtree->mt );
-        //assert( killer_index <= (low_mt*p) );
+        /* assert( killer_index <= (low_mt*p) ); */
         args->nbgeqrf[k] = killer_index;
     }
 
@@ -343,7 +334,6 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                         tileinfo[i].prevpiv,
                         tileinfo[i].first_nextpiv,
                         tileinfo[i].first_prevpiv );
-                //printf("%-4d ", qrtree->currpiv( qrtree, j, i ) );
             }
         }
     }
