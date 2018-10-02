@@ -24,7 +24,7 @@
 
 #define PRINT_PIVGEN 0
 #ifdef PRINT_PIVGEN
-#define myassert( test ) do { if ( ! (test) ) { return -1 }; } while(0)
+#define myassert( test ) do { if ( ! (test) ) { return -1; } } while(0)
 #else
 #define myassert(test)   do { assert((test)); return -1;     } while(0)
 #endif
