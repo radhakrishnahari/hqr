@@ -73,10 +73,6 @@ main(int argc, char ** argv)
 
                     for( n=0; n<nb_nt; n++) {
                         NT = all_nt[n];
-
-                        /* if ( NT > MT ) { */
-                        /*     goto done; */
-                        /* } */
                         matrix.nt = NT;
 
                         libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
@@ -94,7 +90,6 @@ main(int argc, char ** argv)
                             }
                         }
 
-                      /* done: */
                         done++;
                         printf("\r%6d / %6d", done, todo);
                     }
