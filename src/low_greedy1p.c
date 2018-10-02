@@ -64,8 +64,20 @@ hqr_low_greedy1p_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start_pa 
     return qrpiv->ldd;
 }
 
+/**
+ * @brief Initialize the function pointers for a replicated low-level greedy tree
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define a replicated greedy low level tree for QR/LQ factorization.
+ *             The greedy distribution is computed once, and replicated on all
+ *             other columns.
+ * @param[in] minMN
+ *             The number of step to perform.
+ */
 void
-hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN) {
+hqr_low_greedy1p_init(hqr_subpiv_t *arg, int minMN)
+{
     int *ipiv;
     int mt, a, p, pa, domino;
     int j, k, height, start, end, nT, nZ;

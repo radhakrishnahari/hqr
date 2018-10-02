@@ -74,6 +74,23 @@ svd_low_adaptiv_nextpiv( const hqr_subpiv_t *arg,
     return ldd;
 }
 
+/**
+ * @brief Initialize the function pointers for a low-level adaptiv tree for SVD computations
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define an adaptive low level tree in the general to band
+ *             reduction process of the SVD computation.
+ * @param[in] gmt
+ *             The global number of rows of tiles in the matrix to consider.
+ * @param[in] gnt
+ *             The global number of columns of tiles in the matrix to consider.
+ * @param[in] nbcores
+ *             The number of cores available on each node to perfrom the computation.
+ * @param[in] ratio
+ *             The number of tiles per thread that should be available at each
+ *             step of the factorization.
+ */
 void
 svd_low_adaptiv_init( hqr_subpiv_t *arg,
                       int gmt, int gnt, int nbcores, int ratio )

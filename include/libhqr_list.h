@@ -2,15 +2,14 @@
  *
  * @file libhqr_list.h
  *
- * List module for the treewalk algorithm.
+ * List module for the adapted reduction tree algorithm.
  *
  * @copyright 2017-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
- * @author Raphael Boucherie
  * @author Mathieu Faverge
- * @date 2017-03-21
+ * @date 2018-09-30
  *
  */
 #ifndef _libhqr_list_h_
@@ -20,12 +19,22 @@ struct libhqr_list_elt_s;
 typedef struct libhqr_list_elt_s  libhqr_list_elt_t;
 typedef struct libhqr_list_elt_s *libhqr_list_t;
 
+/**
+ * @brief A list element data structure
+ */
 struct libhqr_list_elt_s {
-    libhqr_list_elt_t *next;
-    int id;
-    int date;
+    libhqr_list_elt_t *next; /**< The pointer to the next element in the list  */
+    int id;                  /**< The id of the element                        */
+    int date;                /**< The date of last modification of the element */
 };
 
+/**
+ * @brief Push an element into a sorted list
+ * @param[in,out] list_head
+ *             The head of the list.
+ * @param[in,out] elt
+ *             The element to add to the list at the right place.
+ */
 static inline void
 libhqr_list_push( libhqr_list_t *list_head, libhqr_list_elt_t *elt )
 {
@@ -52,6 +61,12 @@ libhqr_list_push( libhqr_list_t *list_head, libhqr_list_elt_t *elt )
     elt->next = next;
 }
 
+/**
+ * @brief Pop the first element of a sorted list
+ * @param[in,out] list_head
+ *             The head of the list. On exit, the head is removed.
+ * @return The first element of the list.
+ */
 static inline libhqr_list_elt_t *
 libhqr_list_pop( libhqr_list_t *list_head )
 {

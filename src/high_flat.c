@@ -55,6 +55,13 @@ hqr_high_flat_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start)
     return arg->ldd;
 }
 
+/**
+ * @brief Initialize the function pointers for a high-level flat tree
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define a flat high level tree for QR/LQ factorization.
+ */
 void
 hqr_high_flat_init(hqr_subpiv_t *arg) {
     arg->currpiv = hqr_high_flat_currpiv;

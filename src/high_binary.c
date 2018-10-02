@@ -100,6 +100,13 @@ hqr_high_binary_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start)
     }
 }
 
+/**
+ * @brief Initialize the function pointers for a high-level binary tree
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define a binary high level tree for QR/LQ factorization.
+ */
 void
 hqr_high_binary_init(hqr_subpiv_t *arg) {
     arg->currpiv = hqr_high_binary_currpiv;

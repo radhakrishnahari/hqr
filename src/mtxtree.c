@@ -169,6 +169,12 @@ rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     }
 }
 
+/**
+ * @brief Initialize the function pointers for a matrix reduction tree
+ * @param[in,out] qrtree
+ *             On entry an allocated reduction tree.
+ *             On exit, the function pointers are updated to use the internal data.
+ */
 void
 libhqr_rdmtx_initfct( libhqr_tree_t *qrtree )
 {
@@ -182,6 +188,18 @@ libhqr_rdmtx_initfct( libhqr_tree_t *qrtree )
     return;
 }
 
+/**
+ * @brief Convert a function based reduction tree to a matrix based tree
+ * @param[in] in
+ *             The reduction tree to convert
+ * @param[in,out] out
+ *             On entry an allocated reduction tree.
+ *             On exit, the reduction tree is initialized with the matrix functions
+ *
+ * This transforms a reduction tree based on functions that computes the
+ * information at each call, to a reduction tree storing all the information in
+ * an internal matrix structure to avoid computation at factorization time.
+ */
 void
 libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out )
 {
