@@ -24,9 +24,9 @@
 
 #define PRINT_PIVGEN 0
 #ifdef PRINT_PIVGEN
-#define myassert( test ) {if ( ! (test) ) return -1;}
+#define myassert( test ) do { if ( ! (test) ) { return -1 }; } while(0)
 #else
-#define myassert(test) {assert((test)); return -1;}
+#define myassert(test)   do { assert((test)); return -1;     } while(0)
 #endif
 
 #if defined(LIBHQR_HAVE_FALLTHROUGH)
