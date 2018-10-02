@@ -43,7 +43,7 @@ foreach (_file ${TESTINGS})
 
 endforeach()
 
-add_test( draw_hqr      ./draw_hqr      -M 27 -N 7 -P 2 -d)
+add_test( draw_hqr      ./draw_hqr      -M 27 -N 7 -P 2 -d -a 3 -p 2 )
 add_test( draw_systolic ./draw_systolic -M 27 -N 7 -P 3 -L 3 -l 2 )
 add_test( draw_tshqr    ./draw_tshqr    -M 27 -P 2)
 add_test( test_hqr      ./testing_hqr      -X )
