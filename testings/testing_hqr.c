@@ -89,8 +89,11 @@ main(int argc, char ** argv)
                         for( tsrr=0; tsrr<2; tsrr++) {
 
                             /* Useless case */
-                            if (tsrr==1 && a==1)
+                            if ((tsrr == 1) &&
+                                (a    == 1))
+                            {
                                 continue;
+                            }
 
                             libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
                                              llvl, hlvl, qr_a, qr_p, domino, tsrr );
@@ -118,8 +121,9 @@ main(int argc, char ** argv)
              * Tests w/ high level trees
              */
             for( domino=0; domino<2; domino++) { /* Domino */
-                if ((domino == 1) && (llvl == LIBHQR_GREEDY1P_TREE))
+                if ((domino == 1) && (llvl == LIBHQR_GREEDY1P_TREE)) {
                     continue;
+                }
 
                 /* High level tree */
                 for( h=0; h<nb_hlvl; h++) {
@@ -151,8 +155,11 @@ main(int argc, char ** argv)
                                     for( tsrr=0; tsrr<2; tsrr++) {
 
                                         /* Useless case */
-                                        if (tsrr==1 && a==1)
+                                        if ((tsrr == 1) &&
+                                            (a    == 1))
+                                        {
                                             continue;
+                                        }
 
                                         libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
                                                          llvl, hlvl, qr_a, qr_p, domino, tsrr );

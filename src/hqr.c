@@ -202,14 +202,17 @@ hqr_geti( const libhqr_tree_t *qrtree, int k, int m )
     int end2 = p + ( domino ? k*p     : k + nbextra1 );
 
     /* Tile of type 2 or 3 or the 1 between the diagonal and the multiple after the diagonal */
-    if ( lm < end2 )
+    if ( lm < end2 ) {
         return lm-k;
+    }
     /* Tile of type 1 */
     else {
-        if ( domino )
+        if ( domino ) {
             pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
-        else
+        }
+        else {
             pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
+        }
         j = lm - pos1;
         return nb23 + (j / pa) * p + j%pa;
     }

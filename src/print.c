@@ -116,8 +116,9 @@ libhqr_print_next_k( const libhqr_tree_t *qrtree, int k )
     printf("\n------------ Next (k = %d)--------------\n", k);
 
     printf( "      " );
-    for(s=qrtree->mt; s>0; s--)
+    for(s=qrtree->mt; s>0; s--) {
         printf( "%3d ", s );
+    }
     printf( "\n" );
 
     for(m=0; m<qrtree->mt; m++) {
@@ -143,8 +144,9 @@ libhqr_print_prev_k( const libhqr_tree_t *qrtree, int k )
     printf("\n------------ Prev (k = %d)--------------\n", k);
 
     printf( "      " );
-    for(s=qrtree->mt; s>-1; s--)
+    for(s=qrtree->mt; s>-1; s--) {
         printf( "%3d ", s );
+    }
     printf( "\n" );
 
     for(m=0; m<qrtree->mt; m++) {

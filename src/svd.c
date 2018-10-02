@@ -149,8 +149,9 @@ svd_getm( const libhqr_tree_t *qrtree,
     int nb23 = p + nbextra1;
 
     /* Tile of type 2 or 3 or the 1 between the diagonal and the multiple after the diagonal */
-    if ( i < nb23 )
+    if ( i < nb23 ) {
         return k+i;
+    }
     /* Tile of type 1 */
     else {
         j = i - nb23;
@@ -180,8 +181,9 @@ svd_geti( const libhqr_tree_t *qrtree,
     int end2 = p + k + nbextra1;
 
     /* Tile of type 2 or 3 or the 1 between the diagonal and the multiple after the diagonal */
-    if ( m < end2 )
+    if ( m < end2 ) {
         return m-k;
+    }
     /* Tile of type 1 */
     else {
         pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
@@ -214,10 +216,12 @@ svd_gettype( const libhqr_tree_t *qrtree,
     }
     /* Lower triangle of the matrix */
     else {
-        if( (m / p) % a == 0 )
+        if( (m / p) % a == 0 ) {
             return 1;
-        else
+        }
+        else {
             return 0;
+        }
     }
 }
 
