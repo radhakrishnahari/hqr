@@ -18,23 +18,9 @@
 #ifndef _libhqr_h_
 #define _libhqr_h_
 
-#ifdef BEGIN_C_DECLS
-#undef BEGIN_C_DECLS
-#endif
-
-#ifdef END_C_DECLS
-#undef END_C_DECLS
-#endif
-
 #if defined(c_plusplus) || defined(__cplusplus)
-# define BEGIN_C_DECLS extern "C" {
-# define END_C_DECLS }
-#else
-# define BEGIN_C_DECLS          /* empty */
-# define END_C_DECLS            /* empty */
+extern "C" {
 #endif
-
-BEGIN_C_DECLS
 
 /**
  * @brief Define which tree level the tile belongs to.
@@ -259,6 +245,8 @@ void libhqr_print_geqrt_k( const libhqr_tree_t *qrtree, int k );
  * @}
  */
 
-END_C_DECLS
+#if defined(c_plusplus) || defined(__cplusplus)
+}
+#endif
 
 #endif /* _libhqr_h_ */
