@@ -5,7 +5,7 @@
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -88,10 +88,6 @@ static int  hqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k );
 static int  hqr_getm(       const libhqr_tree_t *qrtree, int k, int i );
 static int  hqr_geti(       const libhqr_tree_t *qrtree, int k, int m );
 static int  hqr_gettype(    const libhqr_tree_t *qrtree, int k, int m );
-
-/* Permutation */
-static void hqr_genperm   (       libhqr_tree_t *qrtree );
-static int  hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m );
 
 /****************************************************
  *             Common ipiv
@@ -206,14 +202,17 @@ hqr_geti( const libhqr_tree_t *qrtree, int k, int m )
     int end2 = p + ( domino ? k*p     : k + nbextra1 );
 
     /* Tile of type 2 or 3 or the 1 between the diagonal and the multiple after the diagonal */
-    if ( lm < end2 )
+    if ( lm < end2 ) {
         return lm-k;
+    }
     /* Tile of type 1 */
     else {
-        if ( domino )
+        if ( domino ) {
             pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
-        else
+        }
+        else {
             pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
+        }
         j = lm - pos1;
         return nb23 + (j / pa) * p + j%pa;
     }
@@ -390,7 +389,7 @@ hqr_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     case LIBHQR_KILLED_BY_TS:
 
         /* If the tile is over the diagonal of step k, skip directly to type 2 */
-        if ( arg->domino && lpivot < k ) {
+        if ( qrtree->domino && lpivot < k ) {
             goto next_2;
         }
 
@@ -414,7 +413,7 @@ hqr_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     case LIBHQR_KILLED_BY_LOCALTREE:
 
         /* If the tile is over the diagonal of step k, skip directly to type 2 */
-        if ( arg->domino && (lpivot < k) ) {
+        if ( qrtree->domino && (lpivot < k) ) {
             goto next_2;
         }
 
@@ -444,7 +443,7 @@ hqr_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
         }
 
         /* Type 2 are killed only once if they are strictly in the band */
-        if ( arg->domino    &&
+        if ( qrtree->domino    &&
              (start == gmt) &&
              (lpivot < k)   &&
              (pivot+p < gmt) )
@@ -536,7 +535,7 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 
     case LIBHQR_KILLED_BY_DOMINO:
         /* If the tile is over the diagonal of step k, process it as type 2 */
-        if ( arg->domino && lpivot < k ) {
+        if ( qrtree->domino && lpivot < k ) {
 
             if ( ( start == pivot ) &&
                  (start+p < gmt ) )
@@ -558,7 +557,7 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     case LIBHQR_KILLED_BY_LOCALTREE:
         /* If the tile is over the diagonal of step k and is of type 2,
          it cannot annihilate type 0 or 1 */
-        if ( arg->domino && lpivot < k ) {
+        if ( qrtree->domino && lpivot < k ) {
             return gmt;
         }
 
@@ -602,109 +601,6 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     default:
         return gmt;
     }
-}
-
-/****************************************************
- *
- * Generate the permutation required for the round-robin on TS
- *
- ***************************************************/
-static void
-hqr_genperm( libhqr_tree_t *qrtree )
-{
-    hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
-    int m = qrtree->mt;
-    int n = qrtree->nt;
-    int a = qrtree->a;
-    int p = qrtree->p;
-    int domino = arg->domino;
-    int minMN = libhqr_imin( m, n );
-    int pa = p * a;
-    int i, j, k;
-    int nbextra1;
-    int end2;
-    int mpa   = m % pa;
-    int endpa = m - mpa;
-    int *perm;
-
-    arg->perm = (int*)malloc( (m+1) * minMN * sizeof(int) );
-    perm = arg->perm;
-
-    if ( arg->tsrr ) {
-        for(k=0; k<minMN; k++) {
-            for( i=0; i<m+1; i++) {
-                perm[i] = -1;
-            }
-            perm += m+1;
-        }
-        perm = arg->perm;
-        for(k=0; k<minMN; k++) {
-            nbextra1 = nbextra1_formula;
-
-            end2 = p + ( domino ? k*p : k + nbextra1 );
-            end2 = (( end2 + pa - 1 ) / pa ) * pa;
-            end2 = libhqr_imin( end2, m );
-
-            /*
-             * All tiles of type 3, 2 and:
-             * - 1 when domino is disabled
-             * - 0 before the first multiple of pa under the considered diagonal
-             */
-            for( i=k; i<end2; i++) {
-                perm[i] = i;
-            }
-
-            /* All permutations in groups of pa tiles */
-            assert( i%pa == 0 || i>=endpa);
-            for( ; i<endpa; i+=pa ) {
-                for(j=0; j<pa; j++) {
-                    perm[i+j] = i + ( j + p * (k%a) )%pa;
-                }
-            }
-
-            /* Last group of tiles */
-            for( ; i<m; i++) {
-                perm[i] = i;
-            }
-            perm[m] = m;
-            perm += m+1;
-        }
-    }
-    else {
-        for(k=0; k<minMN; k++) {
-            for( i=0; i<m+1; i++) {
-                perm[i] = i;
-            }
-            perm += m+1;
-        }
-    }
-}
-
-static inline int
-hqr_getinvperm( const libhqr_tree_t *qrtree, int k, int m )
-{
-    int gmt = qrtree->mt + 1;
-    int a = qrtree->a;
-    int p = qrtree->p;
-    int pa = p * a;
-    int start = m / pa * pa;
-    int stop  = libhqr_imin( start + pa, gmt ) - start;
-    int i;
-
-    if (a == 1) {
-        return m;
-    }
-
-    for ( i=m%p; i < stop; i+=p ) {
-        //if( perm[i] == m )
-        if( i == m ) {
-            return i+start;
-        }
-    }
-
-    /* We should never arrive here */
-    myassert( 0 );
-    (void)k;
 }
 
 /**
@@ -829,12 +725,12 @@ int
 libhqr_initfct_hqr( libhqr_tree_t *qrtree,
                     libhqr_facto_e trans, libhqr_matrix_t *A,
                     int type_llvl, int type_hlvl,
-                    int a, int p,
-                    int domino, int tsrr )
+                    int a, int p, int domino, int tsrr )
 {
     double ratio = 0.0;
     int low_mt, minMN;
     hqr_args_t *arg;
+    (void)tsrr;
 
     if (qrtree == NULL) {
         fprintf(stderr, "libhqr_initfct_hqr, illegal value of qrtree");
@@ -910,10 +806,6 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
     qrtree->args = NULL;
 
     arg = (hqr_args_t*) malloc( sizeof(hqr_args_t) );
-    arg->domino = domino;
-    arg->tsrr = tsrr;
-    arg->perm = NULL;
-
     arg->llvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
     arg->hlvl = NULL;
 
@@ -978,7 +870,6 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
     }
 
     qrtree->args = (void*)arg;
-    hqr_genperm( qrtree );
 
     return 0;
 }
@@ -1169,10 +1060,6 @@ libhqr_finalize( libhqr_tree_t *qrtree )
                     free( arg->hlvl->ipiv );
                 }
                 free( arg->hlvl );
-            }
-
-            if ( arg->perm != NULL ) {
-                free(arg->perm);
             }
         }
         if ( qrtree->init == LIBHQR_QRTREE_MTX ) {

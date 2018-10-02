@@ -5,7 +5,7 @@
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -59,6 +59,13 @@ hqr_high_fibonacci_nextpiv( const hqr_subpiv_t *qrpiv, int k, int p, int start )
     return qrpiv->ldd;
 }
 
+/**
+ * @brief Initialize the function pointers for a high-level fibonacci tree
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define a fibonacci high level tree for QR/LQ factorization.
+ */
 void
 hqr_high_fibonacci_init(hqr_subpiv_t *arg) {
     int *ipiv;
@@ -91,9 +98,15 @@ hqr_high_fibonacci_init(hqr_subpiv_t *arg) {
     }
 }
 
-/****************************************************
- *                 HQR_HIGH_GREEDY_TREE (1 panel duplicated)
- ***************************************************/
+/**
+ * @brief Initialize the function pointers for a replicated high-level greedy tree
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define a replicated greedy high level tree for QR/LQ factorization.
+ *             The greedy distribution is perfoned once, and then replicated on
+ *             all other columns.
+ */
 void hqr_high_greedy1p_init(hqr_subpiv_t *arg){
     int *ipiv;
     int mt, p;

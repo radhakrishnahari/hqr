@@ -25,10 +25,13 @@ cat ./hqr-gcov.log
 export UNDEFINITIONS="-UWIN32 -UWIN64 -U_MSC_EXTENSIONS -U_MSC_VER -U__SUNPRO_C -U__SUNPRO_CC -U__sun -Usun -U__cplusplus"
 
 # run cppcheck analysis
-cppcheck -v -f --language=c --platform=unix64 --enable=all --xml --xml-version=2 --suppress=missingInclude ${UNDEFINITIONS} --file-list=./filelist.txt 2> hqr-cppcheck.xml
+cppcheck -v -f --project=build/compile_commands.json --language=c --platform=unix64 --enable=all --xml --xml-version=2 --suppress=missingInclude ${UNDEFINITIONS} ${DEFINITIONS} --file-list=./filelist.txt 2> hqr-cppcheck.xml
 
 # run rats analysis
 rats -w 3 --xml  `cat filelist.txt` > hqr-rats.xml
+
+# Set the default for the project key
+SONARQUBE_PROJECTKEY=${SONARQUBE_PROJECTKEY:-hiepacs:hqr:gitlab:master}
 
 # create the sonarqube config file
 cat > sonar-project.properties << EOF
@@ -40,7 +43,7 @@ sonar.links.scm=https://gitlab.inria.fr/solverstack/hqr.git
 sonar.links.ci=https://gitlab.inria.fr/solverstack/hqr/pipelines
 sonar.links.issue=https://gitlab.inria.fr/solverstack/hqr/issues
 
-sonar.projectKey=hiepacs:hqr:gitlab:master
+sonar.projectKey=$SONARQUBE_PROJECTKEY
 sonar.projectDescription=Library for hierarchical QR/LQ reduction trees
 sonar.projectVersion=master
 
@@ -48,6 +51,7 @@ sonar.language=c
 sonar.sources=include, src, testings
 sonar.inclusions=`cat filelist.txt | xargs echo | sed 's/ /, /g'`
 sonar.sourceEncoding=UTF-8
+sonar.c.errorRecoveryEnabled=true
 sonar.c.compiler.charset=UTF-8
 sonar.c.compiler.parser=GCC
 sonar.c.compiler.regex=^(.*):(\\d+):\\d+: warning: (.*)\\[(.*)\\]$

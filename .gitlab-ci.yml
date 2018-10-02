@@ -37,12 +37,12 @@ hqr_test:
     untracked: true
   script:
     - source install/bin/hqr_env.sh
-    - cd build
-    - ctest -D ExperimentalTest
+    - (cd build &&
+       eval "ctest -D ExperimentalTest
             -D ExperimentalCoverage
-            -D ExperimentalSubmit | tee ../hqr-tests.log
-    - lcov --directory . --capture --output-file ../hqr.lcov
-    - lcov --summary ../hqr.lcov | tee -a ../hqr-gcov.log
+            -D ExperimentalSubmit | tee ../hqr-tests.log")
+    - lcov --directory . --capture --output-file hqr.lcov
+    - lcov --summary hqr.lcov | tee -a hqr-gcov.log
 
 hqr_sonar:
   stage: sonar
@@ -59,8 +59,8 @@ hqr_sonar:
       - sonar.log
   script:
     - ./analysis.sh
-  only:
-    - master@solverstack/hqr
+#  only:
+#    - master@solverstack/hqr
 
 # pages:
 #   stage: deploy

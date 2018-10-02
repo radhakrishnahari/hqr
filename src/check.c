@@ -6,7 +6,7 @@
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
  *
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -21,422 +21,296 @@
 #include <string.h>
 #include <assert.h>
 
-/* static int libhqr_qrtree_getinon0( const qr_piv_t *arg,  */
-/*                                 const int k, int i, int mt ); */
-
 #define ENDCHECK( test, ret )                   \
     do {                                        \
         if ( !test ) {                          \
             assert( ret == 0 );                 \
             return ret;                         \
         }                                       \
-    }while (0)
+    } while (0)
 
+/**
+ * @brief Check Formula for NB geqrt
+ * @param[in] qrtree
+ *         The reduction tree on which to check the number of geqrt calls.
+ * @retval True if ok, False if an error was found.
+ *
+ * This function checks the number of tiles of type 1, 2 or 3 per column and
+ * make sure it matches the value returned by getnbgeqrf() subfunction.
+ */
 int
-libhqr_check( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree)
+libhqr_check_nbgeqrf( const libhqr_tree_t *qrtree )
 {
-    int i, m, k, nb, m0;
-    int check;
-
-    int a = qrtree->a;
-    int p = qrtree->p;
+    int check = 1;
+    int k, m;
     int checkTS = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
 
-    /*
-     * Check Formula for NB geqrt
-     */
-    {
-        /* libhqr_print_type( A, qrtree ); */
-        /* libhqr_print_nbgeqrt( A, qrtree ); */
-        check = 1;
-        for (k=0; k<qrtree->nt; k++) {
-            nb = 0;
-            m0 = checkTS ? 0 : k;
-            for (m=m0; m < qrtree->mt; m++) {
-                if ( qrtree->gettype( qrtree, k, m ) > 0 ) {
-                    nb++;
-                }
-            }
+#if defined(DEBUG_WITH_PRINT)
+    libhqr_print_type( qrtree );
+    libhqr_print_nbgeqrt( qrtree );
+#endif
 
-            if ( nb != qrtree->getnbgeqrf( qrtree, k ) ) {
-                check = 0;
-                printf(" ----------------------------------------------------\n"
-                       "  - a = %d, p = %d, M = %d, N = %d\n"
-                       "     Check number of geqrt:\n"
-                       "       For k=%d => return %d instead of %d",
-                       a, p, A->mt, A->nt, k, qrtree->getnbgeqrf( qrtree, k ), nb );
-            }
-        }
-
-        ENDCHECK( check, 1 );
-    }
-
-    /*
-     * Check indices of geqrt
-     */
-    {
-        int prevm = -1;
-        check = 1;
-        for (k=0; k<qrtree->nt; k++) {
-            nb = qrtree->getnbgeqrf( qrtree, k );
-            prevm = -1;
-            for (i=0; i < nb; i++) {
-
-                m = qrtree->getm( qrtree, k, i );
-
-                /*
-                 * getm has to be the inverse of geti
-                 */
-                if ( i != qrtree->geti( qrtree, k, m) ) {
-                    check = 0;
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Check indices of geqrt:\n"
-                           "        getm( k=%d, i=%d ) => m = %d && geti( k=%d, m=%d ) => i = %d\n",
-                           a, p, A->mt, A->nt,
-                           k, i, m, k, m, qrtree->geti( qrtree, k, m));
-                }
-                /*
-                 * Tiles before the diagonal are factorized and
-                 * the m is a growing list (not true with round-robin inside TS)
-                 */
-                else if ( !checkTS && (a == 1) && (( m < k ) || ( m < prevm )) ) {
-                    check = 0;
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Check indices of geqrt:\n"
-                           "        getm( k=%d, i=%d ) => m = %d",
-                           a, p, A->mt, A->nt, k, i, m);
-                }
-                prevm = m;
-            }
-        }
-        ENDCHECK( check, 2 );
-    }
-
-    /*
-     * Check number of exit in next
-     */
-    {
-        int s;
-        check = 1;
-
-        for (k=0; k<qrtree->nt; k++) {
-            m0 = checkTS ? 0 : k;
-            for(m=m0; m<qrtree->mt; m++) {
-                nb = 0;
-                for(s=qrtree->mt; s>=m0; s--) {
-                    if ( qrtree->nextpiv(qrtree, k, m, s) == A->mt ) {
-                        nb++;
-                    }
-                }
-                if ( nb > 1 ) {
-                    libhqr_print_next_k( A, qrtree, k);
-                    libhqr_print_prev_k( A, qrtree, k);
-
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Next of line %d for step %d contains more than one exit:\n",
-                           a, p, A->mt, A->nt,
-                           m, k);
-                    check = 0;
-                    return 3;
-                }
-                else if ( nb == 0 ) {
-                    libhqr_print_next_k( A, qrtree, k);
-                    libhqr_print_prev_k( A, qrtree, k);
-
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Next of line %d for step %d needs one exit:\n",
-                           a, p, A->mt, A->nt,
-                           m, k);
-                    check = 0;
-                    ENDCHECK( check, 3 );
-                }
-            }
-        }
-        ENDCHECK( check, 3 );
-    }
-
-    /*
-     * Check number of exit in prev
-     */
-    {
-        int s;
-        check = 1;
-
-        for (k=0; k<qrtree->nt; k++) {
-
-            m0 = checkTS ? 0 : k;
-            for(m=m0; m<qrtree->mt; m++) {
-                nb = 0;
-                for(s=m0; s<qrtree->mt; s++) {
-                    if ( qrtree->prevpiv(qrtree, k, m, s) == A->mt ) {
-                        nb++;
-                    }
-                }
-                if ( nb > 1 ) {
-                    libhqr_print_next_k( A, qrtree, k);
-                    libhqr_print_prev_k( A, qrtree, k);
-
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Prev of line %d for step %d contains more than one exit:\n",
-                           a, p, A->mt, A->nt,
-                           m, k);
-                    check = 0;
-                    return 3;
-                }
-                else if ( nb == 0 ) {
-                    libhqr_print_next_k( A, qrtree, k);
-                    libhqr_print_prev_k( A, qrtree, k);
-
-                    printf(" ----------------------------------------------------\n"
-                           "  - a = %d, p = %d, M = %d, N = %d\n"
-                           "     Prev of line %d for step %d needs one exit:\n",
-                           a, p, A->mt, A->nt,
-                           m, k);
-                    check = 0;
-                    ENDCHECK( check, 3 );
-                }
-            }
-        }
-        ENDCHECK( check, 3 );
-    }
-
-    /*
-     * Check next/prev
-     */
-    {
-        int start, next, prev;
-        check = 1;
-
-        for (k=0; k<qrtree->nt; k++) {
-            start = A->mt;
-
-            m0 = checkTS ? 0 : k;
-            for(m=m0; m<qrtree->mt; m++) {
-
-                do {
-                    next = qrtree->nextpiv(qrtree, k, m, start);
-                    if ( next == A->mt ) {
-                        prev = qrtree->prevpiv(qrtree, k, m, m);
-                    }
-                    else {
-                        prev = qrtree->prevpiv(qrtree, k, m, next);
-                    }
-
-                    if ( start != prev ) {
-                        libhqr_print_next_k( A, qrtree, k);
-                        libhqr_print_prev_k( A, qrtree, k);
-
-                        printf(" ----------------------------------------------------\n"
-                               "  - a = %d, p = %d, M = %d, N = %d\n"
-                               "     Check next/prev:\n"
-                               "       next( k=%d, m=%d, start=%d ) => %d && prev( k=%d, m=%d, start=%d ) => %d (instead of %d)\n",
-                               a, p, A->mt, A->nt,
-                               k, m, start, next, k, m, next, prev, start);
-                        check = 0;
-                        ENDCHECK( check, 3 );
-                    }
-                    start = next;
-                } while ( start != A->mt );
-            }
-        }
-        ENDCHECK( check, 3 );
-    }
-
-    return 0;
-}
-
-void
-libhqr_print_type( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree )
-{
-    int minMN = libhqr_imin(A->mt, A->nt );
-    int m, k;
-    int lm = 0;
-    int lmg = 0;
-    int rank = 0;
-
-    printf("\n------------ Localization = Type of pivot --------------\n");
-    for(m=0; m<A->mt; m++) {
-        printf("%3d | ", m);
-        for (k=0; k<libhqr_imin(minMN, m+1); k++) {
-            printf( "%3d ", qrtree->gettype( qrtree, k, m ) );
-        }
-        for (k=libhqr_imin(minMN, m+1); k<minMN; k++) {
-            printf( "    " );
-        }
-
-        printf("    ");
-        printf("%2d,%3d | ", rank, lmg);
-        for (k=0; k<libhqr_imin(minMN, lmg+1); k++) {
-            printf( "%3d ", qrtree->gettype( qrtree, k, lmg) );
-        }
-        for (k=libhqr_imin(minMN, lmg+1); k<minMN; k++) {
-            printf( "    " );
-        }
-        lm++; lmg+=qrtree->p;
-        if ( lmg >= A->mt ) {
-            rank++;
-            lmg = rank;
-            lm = 0;
-        }
-        printf("\n");
-    }
-}
-
-void
-libhqr_print_pivot( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree )
-{
-    int minMN = libhqr_imin(A->mt, A->nt );
-    int m, k;
-    int lm = 0;
-    int lmg = 0;
-    int rank = 0;
-    printf("\n------------ Current Pivot--------------\n");
-    for(m=0; m<A->mt; m++) {
-        printf("%3d | ", m);
-        for (k=0; k<libhqr_imin(minMN, m+1); k++) {
-            printf( "%3d ", qrtree->currpiv(qrtree, k, m) );
-        }
-        for (k=libhqr_imin(minMN, m+1); k<minMN; k++) {
-            printf( "    " );
-        }
-
-        printf("    ");
-        printf("%2d,%3d | ", rank, lmg);
-        for (k=0; k<libhqr_imin(minMN, lmg+1); k++) {
-            printf( "%3d ", qrtree->currpiv(qrtree, k, lmg) );
-        }
-        for (k=libhqr_imin(minMN, lmg+1); k<minMN; k++) {
-            printf( "    " );
-        }
-        lm++; lmg+=qrtree->p;
-        if ( lmg >= A->mt ) {
-            rank++;
-            lmg = rank;
-            lm = 0;
-        }
-        printf("\n");
-    }
-}
-
-void
-libhqr_print_next_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k )
-{
-    int m, s;
-    printf("\n------------ Next (k = %d)--------------\n", k);
-
-    printf( "      " );
-    for(s=A->mt; s>0; s--)
-        printf( "%3d ", s );
-    printf( "\n" );
-
-    for(m=0; m<A->mt; m++) {
-        printf("%3d | ", m);
-        for(s=A->mt; s>0; s--) {
-            printf( "%3d ", qrtree->nextpiv(qrtree, k, m, s) );
-        }
-        printf("\n");
-    }
-}
-
-void
-libhqr_print_prev_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k )
-{
-    int m, s;
-    printf("\n------------ Prev (k = %d)--------------\n", k);
-
-    printf( "      " );
-    for(s=A->mt; s>-1; s--)
-        printf( "%3d ", s );
-    printf( "\n" );
-
-    for(m=0; m<A->mt; m++) {
-        printf("%3d | ", m);
-        for(s=A->mt; s>-1; s--) {
-            printf( "%3d ", qrtree->prevpiv(qrtree, k, m, s) );
-        }
-        printf("\n");
-    }
-}
-
-void
-libhqr_print_perm( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int *perm )
-{
-    int minMN = libhqr_imin(A->mt, A->nt );
-    int m, k;
-    (void)qrtree;
-
-    printf("\n------------ Permutation --------------\n");
-    for (k=0; k<minMN; k++) {
-        printf( "%3d ", k );
-    }
-    printf( "\n" );
-    for (k=0; k<minMN; k++) {
-        printf( "----" );
-    }
-    printf( "\n" );
-
-    for (m=0; m < A->mt+1; m++) {
-        for (k=0; k<minMN; k++) {
-            printf( "%3d ", perm[ k*(A->mt+1) + m ] );
-        }
-        printf( "\n" );
-    }
-    printf( "\n" );
-}
-
-void
-libhqr_print_nbgeqrt( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree )
-{
-    int minMN = libhqr_imin(A->mt, A->nt );
-    int m, k, nb;
-
-    printf("\n------------ Nb GEQRT per k --------------\n");
-    printf(" k      : ");
-    for (k=0; k<minMN; k++) {
-        printf( "%3d ", k );
-    }
-    printf( "\n" );
-    printf(" Compute: ");
-    for (k=0; k<minMN; k++) {
-        nb = 0;
-        for (m=k; m < A->mt; m++) {
-            if ( qrtree->gettype(qrtree, k, m) > 0 ) {
+    for (k=0; k<qrtree->nt; k++) {
+        int nb = 0;
+        int m0 = checkTS ? 0 : k;
+        for (m=m0; m < qrtree->mt; m++) {
+            if ( qrtree->gettype( qrtree, k, m ) > 0 ) {
                 nb++;
             }
         }
-        printf( "%3d ", nb );
+
+        if ( nb != qrtree->getnbgeqrf( qrtree, k ) ) {
+            check = 0;
+            printf(" ----------------------------------------------------\n"
+                   "  - a = %d, p = %d, M = %d, N = %d\n"
+                   "     Check number of geqrt:\n"
+                   "       For k=%d => return %d instead of %d",
+                   qrtree->a, qrtree->p, qrtree->mt, qrtree->nt, k, qrtree->getnbgeqrf( qrtree, k ), nb );
+        }
     }
-    printf( "\n" );
-    printf(" Formula: ");
-    for (k=0; k<minMN; k++) {
-        printf( "%3d ", qrtree->getnbgeqrf( qrtree, k ) );
-    }
-    printf( "\n" );
+
+    return check;
 }
 
-void
-libhqr_print_geqrt_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k )
+/**
+ * @brief Check geqrt indices
+ * @param[in] qrtree
+ *         The reduction tree on which to check the geqrt indices.
+ * @retval True if ok, False if an error was found.
+ *
+ * This function checks the bijection between the getm() and geti()
+ * subfunctions.
+ */
+int
+libhqr_check_geti_getm( const libhqr_tree_t *qrtree )
 {
-    int i, m, nb;
-    (void)A;
+    int check = 1;
+    int k, i, m;
+    int checkTS = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
 
-    printf("\n------------ Liste of geqrt for k = %d --------------\n", k);
+    for (k=0; k<qrtree->nt; k++) {
+        int nb = qrtree->getnbgeqrf( qrtree, k );
+        int prevm = -1;
+        for (i=0; i < nb; i++) {
 
-    printf( "  m:");
-    nb = qrtree->getnbgeqrf( qrtree, k );
-    for (i=0; i < nb; i++) {
-        m = qrtree->getm( qrtree, k, i );
-        if ( i == qrtree->geti( qrtree, k, m) ) {
-            printf( "%3d ", m );
-        }
-        else {
-            printf( "x%2d ", qrtree->geti( qrtree, k, m) );
+            m = qrtree->getm( qrtree, k, i );
+
+            /*
+             * getm has to be the inverse of geti
+             */
+            if ( i != qrtree->geti( qrtree, k, m) ) {
+                check = 0;
+                printf(" ----------------------------------------------------\n"
+                       "  - a = %d, p = %d, M = %d, N = %d\n"
+                       "     Check indices of geqrt:\n"
+                       "        getm( k=%d, i=%d ) => m = %d && geti( k=%d, m=%d ) => i = %d\n",
+                       qrtree->a, qrtree->p, qrtree->mt, qrtree->nt,
+                       k, i, m, k, m, qrtree->geti( qrtree, k, m));
+            }
+            /*
+             * Tiles before the diagonal are factorized and
+             * the m is a growing list (not true with round-robin inside TS)
+             */
+            else if ( !checkTS && (qrtree->a == 1) && (( m < k ) || ( m < prevm )) ) {
+                check = 0;
+                printf(" ----------------------------------------------------\n"
+                       "  - a = %d, p = %d, M = %d, N = %d\n"
+                       "     Check indices of geqrt:\n"
+                       "        getm( k=%d, i=%d ) => m = %d",
+                       qrtree->a, qrtree->p, qrtree->mt, qrtree->nt, k, i, m);
+            }
+            prevm = m;
         }
     }
-    printf( "\n" );
+
+    return check;
+}
+
+/**
+ * @brief Check the number of exit with next subfunction
+ * @param[in] qrtree
+ *         The reduction tree on which to check.
+ * @retval True if ok, False if an error was found.
+ *
+ * This function checks that one and only one exit entry exists per column in
+ * the next subfunction.
+ */
+int
+libhqr_check_next_exit( const libhqr_tree_t *qrtree )
+{
+    int k, m, s;
+    int check = 1;
+    int checkTS = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
+
+    for (k=0; k<qrtree->nt; k++) {
+        int m0 = checkTS ? 0 : k;
+        for(m=m0; m<qrtree->mt; m++) {
+            int nb = 0;
+            for(s=qrtree->mt; s>=m0; s--) {
+                if ( qrtree->nextpiv(qrtree, k, m, s) == qrtree->mt ) {
+                    nb++;
+                }
+            }
+            if ( nb > 1 ) {
+                libhqr_print_next_k( qrtree, k);
+                libhqr_print_prev_k( qrtree, k);
+
+                printf(" ----------------------------------------------------\n"
+                       "  - a = %d, p = %d, M = %d, N = %d\n"
+                       "     Next of line %d for step %d contains more than one exit:\n",
+                       qrtree->a, qrtree->p, qrtree->mt, qrtree->nt,
+                       m, k);
+                check = 0;
+            }
+            else if ( nb == 0 ) {
+                libhqr_print_next_k( qrtree, k);
+                libhqr_print_prev_k( qrtree, k);
+
+                printf(" ----------------------------------------------------\n"
+                       "  - a = %d, p = %d, M = %d, N = %d\n"
+                       "     Next of line %d for step %d needs one exit:\n",
+                       qrtree->a, qrtree->p, qrtree->mt, qrtree->nt,
+                       m, k);
+                check = 0;
+            }
+        }
+    }
+    return check;
+}
+
+/**
+ * @brief Check the number of exit with prev subfunction
+ * @param[in] qrtree
+ *         The reduction tree on which to check.
+ * @retval True if ok, False if an error was found.
+ *
+ * This function checks that one and only one exit entry exists per column in
+ * the prev subfunction.
+ */
+int
+libhqr_check_prev_exit( const libhqr_tree_t *qrtree )
+{
+    int k, m, s;
+    int check = 1;
+    int checkTS = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
+
+    for (k=0; k<qrtree->nt; k++) {
+
+        int m0 = checkTS ? 0 : k;
+        for(m=m0; m<qrtree->mt; m++) {
+            int nb = 0;
+            for(s=m0; s<qrtree->mt; s++) {
+                if ( qrtree->prevpiv(qrtree, k, m, s) == qrtree->mt ) {
+                    nb++;
+                }
+            }
+            if ( nb > 1 ) {
+                libhqr_print_next_k( qrtree, k);
+                libhqr_print_prev_k( qrtree, k);
+
+                printf(" ----------------------------------------------------\n"
+                       "  - a = %d, p = %d, M = %d, N = %d\n"
+                       "     Prev of line %d for step %d contains more than one exit:\n",
+                       qrtree->a, qrtree->p, qrtree->mt, qrtree->nt,
+                       m, k);
+                check = 0;
+            }
+            else if ( nb == 0 ) {
+                libhqr_print_next_k( qrtree, k);
+                libhqr_print_prev_k( qrtree, k);
+
+                printf(" ----------------------------------------------------\n"
+                       "  - a = %d, p = %d, M = %d, N = %d\n"
+                       "     Prev of line %d for step %d needs one exit:\n",
+                       qrtree->a, qrtree->p, qrtree->mt, qrtree->nt,
+                       m, k);
+                check = 0;
+            }
+        }
+    }
+    return check;
+}
+
+/**
+ * @brief Check the bijection next(prev()) = id()
+ * @param[in] qrtree
+ *         The reduction tree on which to check.
+ * @retval True if ok, False if an error was found.
+ *
+ * This function checks that the subfunctions prev() and next() are bijectives.
+ */
+int
+libhqr_check_prev_next( const libhqr_tree_t *qrtree )
+{
+    int k, m;
+    int check = 1;
+    int checkTS = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
+
+    for (k=0; k<qrtree->nt; k++) {
+        int start = qrtree->mt;
+        int m0 = checkTS ? 0 : k;
+        int next, prev;
+
+        for(m=m0; m<qrtree->mt; m++) {
+
+            do {
+                next = qrtree->nextpiv(qrtree, k, m, start);
+                if ( next == qrtree->mt ) {
+                    prev = qrtree->prevpiv(qrtree, k, m, m);
+                }
+                else {
+                    prev = qrtree->prevpiv(qrtree, k, m, next);
+                }
+
+                if ( start != prev ) {
+                    libhqr_print_next_k( qrtree, k);
+                    libhqr_print_prev_k( qrtree, k);
+
+                    printf(" ----------------------------------------------------\n"
+                           "  - a = %d, p = %d, M = %d, N = %d\n"
+                           "     Check next/prev:\n"
+                           "       next( k=%d, m=%d, start=%d ) => %d && prev( k=%d, m=%d, start=%d ) => %d (instead of %d)\n",
+                           qrtree->a, qrtree->p, qrtree->mt, qrtree->nt,
+                           k, m, start, next, k, m, next, prev, start);
+                    check = 0;
+                }
+                start = next;
+            } while ( start != qrtree->mt );
+        }
+    }
+    return check;
+}
+
+/**
+ * @brief Check the correctness of a given reduction tree
+ * @param[in] qrtree
+ *         The reduction tree to check.
+ * @retval 0 if ok, >0 if an error occured.
+ */
+int
+libhqr_check( const libhqr_tree_t *qrtree )
+{
+    int check;
+
+    /* Check the number of geqrt */
+    check = libhqr_check_nbgeqrf( qrtree );
+    ENDCHECK( check, 1 );
+
+    /* Check indices of geqrt */
+    check = libhqr_check_geti_getm( qrtree );
+    ENDCHECK( check, 2 );
+
+    /* Check number of exit in next */
+    check = libhqr_check_next_exit( qrtree );
+    ENDCHECK( check, 3 );
+
+    /* Check number of exit in prev */
+    check = libhqr_check_prev_exit( qrtree );
+    ENDCHECK( check, 4 );
+
+    /* Check next/prev */
+    check = libhqr_check_prev_next( qrtree );
+    ENDCHECK( check, 5 );
+
+    return 0;
 }

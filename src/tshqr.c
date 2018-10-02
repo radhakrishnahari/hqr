@@ -1,3 +1,15 @@
+/**
+ *
+ * @file tshqr.c
+ *
+ * @copyright 2018-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Mathieu Faverge
+ * @date 2018-09-30
+ *
+ */
 #include "libhqr_internal.h"
 #include "libhqr_list.h"
 #include <assert.h>
@@ -226,15 +238,6 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                 continue;
             }
 
-            /* if ( elt2 != NULL ) { */
-            /*     libhqr_list_elt_t *tmp; */
-            /*     if ( (elt2->id < elt1->id) && (elt2->date == elt1->date) ) { */
-            /*         tmp = elt1; */
-            /*         elt1 = elt2; */
-            /*         elt2 = tmp; */
-            /*     } */
-            /* } */
-
             /* Upgrade elt1 */
             tileinfo[elt1->id].type = LIBHQR_KILLED_BY_DISTTREE;
 
@@ -313,7 +316,7 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
         }
 
         assert( killer_index <= qrtree->mt );
-        //assert( killer_index <= (low_mt*p) );
+        /* assert( killer_index <= (low_mt*p) ); */
         args->nbgeqrf[k] = killer_index;
     }
 
@@ -331,7 +334,6 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                         tileinfo[i].prevpiv,
                         tileinfo[i].first_nextpiv,
                         tileinfo[i].first_prevpiv );
-                //printf("%-4d ", qrtree->currpiv( qrtree, j, i ) );
             }
         }
     }

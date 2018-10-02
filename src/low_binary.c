@@ -5,7 +5,7 @@
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -109,6 +109,13 @@ hqr_low_binary_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start_pa)
     }
 }
 
+/**
+ * @brief Initialize the function pointers for a low-level binary tree
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define a low level binary tree.
+ */
 void
 hqr_low_binary_init(hqr_subpiv_t *arg) {
     arg->currpiv = hqr_low_binary_currpiv;

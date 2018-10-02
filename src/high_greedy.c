@@ -5,7 +5,7 @@
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -52,6 +52,15 @@ hqr_high_greedy_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start)
     return arg->ldd;
 }
 
+/**
+ * @brief Initialize the function pointers for a high-level greedy tree
+ *
+ * @param[in,out] arg
+ *             The data structure to initialize. On exit, it can be used to
+ *             define a greedy high level tree for QR/LQ factorization.
+ *             The greedy algorithm is applied on all columns taking into
+ *             account the history of previous steps.
+ */
 void
 hqr_high_greedy_init(hqr_subpiv_t *arg, int minMN) {
     int *ipiv;

@@ -6,7 +6,7 @@
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
  *
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -18,23 +18,9 @@
 #ifndef _libhqr_h_
 #define _libhqr_h_
 
-#ifdef BEGIN_C_DECLS
-#undef BEGIN_C_DECLS
-#endif
-
-#ifdef END_C_DECLS
-#undef END_C_DECLS
-#endif
-
 #if defined(c_plusplus) || defined(__cplusplus)
-# define BEGIN_C_DECLS extern "C" {
-# define END_C_DECLS }
-#else
-# define BEGIN_C_DECLS          /* empty */
-# define END_C_DECLS            /* empty */
+extern "C" {
 #endif
-
-BEGIN_C_DECLS
 
 /**
  * @brief Define which tree level the tile belongs to.
@@ -237,7 +223,7 @@ void libhqr_walk_stepk( const libhqr_tree_t *qrtree, int k, int *tiles );
  * @name Drawing functions
  * @{
  */
-void libhqr_print_dag( const libhqr_tree_t *qrtree,
+void libhqr_print_dot( const libhqr_tree_t *qrtree,
                        const char          *filename );
 void libhqr_print_svg( const libhqr_tree_t *qrtree,
                        const char          *filename );
@@ -247,19 +233,20 @@ void libhqr_print_svg( const libhqr_tree_t *qrtree,
  * @name Checking/Debugging functions
  * @{
  */
-int  libhqr_check        ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
-void libhqr_print_type   ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
-void libhqr_print_pivot  ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
-void libhqr_print_nbgeqrt( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree );
-void libhqr_print_perm   ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int *perm );
-void libhqr_print_next_k ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k );
-void libhqr_print_prev_k ( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k );
-void libhqr_print_geqrt_k( const libhqr_matrix_t *A, const libhqr_tree_t *qrtree, int k );
+int  libhqr_check        ( const libhqr_tree_t *qrtree );
+void libhqr_print_type   ( const libhqr_tree_t *qrtree );
+void libhqr_print_pivot  ( const libhqr_tree_t *qrtree );
+void libhqr_print_nbgeqrt( const libhqr_tree_t *qrtree );
+void libhqr_print_next_k ( const libhqr_tree_t *qrtree, int k );
+void libhqr_print_prev_k ( const libhqr_tree_t *qrtree, int k );
+void libhqr_print_geqrt_k( const libhqr_tree_t *qrtree, int k );
 
 /**
  * @}
  */
 
-END_C_DECLS
+#if defined(c_plusplus) || defined(__cplusplus)
+}
+#endif
 
 #endif /* _libhqr_h_ */

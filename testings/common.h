@@ -2,7 +2,7 @@
  *
  * @file common.h
  *
- * @copyright 2017      Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2017-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 0.1.0
@@ -34,6 +34,9 @@ typedef enum iparam_e {
   IPARAM_SIZEOF        /**< Size of the parameter array                 */
 } iparam_e;
 
+/**
+ * @brief Macro to copy/paste all testings parameters
+ */
 #define PASTE_CODE_IPARAM_LOCALS(iparam)                                \
     int nodes = iparam[IPARAM_NNODES];                                  \
     int cores = iparam[IPARAM_NCORES];                                  \
@@ -64,6 +67,9 @@ typedef enum iparam_e {
     (void)loud;                                                         \
     (void)check;
 
+/**
+ * @brief Function to parse ptions argument of the testings
+ */
 void parse_arguments(int *_argc, char ***_argv, int *iparam);
 
 #endif /* _hqr_testings_common_h_ */

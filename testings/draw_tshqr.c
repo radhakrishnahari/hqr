@@ -4,7 +4,7 @@
  *
  * Binary to draw hierarchical trees used to compute the tsqrt/tslqt of a full matrix.
  *
- * @copyright 2017      Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2017-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0

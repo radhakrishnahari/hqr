@@ -1,12 +1,12 @@
 /**
  *
- * @file libhqr.h
+ * @file libhqr_internal.h
  *
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
  *
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -24,9 +24,9 @@
 
 #define PRINT_PIVGEN 0
 #ifdef PRINT_PIVGEN
-#define myassert( test ) {if ( ! (test) ) return -1;}
+#define myassert( test ) do { if ( ! (test) ) { return -1; } } while(0)
 #else
-#define myassert(test) {assert((test)); return -1;}
+#define myassert(test)   do { assert((test)); return -1;     } while(0)
 #endif
 
 #if defined(LIBHQR_HAVE_FALLTHROUGH)
@@ -56,11 +56,8 @@ typedef struct hqr_subpiv_s hqr_subpiv_t;
  * @brief Argument structure to store the high and low level trees used in the hierarchical reduction tree
  */
 struct hqr_args_s {
-    int domino;  /**< Switch to enable/disable the domino tree linking high and lw level reduction trees */
-    int tsrr;    /**< Switch to enable/disable round-robin on TS to optimise pipelining between TS and local tree */
-    hqr_subpiv_t *llvl;
-    hqr_subpiv_t *hlvl;
-    int *perm;
+    hqr_subpiv_t *llvl; /**< Pointer to the low level tree data structure (shared memory)       */
+    hqr_subpiv_t *hlvl; /**< Pointer to the high level tree data structure (distributed memory) */
 };
 
 struct hqr_subpiv_s {
@@ -73,7 +70,7 @@ struct hqr_subpiv_s {
      *  @return the annihilator p used with m at step k
      */
     int (*currpiv)(const hqr_subpiv_t *arg, int k, int m);
-    /*
+    /**
      * nextpiv
      *    @param[in] arg pointer to the qr_piv structure
      *    @param[in] k   step in the factorization
@@ -85,7 +82,7 @@ struct hqr_subpiv_s {
      *          mt if p will never be used again as an annihilator.
      */
     int (*nextpiv)(const hqr_subpiv_t *arg, int k, int p, int m);
-    /*
+    /**
      * prevpiv
      *    @param[in] arg pointer to the qr_piv structure
      *    @param[in] k   step in the factorization
@@ -97,12 +94,12 @@ struct hqr_subpiv_s {
      *          mt if p has never been used before that as an annihilator.
      */
     int (*prevpiv)(const hqr_subpiv_t *arg, int k, int p, int m);
-    int *ipiv;
-    int minMN;
-    int ldd;
-    int a;
-    int p;
-    int domino;
+    int *ipiv;  /**< Pivot array for tree that uses pre-computed information            */
+    int minMN;  /**< Minimum tile numbers min(A->mt, A->nt)                             */
+    int ldd;    /**< Leading dimension of the local subtree                             */
+    int a;      /**< a parameter of the subtree to define the set of tiles killes by TS */
+    int p;      /**< p parameter defining the number od distributed processes           */
+    int domino; /**< domino switch to enable the domino tree in distributed             */
 };
 
 /**
@@ -129,24 +126,35 @@ typedef struct libhqr_tile_args_s {
                                        step when it is not possible to compute them                       */
 } libhqr_tile_args_t;
 
+/**
+ * @brief Return the minimum of two integers
+ */
 static inline int libhqr_imin(int a, int b){
     return (a > b) ? b : a;
 }
 
+/**
+ * @brief Return the maximum of two integers
+ */
 static inline int libhqr_imax(int a, int b){
     return (a > b) ? a : b;
 }
 
+/**
+ * @brief Return ceil division of two integers
+ */
 static inline int libhqr_iceil(int a, int b){
     return (a + b - 1) / b;
 }
 
-
-/* Number of extra tile of type 1 between the tile of type 3 and the first of nb11 */
+/**
+ * @brief Number of extra tile of type 1 between the tile of type 3 and the first of nb11
+ */
 #define nbextra1_formula (( (k % pa) > (pa - p) ) ? (-k)%pa + pa : 0)
 
-/*
- * function for drawing the tree
+/**
+ * @name Drawing functions
+ * @{
  */
 void draw_rectangle(int k, int p, int m, int step_m, FILE *file);
 void draw_lines(const libhqr_tree_t *qrtree, int k, int *tiles, int *step, FILE *file);
@@ -154,6 +162,8 @@ void draw_horizontal_line(int k, int p, int m, int step_p, int step_m, FILE *fil
 void draw_vertical_line(  int k, int p, int m,             int step_m, FILE *file);
 
 /**
+ * @}
+ *
  * @name Low level trees
  * @{
  */
@@ -177,9 +187,16 @@ void hqr_high_greedy_init   ( hqr_subpiv_t *arg, int minMN );
 void hqr_high_greedy1p_init ( hqr_subpiv_t *arg );
 /**
  * @}
+ *
+ * @name Matrix reduction trees
+ * @{
  */
 
 void libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out );
 void libhqr_rdmtx_initfct( libhqr_tree_t *out );
+
+/**
+ * @}
+ */
 
 #endif /* _libhqr_internal_h_ */

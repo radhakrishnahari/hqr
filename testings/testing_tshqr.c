@@ -8,7 +8,7 @@
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
  *
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -73,16 +73,12 @@ main(int argc, char ** argv)
 
                     for( n=0; n<nb_nt; n++) {
                         NT = all_nt[n];
-
-                        /* if ( NT > MT ) { */
-                        /*     goto done; */
-                        /* } */
                         matrix.nt = NT;
 
                         libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
                                            qr_a, qr_p );
 
-                        rc = libhqr_check( &matrix, &qrtree );
+                        rc = libhqr_check( &qrtree );
                         libhqr_finalize( &qrtree );
 
                         if (rc != 0) {
@@ -94,7 +90,6 @@ main(int argc, char ** argv)
                             }
                         }
 
-                      /* done: */
                         done++;
                         printf("\r%6d / %6d", done, todo);
                     }
@@ -111,7 +106,7 @@ main(int argc, char ** argv)
         libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
                            qr_a, qr_p );
 
-        rc = libhqr_check( &matrix, &qrtree );
+        rc = libhqr_check( &qrtree );
         libhqr_finalize( &qrtree );
 
         if (rc != 0) {

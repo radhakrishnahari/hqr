@@ -2,7 +2,7 @@
  *
  * @file common.c
  *
- * @copyright 2017      Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2017-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 0.1.0
@@ -56,7 +56,7 @@ print_usage(void)
             );
 }
 
-#define GETOPT_STRING "M:N:P:Q:c:a:p:d::rl:L:xXv::h"
+#define GETOPT_STRING "M:N:P:Q:c:a:p:drl:L:xXv::h"
 #if defined(LIBHQR_HAVE_GETOPT_LONG)
 static struct option long_options[] =
 {
@@ -64,34 +64,22 @@ static struct option long_options[] =
     {"M",           required_argument,  0, 'M'},
     {"N",           required_argument,  0, 'N'},
     {"grid-rows",   required_argument,  0, 'P'},
-    {"P",           required_argument,  0, 'P'},
     {"grid-cols",   required_argument,  0, 'Q'},
-    {"Q",           required_argument,  0, 'Q'},
-    {"c",           required_argument,  0, 'c'},
     {"cores",       required_argument,  0, 'c'},
 
     /* HQR options */
-    {"a",           required_argument,  0, 'a'},
     {"qr_a",        required_argument,  0, 'a'},
-    {"p",           required_argument,  0, 'p'},
     {"qr_p",        required_argument,  0, 'p'},
-    {"d",           optional_argument,  0, 'd'},
-    {"domino",      optional_argument,  0, 'd'},
-    {"r",           no_argument,        0, 'r'},
+    {"domino",      no_argument,        0, 'd'},
     {"tsrr",        no_argument,        0, 'r'},
-    {"l",           required_argument,  0, 'l'},
     {"treel",       required_argument,  0, 'l'},
-    {"L",           required_argument,  0, 'L'},
     {"treeh",       required_argument,  0, 'L'},
 
     /* Auxiliary options */
     {"check",       no_argument,        0, 'x'},
-    {"x",           no_argument,        0, 'x'},
     {"X",           no_argument,        0, 'X'},
     {"verbose",     optional_argument,  0, 'v'},
-    {"v",           optional_argument,  0, 'v'},
     {"help",        no_argument,        0, 'h'},
-    {"h",           no_argument,        0, 'h'},
     {0, 0, 0, 0}
 };
 #endif  /* defined(LIBHQR_HAVE_GETOPT_LONG) */
@@ -176,7 +164,7 @@ parse_arguments(int *_argc, char ***_argv, int *iparam)
             iparam[IPARAM_QR_HLVL_SZE] = atoi(optarg);
             break;
         case 'd':
-            iparam[IPARAM_QR_DOMINO] = atoi(optarg) ? 1 : 0;
+            iparam[IPARAM_QR_DOMINO] = 1;
             break;
         case 'r':
             iparam[IPARAM_QR_TSRR] = 1;
@@ -221,54 +209,3 @@ parse_arguments(int *_argc, char ***_argv, int *iparam)
 
     iparam[IPARAM_NNODES] = iparam[IPARAM_P] * iparam[IPARAM_Q];
 }
-
-/*
-static void
-print_arguments(int* iparam)
-{
-    int verbose = iparam[IPARAM_RANK] ? 0 : iparam[IPARAM_VERBOSE];
-
-    if(verbose)
-        fprintf(stderr, "#+++++ cores detected       : %d\n", iparam[IPARAM_NCORES]);
-
-    if(verbose > 1) fprintf(stderr, "#+++++ nodes x cores + gpu  : %d x %d + %d (%d+%d)\n"
-                                    "#+++++ P x Q                : %d x %d (%d/%d)\n",
-                            iparam[IPARAM_NNODES],
-                            iparam[IPARAM_NCORES],
-                            iparam[IPARAM_NGPUS],
-                            iparam[IPARAM_NNODES] * iparam[IPARAM_NCORES],
-                            iparam[IPARAM_NNODES] * iparam[IPARAM_NGPUS],
-                            iparam[IPARAM_P], iparam[IPARAM_Q],
-                            iparam[IPARAM_Q] * iparam[IPARAM_P], iparam[IPARAM_NNODES]);
-
-    if(verbose)
-    {
-        fprintf(stderr, "#+++++ M x N x K|NRHS       : %d x %d x %d\n",
-                iparam[IPARAM_M], iparam[IPARAM_N], iparam[IPARAM_K]);
-    }
-
-    if(verbose > 2)
-    {
-        if(iparam[IPARAM_LDB] && iparam[IPARAM_LDC])
-            fprintf(stderr, "#+++++ LDA , LDB , LDC      : %d , %d , %d\n", iparam[IPARAM_LDA], iparam[IPARAM_LDB], iparam[IPARAM_LDC]);
-        else if(iparam[IPARAM_LDB])
-            fprintf(stderr, "#+++++ LDA , LDB            : %d , %d\n", iparam[IPARAM_LDA], iparam[IPARAM_LDB]);
-        else
-            fprintf(stderr, "#+++++ LDA                  : %d\n", iparam[IPARAM_LDA]);
-    }
-
-    if(verbose)
-    {
-        if(iparam[IPARAM_IB] > 0)
-            fprintf(stderr, "#+++++ MB x NB , IB         : %d x %d , %d\n",
-                            iparam[IPARAM_MB], iparam[IPARAM_NB], iparam[IPARAM_IB]);
-        else
-            fprintf(stderr, "#+++++ MB x NB              : %d x %d\n",
-                    iparam[IPARAM_MB], iparam[IPARAM_NB]);
-        if(iparam[IPARAM_SNB] * iparam[IPARAM_SMB] != 1)
-            fprintf(stderr, "#+++++ SMB x SNB            : %d x %d\n", iparam[IPARAM_SMB], iparam[IPARAM_SNB]);
-        if((iparam[IPARAM_HNB] != iparam[IPARAM_NB]) || (iparam[IPARAM_HMB] != iparam[IPARAM_MB]))
-            fprintf(stderr, "#+++++ HMB x HNB            : %d x %d\n", iparam[IPARAM_HMB], iparam[IPARAM_HNB]);
-    }
-}
- */

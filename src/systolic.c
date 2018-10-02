@@ -1,12 +1,12 @@
 /**
  *
- * @file libhqr_systolic.c
+ * @file systolic.c
  *
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
  *
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -54,15 +54,17 @@ systolic_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
     int pq = p * q;
 
     /* Local eliminations with a TS kernel */
-    if ( m >= k + pq )
+    if ( m >= k + pq ) {
 	return 0;
-
+    }
     /* Element to be reduce with a single pivot */
-    else if ( m >= k+p )
+    else if ( m >= k+p ) {
 	return 1;
-
+    }
     /* Element to be reduced with sq_p pivot */
-    else return 3;
+    else {
+        return 3;
+    }
 }
 
 
@@ -230,15 +232,16 @@ systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 
     rpivot = pivot % pq; /* Staring index in this distribution               */
 
-    myassert( start >= pivot && pivot >= k && start < mt );
-    myassert( start == pivot || pivot == systolic_currpiv( qrtree, k, start ) );
+    myassert( (start >= pivot) && (pivot >= k) && (start < mt) );
+    myassert( (start == pivot) || (pivot == systolic_currpiv( qrtree, k, start )) );
 
     /* TS level common to every case */
     ls = systolic_gettype( qrtree, k, start );
     lp = systolic_gettype( qrtree, k, pivot );
 
-    if ( lp == LIBHQR_KILLED_BY_TS )
+    if ( lp == LIBHQR_KILLED_BY_TS ) {
       return mt;
+    }
 
     myassert( lp >= ls );
     switch( ls )
@@ -249,7 +252,7 @@ systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 		if ( start == pivot ) {
 		    nextp = start + p-1;
 
-		    while( pivot < nextp && nextp >= mt ) {
+		    while( (pivot < nextp) && (nextp >= mt) ) {
 			nextp--;
                     }
 		} else {
