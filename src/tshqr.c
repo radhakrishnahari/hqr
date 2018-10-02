@@ -1,3 +1,15 @@
+/**
+ *
+ * @file tshqr.c
+ *
+ * @copyright 2018-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ *                      Univ. Bordeaux. All rights reserved.
+ *
+ * @version 1.0.0
+ * @author Mathieu Faverge
+ * @date 2018-09-30
+ *
+ */
 #include "libhqr_internal.h"
 #include "libhqr_list.h"
 #include <assert.h>

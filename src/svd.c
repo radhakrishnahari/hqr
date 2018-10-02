@@ -5,7 +5,7 @@
  * @copyright 2010-2017 The University of Tennessee and The University
  *                      of Tennessee Research Foundation.  All rights
  *                      reserved.
- * @copyright 2012-2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2012-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
@@ -680,6 +680,9 @@ libhqr_initmtx_svd( libhqr_tree_t *qrtree,
     libhqr_tree_t qrtreefct;
     int rc;
 
+    /* Missing functions for now, should not be used */
+    assert(0);
+
     rc = libhqr_initfct_svd( &qrtreefct, trans, A, type_hlvl, p, nbthread_per_node, ratio );
     if ( rc != 0 ) {
         return rc;
@@ -698,5 +701,5 @@ libhqr_init_svd( libhqr_tree_t *qrtree,
                  libhqr_facto_e trans, libhqr_matrix_t *A,
                  int type_hlvl, int p, int nbthread_per_node, int ratio )
 {
-    return libhqr_initmtx_svd( qrtree, trans, A, type_hlvl, p, nbthread_per_node, ratio );
+    return libhqr_initfct_svd( qrtree, trans, A, type_hlvl, p, nbthread_per_node, ratio );
 }

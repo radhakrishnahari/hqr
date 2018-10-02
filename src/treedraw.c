@@ -4,7 +4,7 @@
  *
  * All the functions required for drawing tree are here.
  *
- * @copyright 2017 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+ * @copyright 2017-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                 Univ. Bordeaux. All rights reserved.
  *
  * @version 1.0.0
