@@ -56,8 +56,6 @@ typedef struct hqr_subpiv_s hqr_subpiv_t;
  * @brief Argument structure to store the high and low level trees used in the hierarchical reduction tree
  */
 struct hqr_args_s {
-    int domino;         /**< Switch to enable/disable the domino tree linking high and lw level reduction trees */
-    int tsrr;           /**< Switch to enable/disable round-robin on TS to optimise pipelining between TS and local tree */
     hqr_subpiv_t *llvl; /**< Pointer to the low level tree data structure (shared memory)       */
     hqr_subpiv_t *hlvl; /**< Pointer to the high level tree data structure (distributed memory) */
 };

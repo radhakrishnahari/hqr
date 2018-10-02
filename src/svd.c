@@ -623,8 +623,6 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
     qrtree->args = NULL;
 
     arg = (hqr_args_t*) malloc( sizeof(hqr_args_t) );
-    arg->domino = 0;
-    arg->tsrr   = 0;
 
     arg->llvl = (hqr_subpiv_t*) malloc( sizeof(hqr_subpiv_t) );
     arg->hlvl = NULL;
