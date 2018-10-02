@@ -223,7 +223,7 @@ void libhqr_walk_stepk( const libhqr_tree_t *qrtree, int k, int *tiles );
  * @name Drawing functions
  * @{
  */
-void libhqr_print_dag( const libhqr_tree_t *qrtree,
+void libhqr_print_dot( const libhqr_tree_t *qrtree,
                        const char          *filename );
 void libhqr_print_svg( const libhqr_tree_t *qrtree,
                        const char          *filename );

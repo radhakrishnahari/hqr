@@ -56,7 +56,7 @@ print_usage(void)
             );
 }
 
-#define GETOPT_STRING "M:N:P:Q:c:a:p:d::rl:L:xXv::h"
+#define GETOPT_STRING "M:N:P:Q:c:a:p:drl:L:xXv::h"
 #if defined(LIBHQR_HAVE_GETOPT_LONG)
 static struct option long_options[] =
 {
@@ -64,34 +64,22 @@ static struct option long_options[] =
     {"M",           required_argument,  0, 'M'},
     {"N",           required_argument,  0, 'N'},
     {"grid-rows",   required_argument,  0, 'P'},
-    {"P",           required_argument,  0, 'P'},
     {"grid-cols",   required_argument,  0, 'Q'},
-    {"Q",           required_argument,  0, 'Q'},
-    {"c",           required_argument,  0, 'c'},
     {"cores",       required_argument,  0, 'c'},
 
     /* HQR options */
-    {"a",           required_argument,  0, 'a'},
     {"qr_a",        required_argument,  0, 'a'},
-    {"p",           required_argument,  0, 'p'},
     {"qr_p",        required_argument,  0, 'p'},
-    {"d",           optional_argument,  0, 'd'},
-    {"domino",      optional_argument,  0, 'd'},
-    {"r",           no_argument,        0, 'r'},
+    {"domino",      no_argument,        0, 'd'},
     {"tsrr",        no_argument,        0, 'r'},
-    {"l",           required_argument,  0, 'l'},
     {"treel",       required_argument,  0, 'l'},
-    {"L",           required_argument,  0, 'L'},
     {"treeh",       required_argument,  0, 'L'},
 
     /* Auxiliary options */
     {"check",       no_argument,        0, 'x'},
-    {"x",           no_argument,        0, 'x'},
     {"X",           no_argument,        0, 'X'},
     {"verbose",     optional_argument,  0, 'v'},
-    {"v",           optional_argument,  0, 'v'},
     {"help",        no_argument,        0, 'h'},
-    {"h",           no_argument,        0, 'h'},
     {0, 0, 0, 0}
 };
 #endif  /* defined(LIBHQR_HAVE_GETOPT_LONG) */
@@ -176,7 +164,7 @@ parse_arguments(int *_argc, char ***_argv, int *iparam)
             iparam[IPARAM_QR_HLVL_SZE] = atoi(optarg);
             break;
         case 'd':
-            iparam[IPARAM_QR_DOMINO] = atoi(optarg) ? 1 : 0;
+            iparam[IPARAM_QR_DOMINO] = 1;
             break;
         case 'r':
             iparam[IPARAM_QR_TSRR] = 1;
