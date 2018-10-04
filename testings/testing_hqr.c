@@ -95,11 +95,12 @@ main(int argc, char ** argv)
                                 continue;
                             }
 
-                            libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
-                                             llvl, hlvl, qr_a, qr_p, domino, tsrr );
-
-                            rc = libhqr_check( &qrtree );
-                            libhqr_finalize( &qrtree );
+                            rc = libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
+                                                  llvl, hlvl, qr_a, qr_p, domino, tsrr );
+                            if ( rc == 0 ) {
+                                rc = libhqr_check( &qrtree );
+                                libhqr_finalize( &qrtree );
+                            }
 
                             if (rc != 0) {
                                 fprintf(stderr, "%s -M %d -N %d --treel=%d --qr_a=%d %s      FAILED(%d)\n",
@@ -161,11 +162,13 @@ main(int argc, char ** argv)
                                             continue;
                                         }
 
-                                        libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
+                                        rc = libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
                                                          llvl, hlvl, qr_a, qr_p, domino, tsrr );
 
-                                        rc = libhqr_check( &qrtree );
-                                        libhqr_finalize( &qrtree );
+                                        if ( rc == 0 ) {
+                                            rc = libhqr_check( &qrtree );
+                                            libhqr_finalize( &qrtree );
+                                        }
 
                                         if (rc != 0) {
                                             fprintf(stderr, "%s -M %d -N %d --treel=%d --treeh=%d --qr_a=%d --qr_p=%d -d=%d %s      FAILED(%d)\n",
@@ -193,11 +196,13 @@ main(int argc, char ** argv)
         matrix.mt    = MT;
         matrix.nt    = NT;
 
-        libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
-                         llvl, hlvl, qr_a, qr_p, domino, tsrr );
+        rc = libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
+                              llvl, hlvl, qr_a, qr_p, domino, tsrr );
 
-        rc = libhqr_check( &qrtree );
-        libhqr_finalize( &qrtree );
+        if ( rc == 0 ) {
+            rc = libhqr_check( &qrtree );
+            libhqr_finalize( &qrtree );
+        }
 
         if (rc != 0) {
             fprintf(stderr, "%s -M %d -N %d --treel=%d --treeh=%d --qr_a=%d --qr_p=%d -d=%d %s      FAILED(%d)\n",

@@ -100,11 +100,13 @@ main(int argc, char ** argv)
                                 NT = all_nt[n];
                                 matrix.nt = NT;
 
-                                libhqr_init_svd( &qrtree, LIBHQR_QR, &matrix,
-                                                 hlvl, qr_p, cores, qr_a );
+                                rc = libhqr_init_svd( &qrtree, LIBHQR_QR, &matrix,
+                                                      hlvl, qr_p, cores, qr_a );
 
-                                rc = libhqr_check( &qrtree );
-                                libhqr_finalize( &qrtree );
+                                if ( rc == 0 ) {
+                                    rc = libhqr_check( &qrtree );
+                                    libhqr_finalize( &qrtree );
+                                }
 
                                 if (rc != 0) {
                                     fprintf(stderr, "%s -M %d -N %d --treeh=%d --qr_a=%d --qr_p=%d -c %d      FAILED(%d)\n",
@@ -130,12 +132,13 @@ main(int argc, char ** argv)
         matrix.mt    = MT;
         matrix.nt    = NT;
 
-        libhqr_init_svd( &qrtree, LIBHQR_QR, &matrix,
-                         hlvl, qr_p, cores, qr_a );
+        rc = libhqr_init_svd( &qrtree, LIBHQR_QR, &matrix,
+                              hlvl, qr_p, cores, qr_a );
 
-        rc = libhqr_check( &qrtree );
-        libhqr_finalize( &qrtree );
-
+        if ( rc == 0 ) {
+            rc = libhqr_check( &qrtree );
+            libhqr_finalize( &qrtree );
+        }
         if (rc != 0) {
             fprintf(stderr, "%s -M %d -N %d --treeh=%d --qr_a=%d --qr_p=%d -c %d      FAILED(%d)\n",
                     argv[0], MT, NT, hlvl, qr_a, qr_p, cores, rc);

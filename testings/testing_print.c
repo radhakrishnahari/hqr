@@ -29,7 +29,7 @@ main(int argc, char ** argv)
     libhqr_matrix_t matrix;
 
     int iparam[IPARAM_SIZEOF];
-    int k, minMN;
+    int k, minMN, rc;
 
     /* Get options */
     parse_arguments( &argc, &argv, iparam );
@@ -41,8 +41,11 @@ main(int argc, char ** argv)
     matrix.nt = NT;
 
     minMN = ( NT < MT ) ? NT : MT;
-    libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
-                     llvl, hlvl, qr_a, qr_p, domino, tsrr );
+    rc = libhqr_init_hqr( &qrtree, LIBHQR_QR, &matrix,
+                          llvl, hlvl, qr_a, qr_p, domino, tsrr );
+    if ( rc != 0 ) {
+        return EXIT_FAILURE;
+    }
 
     libhqr_print_type( &qrtree );
     libhqr_print_pivot( &qrtree );

@@ -345,7 +345,7 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
 
     free(elts);
     free(lists);
-    return 1;
+    return 0;
 }
 
 

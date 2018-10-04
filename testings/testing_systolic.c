@@ -74,9 +74,11 @@ main(int argc, char ** argv)
                         NT = all_nt[n];
                         matrix.nt = NT;
 
-                        libhqr_init_sys( &qrtree, LIBHQR_QR, &matrix, P, Q );
-                        rc = libhqr_check( &qrtree );
-                        libhqr_finalize( &qrtree );
+                        rc = libhqr_init_sys( &qrtree, LIBHQR_QR, &matrix, P, Q );
+                        if ( rc == 0 ) {
+                            rc = libhqr_check( &qrtree );
+                            libhqr_finalize( &qrtree );
+                        }
 
                         if (rc != 0) {
                             fprintf(stderr, "%s -M %d -N %d --qr_p=%d --qr_a=%d      FAILED(%d)\n",
@@ -100,11 +102,13 @@ main(int argc, char ** argv)
         matrix.mt    = MT;
         matrix.nt    = NT;
 
-        libhqr_init_sys( &qrtree, LIBHQR_QR, &matrix,
-                         qr_p, qr_a );
+        rc = libhqr_init_sys( &qrtree, LIBHQR_QR, &matrix,
+                              qr_p, qr_a );
 
-        rc = libhqr_check( &qrtree );
-        libhqr_finalize( &qrtree );
+        if ( rc == 0 ) {
+            rc = libhqr_check( &qrtree );
+            libhqr_finalize( &qrtree );
+        }
 
         if (rc != 0) {
             fprintf(stderr, "%s -M %d -N %d --qr_p=%d --qr_a=%d      FAILED(%d)\n",
