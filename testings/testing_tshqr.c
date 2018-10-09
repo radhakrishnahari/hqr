@@ -37,63 +37,70 @@ main(int argc, char ** argv)
 
     /* Test many combinations */
     if ( check ) {
+        libhqr_tree_e all_hlvl[] = { LIBHQR_FLAT_TREE, LIBHQR_GREEDY_TREE };
         int all_qr_p[] = { 1, 3, 5, 7, 8 };
         int all_qr_a[] = { 1, 2, 4, 7 };
         int all_mt[]   = { 1, 3, 4, 10, 17, 25, 128 };
         int all_nt[]   = { 1, 2, 5, 13, 26, 58 };
 
+        int nb_hlvl = sizeof( all_hlvl ) / sizeof( libhqr_tree_e );
         int nb_qr_p = sizeof( all_qr_p ) / sizeof( int );
         int nb_qr_a = sizeof( all_qr_a ) / sizeof( int );
         int nb_mt   = sizeof( all_mt   ) / sizeof( int );
         int nb_nt   = sizeof( all_nt   ) / sizeof( int );
 
-        int p, a, m, n;
+        int h, p, a, m, n;
         int done, todo;
         done = 0;
 
         /* HQR */
-        todo = nb_mt * nb_nt * nb_qr_a * nb_qr_p;
+        todo = nb_mt * nb_nt * nb_qr_a * nb_qr_p * nb_hlvl;
 
-        /* qr_p */
-        for( p=0; p<nb_qr_p; p++) {
-            qr_p = all_qr_p[p];
+        /* hlvl */
+        for( h=0; h<nb_hlvl; h++) {
+            hlvl = all_hlvl[h];
 
-            P = qr_p;
-            matrix.nodes = P;
-            matrix.p     = P;
+            /* qr_p */
+            for( p=0; p<nb_qr_p; p++) {
+                qr_p = all_qr_p[p];
 
-            /* qr_a */
-            for( a=0; a<nb_qr_a; a++) {
-                qr_a = all_qr_a[a];
+                P = qr_p;
+                matrix.nodes = P;
+                matrix.p     = P;
 
-                /* MT */
-                for( m=0; m<nb_mt; m++) {
-                    MT = all_mt[m];
-                    matrix.mt = MT;
+                /* qr_a */
+                for( a=0; a<nb_qr_a; a++) {
+                    qr_a = all_qr_a[a];
 
-                    for( n=0; n<nb_nt; n++) {
-                        NT = all_nt[n];
-                        matrix.nt = NT;
+                    /* MT */
+                    for( m=0; m<nb_mt; m++) {
+                        MT = all_mt[m];
+                        matrix.mt = MT;
 
-                        rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
-                                                qr_a, qr_p );
+                        for( n=0; n<nb_nt; n++) {
+                            NT = all_nt[n];
+                            matrix.nt = NT;
 
-                        if ( rc == 0 ) {
-                            rc = libhqr_check( &qrtree );
-                            libhqr_finalize( &qrtree );
-                        }
+                            rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
+                                                    hlvl, qr_a, qr_p );
 
-                        if (rc != 0) {
-                            fprintf(stderr, "%s -M %d -N %d --qr_a=%d --qr_p=%d      FAILED(%d)\n",
-                                    argv[0], MT, NT, qr_a, qr_p, rc);
-                            ret++;
-                            if (check == 1) {
-                                return 0;
+                            if ( rc == 0 ) {
+                                rc = libhqr_check( &qrtree );
+                                libhqr_finalize( &qrtree );
                             }
-                        }
 
-                        done++;
-                        printf("\r%6d / %6d", done, todo);
+                            if (rc != 0) {
+                                fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d      FAILED(%d)\n",
+                                        argv[0], MT, NT, hlvl, qr_a, qr_p, rc);
+                                ret++;
+                                if (check == 1) {
+                                    return 0;
+                                }
+                            }
+
+                            done++;
+                            printf("\r%6d / %6d", done, todo);
+                        }
                     }
                 }
             }
@@ -106,7 +113,7 @@ main(int argc, char ** argv)
         matrix.nt    = NT;
 
         rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
-                                qr_a, qr_p );
+                                hlvl, qr_a, qr_p );
 
         if ( rc == 0 ) {
             rc = libhqr_check( &qrtree );
@@ -114,13 +121,13 @@ main(int argc, char ** argv)
         }
 
         if (rc != 0) {
-            fprintf(stderr, "%s -M %d -N %d --qr_a=%d --qr_p=%d      FAILED(%d)\n",
-                    argv[0], MT, NT, qr_a, qr_p, rc);
+            fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d      FAILED(%d)\n",
+                    argv[0], MT, NT, hlvl, qr_a, qr_p, rc);
             ret++;
         }
         else {
-            fprintf(stderr, "%s -M %d -N %d --qr_a=%d --qr_p=%d      SUCCESS\n",
-                    argv[0], MT, NT, qr_a, qr_p);
+            fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d      SUCCESS\n",
+                    argv[0], MT, NT, hlvl, qr_a, qr_p);
         }
     }
 

@@ -35,7 +35,7 @@ main(int argc, char ** argv)
     matrix.mt    = MT;
     matrix.nt    = NT;
 
-    rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix, qr_a, qr_p );
+    rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix, LIBHQR_FLAT_TREE, qr_a, qr_p );
     if ( rc != 0 ) {
         return EXIT_FAILURE;
     }

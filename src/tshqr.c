@@ -59,7 +59,7 @@ tshqr_getm( const libhqr_tree_t *qrtree, int k, int i )
 int
 libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                       libhqr_facto_e trans, libhqr_matrix_t *A,
-                      int a, int p )
+                      libhqr_tree_e hlvl, int a, int p )
 {
     libhqr_tile_args_t *args;
     libhqr_tile_info_t *tileinfo;
@@ -238,9 +238,6 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                 continue;
             }
 
-            /* Upgrade elt1 */
-            tileinfo[elt1->id].type = LIBHQR_KILLED_BY_DISTTREE;
-
             while( elt2 != NULL )
             {
                 int date = libhqr_imax( elt1->date, elt2->date ) + 1;
@@ -265,8 +262,15 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                 /* Push back elt2 to level3 for next round */
                 l = ( elt2->id / p ) / a;
                 libhqr_list_push( lists3 + i * low_mt + l, elt2 );
+
+                /* Push back elt1 */
+                libhqr_list_push( lists1 + i, elt1 );
+                elt1 = libhqr_list_pop( lists1 + i );
                 elt2 = libhqr_list_pop( lists1 + i );
             }
+
+            /* Upgrade last element */
+            tileinfo[elt1->id].type = LIBHQR_KILLED_BY_DISTTREE;
             libhqr_list_push( lists0, elt1 );
         }
 
@@ -304,6 +308,11 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                 i = elt2->id % p;
                 l = ( elt2->id / p ) / a;
                 libhqr_list_push( lists3 + i * low_mt + l, elt2 );
+
+                if ( hlvl != LIBHQR_FLAT_TREE ) {
+                    libhqr_list_push( lists0, elt1 );
+                    elt1 = libhqr_list_pop( lists0 );
+                }
                 elt2 = libhqr_list_pop( lists0 );
             }
 
@@ -352,8 +361,8 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
 int
 libhqr_init_tshqr( libhqr_tree_t *qrtree,
                    libhqr_facto_e trans, libhqr_matrix_t *A,
-                   int a, int p )
+                   libhqr_tree_e hlvl, int a, int p )
 {
-    return libhqr_initmtx_tshqr( qrtree, trans, A, a, p );
+    return libhqr_initmtx_tshqr( qrtree, trans, A, hlvl, a, p );
 }
 
