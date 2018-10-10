@@ -205,8 +205,8 @@ int  libhqr_init_hqr( libhqr_tree_t *qrtree,
                       int type_llvl, int type_hlvl,
                       int a, int p, int domino, int tsrr );
 
-int  libhqr_init_tshqr( libhqr_tree_t *qrtree,
-                        libhqr_facto_e trans, libhqr_matrix_t *A,
+int  libhqr_init_tphqr( libhqr_tree_t *qrtree,
+                        libhqr_facto_e trans, int kt, int lt, libhqr_matrix_t *A,
                         libhqr_tree_e hlvl, int a, int p );
 
 void libhqr_finalize( libhqr_tree_t *qrtree );

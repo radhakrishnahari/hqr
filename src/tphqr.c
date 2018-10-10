@@ -1,6 +1,6 @@
 /**
  *
- * @file tshqr.c
+ * @file tphqr.c
  *
  * @copyright 2018-2018 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
  *                      Univ. Bordeaux. All rights reserved.
@@ -38,7 +38,7 @@ void print_alllist( int nblist, libhqr_list_t *lists )
 }
 
 static int
-tshqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
+tphqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
 {
     libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
     int *nbgeqrf = args->nbgeqrf;
@@ -46,7 +46,7 @@ tshqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
 }
 
 static int
-tshqr_getm( const libhqr_tree_t *qrtree, int k, int i )
+tphqr_getm( const libhqr_tree_t *qrtree, int k, int i )
 {
     libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
     int *killers  = args->killers;
@@ -57,8 +57,8 @@ tshqr_getm( const libhqr_tree_t *qrtree, int k, int i )
 }
 
 int
-libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
-                      libhqr_facto_e trans, libhqr_matrix_t *A,
+libhqr_initmtx_tphqr( libhqr_tree_t *qrtree,
+                      libhqr_facto_e trans, int kt, int lt, libhqr_matrix_t *A,
                       libhqr_tree_e hlvl, int a, int p )
 {
     libhqr_tile_args_t *args;
@@ -104,10 +104,10 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
     libhqr_rdmtx_initfct( qrtree );
     qrtree->init  = LIBHQR_QRTREE_MTX;
     qrtree->facto = trans;
-    qrtree->getnbgeqrf = tshqr_getnbgeqrf;
-    qrtree->getm       = tshqr_getm;
+    qrtree->getnbgeqrf = tphqr_getnbgeqrf;
+    qrtree->getm       = tphqr_getm;
     qrtree->mt = (trans == LIBHQR_TSQR) ? A->mt : A->nt;
-    qrtree->nt = (trans == LIBHQR_TSQR) ? A->nt : A->mt;
+    qrtree->nt = kt;
 
     a = libhqr_imin( a, qrtree->mt );
 
@@ -145,7 +145,7 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
     lists1 = lists2 + low_mt * p;
     lists0 = lists1 + p;
 
-    for (k=0; k<qrtree->mt; k++) {
+    for (k=0; k<qrtree->mt-lt; k++) {
         elts[k].next = NULL;
         elts[k].id   = k;
         elts[k].date = 0;
@@ -179,6 +179,7 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
                 if ( elt1 == NULL ) {
                     continue;
                 }
+
                 assert( (elt1 != NULL) && (elt1->next == NULL) );
 
                 tileinfo[elt1->id].type          = LIBHQR_KILLED_BY_LOCALTREE;
@@ -327,6 +328,30 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
         assert( killer_index <= qrtree->mt );
         /* assert( killer_index <= (low_mt*p) ); */
         args->nbgeqrf[k] = killer_index;
+
+        /* Add the new element when performing a TT kernel */
+        if ( lt > 0 ) {
+            int last = qrtree->mt-lt;
+            elts[last].next = NULL;
+            elts[last].id   = last;
+            elts[last].date = 0;
+
+            lp = last % p;
+            la = ( last / p ) / a;
+            assert( lp * low_mt + la < low_mt * p );
+            libhqr_list_push( lists3 + lp * low_mt + la, elts + last );
+
+            for( i=last; i<qrtree->mt; i++ ) {
+                tileinfo[i].type          = -1;
+                tileinfo[i].index         = -1;
+                tileinfo[i].currpiv       = -1;
+                tileinfo[i].nextpiv       = -1;
+                tileinfo[i].prevpiv       = -1;
+                tileinfo[i].first_nextpiv = -1;
+                tileinfo[i].first_prevpiv = -1;
+            }
+            lt--;
+        }
     }
 
     if (0)
@@ -359,10 +384,10 @@ libhqr_initmtx_tshqr( libhqr_tree_t *qrtree,
 
 
 int
-libhqr_init_tshqr( libhqr_tree_t *qrtree,
-                   libhqr_facto_e trans, libhqr_matrix_t *A,
+libhqr_init_tphqr( libhqr_tree_t *qrtree,
+                   libhqr_facto_e trans, int kt, int lt, libhqr_matrix_t *A,
                    libhqr_tree_e hlvl, int a, int p )
 {
-    return libhqr_initmtx_tshqr( qrtree, trans, A, hlvl, a, p );
+    return libhqr_initmtx_tphqr( qrtree, trans, kt, lt, A, hlvl, a, p );
 }
 

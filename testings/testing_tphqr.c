@@ -1,6 +1,6 @@
 /**
  *
- * @file testing_tshqr.c
+ * @file testing_tphqr.c
  *
  * Testing file for all combinations of hierarchical QR trees.
  *
@@ -22,6 +22,10 @@
 #include "libhqr.h"
 #include "common.h"
 
+static inline int libhqr_imin(int a, int b){
+    return (a > b) ? b : a;
+}
+
 int
 main(int argc, char ** argv)
 {
@@ -29,7 +33,7 @@ main(int argc, char ** argv)
     libhqr_matrix_t matrix;
 
     int iparam[IPARAM_SIZEOF];
-    int rc, ret = 0;
+    int lt, rc, ret = 0;
 
     /* Get options */
     parse_arguments( &argc, &argv, iparam );
@@ -54,7 +58,7 @@ main(int argc, char ** argv)
         done = 0;
 
         /* HQR */
-        todo = nb_mt * nb_nt * nb_qr_a * nb_qr_p * nb_hlvl;
+        todo = nb_mt * nb_nt * nb_qr_a * nb_qr_p * nb_hlvl * 2;
 
         /* hlvl */
         for( h=0; h<nb_hlvl; h++) {
@@ -81,25 +85,34 @@ main(int argc, char ** argv)
                             NT = all_nt[n];
                             matrix.nt = NT;
 
-                            rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
-                                                    hlvl, qr_a, qr_p );
+                            for( tsrr=0; tsrr<2; tsrr++) {
+                                lt = ( tsrr == 0 ) ? 0 : libhqr_imin(MT, NT) - 1;
 
-                            if ( rc == 0 ) {
-                                rc = libhqr_check( &qrtree );
-                                libhqr_finalize( &qrtree );
-                            }
-
-                            if (rc != 0) {
-                                fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d      FAILED(%d)\n",
-                                        argv[0], MT, NT, hlvl, qr_a, qr_p, rc);
-                                ret++;
-                                if (check == 1) {
-                                    return 0;
+                                if ( lt > 0 ) {
+                                    done++;
+                                    continue;
                                 }
-                            }
 
-                            done++;
-                            printf("\r%6d / %6d", done, todo);
+                                rc = libhqr_init_tphqr( &qrtree, LIBHQR_TSQR, NT, lt,
+                                                        &matrix, hlvl, qr_a, qr_p );
+
+                                if ( rc == 0 ) {
+                                    rc = libhqr_check( &qrtree );
+                                    libhqr_finalize( &qrtree );
+                                }
+
+                                if (rc != 0) {
+                                    fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d %6s     FAILED(%d)\n",
+                                            argv[0], MT, NT, hlvl, qr_a, qr_p, (tsrr == 0) ? "" : "--tsrr", rc);
+                                    ret++;
+                                    if (check == 1) {
+                                        return 0;
+                                    }
+                                }
+
+                                done++;
+                                printf("\r%6d / %6d", done, todo);
+                            }
                         }
                     }
                 }
@@ -111,23 +124,26 @@ main(int argc, char ** argv)
         matrix.p     = P;
         matrix.mt    = MT;
         matrix.nt    = NT;
+        lt = ( tsrr == 0 ) ? 0 : libhqr_imin(MT, NT) - 1;
 
-        rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, &matrix,
-                                hlvl, qr_a, qr_p );
+        rc = libhqr_init_tphqr( &qrtree, LIBHQR_TSQR, NT, lt,
+                                &matrix, hlvl, qr_a, qr_p );
 
         if ( rc == 0 ) {
-            rc = libhqr_check( &qrtree );
+            if ( lt == 0 ) {
+                rc = libhqr_check( &qrtree );
+            }
             libhqr_finalize( &qrtree );
         }
 
         if (rc != 0) {
-            fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d      FAILED(%d)\n",
-                    argv[0], MT, NT, hlvl, qr_a, qr_p, rc);
+            fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d %6s     FAILED(%d)\n",
+                    argv[0], MT, NT, hlvl, qr_a, qr_p, (tsrr == 0) ? "" : "--tsrr", rc);
             ret++;
         }
         else {
-            fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d      SUCCESS\n",
-                    argv[0], MT, NT, hlvl, qr_a, qr_p);
+            fprintf(stderr, "%s -M %d -N %d --hlvl=%d --qr_a=%d --qr_p=%d %6s     SUCCESS\n",
+                    argv[0], MT, NT, hlvl, qr_a, qr_p, (tsrr == 0) ? "" : "--tsrr");
         }
     }
 

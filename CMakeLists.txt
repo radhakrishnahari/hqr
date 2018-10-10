@@ -94,7 +94,7 @@ set(srcs
   src/systolic.c
   src/svd.c
   src/hqr.c
-  src/tshqr.c
+  src/tphqr.c
   src/mtxtree.c
   # Others
   src/check.c

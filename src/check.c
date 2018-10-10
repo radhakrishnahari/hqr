@@ -64,7 +64,7 @@ libhqr_check_nbgeqrf( const libhqr_tree_t *qrtree )
             printf(" ----------------------------------------------------\n"
                    "  - a = %d, p = %d, M = %d, N = %d\n"
                    "     Check number of geqrt:\n"
-                   "       For k=%d => return %d instead of %d",
+                   "       For k=%d => return %d instead of %d\n",
                    qrtree->a, qrtree->p, qrtree->mt, qrtree->nt, k, qrtree->getnbgeqrf( qrtree, k ), nb );
         }
     }
@@ -116,7 +116,7 @@ libhqr_check_geti_getm( const libhqr_tree_t *qrtree )
                 printf(" ----------------------------------------------------\n"
                        "  - a = %d, p = %d, M = %d, N = %d\n"
                        "     Check indices of geqrt:\n"
-                       "        getm( k=%d, i=%d ) => m = %d",
+                       "        getm( k=%d, i=%d ) => m = %d\n",
                        qrtree->a, qrtree->p, qrtree->mt, qrtree->nt, k, i, m);
             }
             prevm = m;
