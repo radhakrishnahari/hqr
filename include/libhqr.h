@@ -216,7 +216,7 @@ void libhqr_finalize( libhqr_tree_t *qrtree );
  * @name Function to walk the tree in correct order for STF programing model
  * @{
  */
-void libhqr_walk_stepk( const libhqr_tree_t *qrtree, int k, int *tiles );
+int libhqr_walk_stepk( const libhqr_tree_t *qrtree, int k, int *tiles );
 
 /**
  * @}
