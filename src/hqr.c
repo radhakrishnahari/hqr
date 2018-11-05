@@ -925,7 +925,7 @@ libhqr_init_hqr( libhqr_tree_t *qrtree,
  * @return The index of the main pivot atstep k.
  *
  */
-static inline int
+int
 libhqr_getfirst_pivot( const libhqr_tree_t *qrtree, int k )
 {
     libhqr_tile_args_t *args = (libhqr_tile_args_t*)(qrtree->args);
