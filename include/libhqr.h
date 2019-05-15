@@ -193,20 +193,20 @@ struct libhqr_tree_s {
  * @{
  */
 int  libhqr_init_sys( libhqr_tree_t *qrtree,
-                      libhqr_facto_e trans, libhqr_matrix_t *A,
+                      libhqr_facto_e trans, const libhqr_matrix_t *A,
                       int p, int q );
 
 int  libhqr_init_svd( libhqr_tree_t *qrtree,
-                      libhqr_facto_e trans, libhqr_matrix_t *A,
+                      libhqr_facto_e trans, const libhqr_matrix_t *A,
                       int type_hlvl, int p, int nbcores_per_node, int ratio );
 
 int  libhqr_init_hqr( libhqr_tree_t *qrtree,
-                      libhqr_facto_e trans, libhqr_matrix_t *A,
+                      libhqr_facto_e trans, const libhqr_matrix_t *A,
                       int type_llvl, int type_hlvl,
                       int a, int p, int domino, int tsrr );
 
 int  libhqr_init_tphqr( libhqr_tree_t *qrtree,
-                        libhqr_facto_e trans, int kt, int lt, libhqr_matrix_t *A,
+                        libhqr_facto_e trans, int kt, int lt, const libhqr_matrix_t *A,
                         libhqr_tree_e hlvl, int a, int p );
 
 void libhqr_finalize( libhqr_tree_t *qrtree );

@@ -58,7 +58,7 @@ tphqr_getm( const libhqr_tree_t *qrtree, int k, int i )
 
 int
 libhqr_initmtx_tphqr( libhqr_tree_t *qrtree,
-                      libhqr_facto_e trans, int kt, int lt, libhqr_matrix_t *A,
+                      libhqr_facto_e trans, int kt, int lt, const libhqr_matrix_t *A,
                       libhqr_tree_e hlvl, int a, int p )
 {
     libhqr_tile_args_t *args;
@@ -167,7 +167,7 @@ libhqr_initmtx_tphqr( libhqr_tree_t *qrtree,
             lists2[i] = lists3[i];
             lists3[i] = NULL;
         }
-
+        
         /* Handle TS tiles */
         l = 0;
         for (i=0; i<p; i++) {
@@ -385,7 +385,7 @@ libhqr_initmtx_tphqr( libhqr_tree_t *qrtree,
 
 int
 libhqr_init_tphqr( libhqr_tree_t *qrtree,
-                   libhqr_facto_e trans, int kt, int lt, libhqr_matrix_t *A,
+                   libhqr_facto_e trans, int kt, int lt, const libhqr_matrix_t *A,
                    libhqr_tree_e hlvl, int a, int p )
 {
     return libhqr_initmtx_tphqr( qrtree, trans, kt, lt, A, hlvl, a, p );

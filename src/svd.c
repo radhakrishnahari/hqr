@@ -581,7 +581,7 @@ svd_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
  ******************************************************************************/
 int
 libhqr_initfct_svd( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    libhqr_facto_e trans, const libhqr_matrix_t *A,
                     int type_hlvl, int p, int nbthread_per_node, int ratio )
 {
     int low_mt, minMN, a = -1;
@@ -675,7 +675,7 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
 
 int
 libhqr_initmtx_svd( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    libhqr_facto_e trans, const libhqr_matrix_t *A,
                     int type_hlvl, int p, int nbthread_per_node, int ratio )
 {
     libhqr_tree_t qrtreefct;
@@ -699,7 +699,7 @@ libhqr_initmtx_svd( libhqr_tree_t *qrtree,
 
 int
 libhqr_init_svd( libhqr_tree_t *qrtree,
-                 libhqr_facto_e trans, libhqr_matrix_t *A,
+                 libhqr_facto_e trans, const libhqr_matrix_t *A,
                  int type_hlvl, int p, int nbthread_per_node, int ratio )
 {
     return libhqr_initfct_svd( qrtree, trans, A, type_hlvl, p, nbthread_per_node, ratio );

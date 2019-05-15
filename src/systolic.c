@@ -374,7 +374,7 @@ systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
  ******************************************************************************/
 int
 libhqr_initfct_sys( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    libhqr_facto_e trans, const libhqr_matrix_t *A,
                     int p, int q )
 {
     if (qrtree == NULL) {
@@ -423,7 +423,7 @@ libhqr_initfct_sys( libhqr_tree_t *qrtree,
 
 int
 libhqr_initmtx_sys( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    libhqr_facto_e trans, const libhqr_matrix_t *A,
                     int p, int q )
 {
     libhqr_tree_t qrtreefct;
@@ -444,7 +444,7 @@ libhqr_initmtx_sys( libhqr_tree_t *qrtree,
 
 int
 libhqr_init_sys( libhqr_tree_t *qrtree,
-                 libhqr_facto_e trans, libhqr_matrix_t *A,
+                 libhqr_facto_e trans, const libhqr_matrix_t *A,
                  int p, int q )
 {
     return libhqr_initmtx_sys( qrtree, trans, A, p, q );

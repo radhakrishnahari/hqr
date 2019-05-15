@@ -723,7 +723,7 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
  ******************************************************************************/
 int
 libhqr_initfct_hqr( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    libhqr_facto_e trans, const libhqr_matrix_t *A,
                     int type_llvl, int type_hlvl,
                     int a, int p, int domino, int tsrr )
 {
@@ -876,7 +876,7 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
 
 int
 libhqr_initmtx_hqr( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, libhqr_matrix_t *A,
+                    libhqr_facto_e trans, const libhqr_matrix_t *A,
                     int type_llvl, int type_hlvl,
                     int a, int p,
                     int domino, int tsrr )
@@ -901,7 +901,7 @@ libhqr_initmtx_hqr( libhqr_tree_t *qrtree,
 
 int
 libhqr_init_hqr( libhqr_tree_t *qrtree,
-                 libhqr_facto_e trans, libhqr_matrix_t *A,
+                 libhqr_facto_e trans, const libhqr_matrix_t *A,
                  int type_llvl, int type_hlvl,
                  int a, int p,
                  int domino, int tsrr )
