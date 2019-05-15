@@ -42,5 +42,12 @@ main(int argc, char ** argv)
     libhqr_print_svg( &qrtree, "tphqr.svg" );
     libhqr_finalize( &qrtree );
 
+    rc = libhqr_init_tshqr( &qrtree, LIBHQR_TSQR, NT, 0, &matrix );
+    if ( rc != 0 ) {
+        return EXIT_FAILURE;
+    }
+    libhqr_print_svg( &qrtree, "tshqr.svg" );
+    libhqr_finalize( &qrtree );
+
     return EXIT_SUCCESS;
 }
