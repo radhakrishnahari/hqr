@@ -95,6 +95,7 @@ set(srcs
   src/svd.c
   src/hqr.c
   src/tphqr.c
+  src/tshqr.c
   src/mtxtree.c
   # Others
   src/check.c
