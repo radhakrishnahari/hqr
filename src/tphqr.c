@@ -73,8 +73,8 @@ libhqr_initmtx_tphqr( libhqr_tree_t         *qrtree,
     libhqr_tile_args_t *args;
     libhqr_tile_info_t *tileinfo;
     int                *killers, *pivots;
-    int                 low_mt, i, j, k, l;
-    int                 lp, la, killer_index;
+    int                 low_mt, i, j, k;
+    int                 lp, la;
 
     if ( qrtree == NULL ) {
         fprintf( stderr, "libhqr_hqr_init, illegal value of qrtree" );
@@ -91,7 +91,7 @@ libhqr_initmtx_tphqr( libhqr_tree_t         *qrtree,
 
     /* Compute parameters */
     if ( a == -1 ) {
-        a = 4; /* TODO: add automatic computation */
+        a = 4;
     }
     else {
         a = libhqr_imax( a, 1 );
@@ -166,7 +166,7 @@ libhqr_initmtx_tphqr( libhqr_tree_t         *qrtree,
 
     /* Initialize the matrix */
     for ( k = 0; k < qrtree->nt; k++, killers += qrtree->mt, tileinfo += qrtree->mt ) {
-        killer_index = 0;
+        int l, killer_index = 0;
 
         /* Move remaining rows from level 3 to level 2 */
         for ( i = 0; i < ( low_mt * p ); i++ ) {

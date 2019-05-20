@@ -21,21 +21,21 @@ static int
 systolic_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
 {
     int pq = qrtree->p * qrtree->a;
-    return libhqr_imin( pq, qrtree->mt - k);
+    return libhqr_imin( pq, qrtree->mt - k );
 }
 
 static int
 systolic_getm( const libhqr_tree_t *qrtree, int k, int i )
 {
     (void)qrtree;
-    return k+i;
+    return k + i;
 }
 
 static int
 systolic_geti( const libhqr_tree_t *qrtree, int k, int m )
 {
     (void)qrtree;
-    return m-k;
+    return m - k;
 }
 
 /*
@@ -48,18 +48,19 @@ systolic_geti( const libhqr_tree_t *qrtree, int k, int m )
  *      3 - if m is reduced thanks to the 1st coordinate flat tree
  */
 static int
-systolic_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
-    int p = qrtree->p;
-    int q = qrtree->a;
+systolic_gettype( const libhqr_tree_t *qrtree, int k, int m )
+{
+    int p  = qrtree->p;
+    int q  = qrtree->a;
     int pq = p * q;
 
     /* Local eliminations with a TS kernel */
     if ( m >= k + pq ) {
-	return 0;
+        return 0;
     }
     /* Element to be reduce with a single pivot */
-    else if ( m >= k+p ) {
-	return 1;
+    else if ( m >= k + p ) {
+        return 1;
     }
     /* Element to be reduced with sq_p pivot */
     else {
@@ -67,32 +68,30 @@ systolic_gettype( const libhqr_tree_t *qrtree, int k, int m ) {
     }
 }
 
-
 /****************************************************
  *
  *   Generic functions currpiv,prevpiv,nextpiv
  *
  ***************************************************/
 static int
-systolic_currpiv(const libhqr_tree_t *qrtree, int k, int m)
+systolic_currpiv( const libhqr_tree_t *qrtree, int k, int m )
 {
-    int p = qrtree->p;
-    int q = qrtree->a;
+    int p  = qrtree->p;
+    int q  = qrtree->a;
     int pq = p * q;
 
-    switch( systolic_gettype( qrtree, k, m ) )
-    {
-    case 0:
-	return (m - k) % pq + k;
-	break;
-    case 1:
-	return (m - k) % p + k;
-	break;
-    case 3:
-	return k;
-	break;
-    default:
-	return qrtree->mt;
+    switch ( systolic_gettype( qrtree, k, m ) ) {
+        case 0:
+            return ( m - k ) % pq + k;
+            break;
+        case 1:
+            return ( m - k ) % p + k;
+            break;
+        case 3:
+            return k;
+            break;
+        default:
+            return qrtree->mt;
     }
 }
 
@@ -116,11 +115,11 @@ systolic_currpiv(const libhqr_tree_t *qrtree, int k, int m)
  *   -  m, the following row killed by p if it exists, A->mt otherwise
  */
 static int
-systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
+systolic_nextpiv( const libhqr_tree_t *qrtree, int k, int pivot, int start )
 {
     int ls, lp, nextp;
-    int q = qrtree->a;
-    int p = qrtree->p;
+    int q  = qrtree->a;
+    int p  = qrtree->p;
     int pq = p * q;
     int mt = qrtree->mt;
 
@@ -128,78 +127,74 @@ systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     myassert( start == mt || pivot == systolic_currpiv( qrtree, k, start ) );
 
     /* TS level common to every case */
-    ls = (start < mt) ? systolic_gettype( qrtree, k, start ) : -1;
+    ls = ( start < mt ) ? systolic_gettype( qrtree, k, start ) : -1;
     lp = systolic_gettype( qrtree, k, pivot );
 
-    switch( ls )
-	{
-	case -1:
-	    if ( lp == LIBHQR_KILLED_BY_TS ) {
-		myassert( start == mt );
-		return mt;
-	    }
-            libhqr_attr_fallthrough;
-
-	case LIBHQR_KILLED_BY_TS:
-
-	    if ( start == mt ) {
-		nextp = pivot + pq;
-            }
-	    else {
-		nextp = start + pq;
-            }
-
-	    if ( nextp < mt ) {
-		return nextp;
-            }
-
-	    start = mt;
-            libhqr_attr_fallthrough;
-
-	case LIBHQR_KILLED_BY_LOCALTREE:
-
-	    if (lp < LIBHQR_KILLED_BY_DISTTREE) {
-		return mt;
-            }
-
-	    if ( start == mt ) {
-		nextp = pivot + p;
-            }
-	    else {
-		nextp = start + p;
-            }
-
-	    if ( (nextp >= k + p) &&
-		 (nextp < k + pq) &&
-		 (nextp < mt) )
-            {
-		return nextp;
-            }
-
-	    start = mt;
-            libhqr_attr_fallthrough;
-
-	case LIBHQR_KILLED_BY_DISTTREE:
-
-	    if (pivot > k) {
-		return mt;
-            }
-
-	    if ( start == mt ) {
-		nextp = pivot + 1;
-            }
-	    else {
-		nextp = start + 1;
-            }
-
-	    if ( nextp < k + p ) {
-		return nextp;
+    switch ( ls ) {
+        case -1:
+            if ( lp == LIBHQR_KILLED_BY_TS ) {
+                myassert( start == mt );
+                return mt;
             }
             libhqr_attr_fallthrough;
 
-	default:
-	    return mt;
-	}
+        case LIBHQR_KILLED_BY_TS:
+
+            if ( start == mt ) {
+                nextp = pivot + pq;
+            }
+            else {
+                nextp = start + pq;
+            }
+
+            if ( nextp < mt ) {
+                return nextp;
+            }
+
+            start = mt;
+            libhqr_attr_fallthrough;
+
+        case LIBHQR_KILLED_BY_LOCALTREE:
+
+            if ( lp < LIBHQR_KILLED_BY_DISTTREE ) {
+                return mt;
+            }
+
+            if ( start == mt ) {
+                nextp = pivot + p;
+            }
+            else {
+                nextp = start + p;
+            }
+
+            if ( ( nextp >= k + p ) && ( nextp < k + pq ) && ( nextp < mt ) ) {
+                return nextp;
+            }
+
+            start = mt;
+            libhqr_attr_fallthrough;
+
+        case LIBHQR_KILLED_BY_DISTTREE:
+
+            if ( pivot > k ) {
+                return mt;
+            }
+
+            if ( start == mt ) {
+                nextp = pivot + 1;
+            }
+            else {
+                nextp = start + 1;
+            }
+
+            if ( nextp < k + p ) {
+                return nextp;
+            }
+            libhqr_attr_fallthrough;
+
+        default:
+            return mt;
+    }
 }
 
 /**
@@ -221,99 +216,95 @@ systolic_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
  *   -  m, the previous row killed by p if it exists, A->mt otherwise
  */
 static int
-systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
+systolic_prevpiv( const libhqr_tree_t *qrtree, int k, int pivot, int start )
 {
     int ls, lp, nextp;
     int rpivot;
-    int q = qrtree->a;
-    int p = qrtree->p;
+    int q  = qrtree->a;
+    int p  = qrtree->p;
     int pq = p * q;
     int mt = qrtree->mt;
 
     rpivot = pivot % pq; /* Staring index in this distribution               */
 
-    myassert( (start >= pivot) && (pivot >= k) && (start < mt) );
-    myassert( (start == pivot) || (pivot == systolic_currpiv( qrtree, k, start )) );
+    myassert( ( start >= pivot ) && ( pivot >= k ) && ( start < mt ) );
+    myassert( ( start == pivot ) || ( pivot == systolic_currpiv( qrtree, k, start ) ) );
 
     /* TS level common to every case */
     ls = systolic_gettype( qrtree, k, start );
     lp = systolic_gettype( qrtree, k, pivot );
 
     if ( lp == LIBHQR_KILLED_BY_TS ) {
-      return mt;
+        return mt;
     }
 
     myassert( lp >= ls );
-    switch( ls )
-	{
-	case LIBHQR_KILLED_BY_DISTTREE:
+    switch ( ls ) {
+        case LIBHQR_KILLED_BY_DISTTREE:
 
-	    if ( pivot == k ) {
-		if ( start == pivot ) {
-		    nextp = start + p-1;
+            if ( pivot == k ) {
+                if ( start == pivot ) {
+                    nextp = start + p - 1;
 
-		    while( (pivot < nextp) && (nextp >= mt) ) {
-			nextp--;
+                    while ( ( pivot < nextp ) && ( nextp >= mt ) ) {
+                        nextp--;
                     }
-		} else {
-		    nextp = start - 1;
-		}
-
-		if ( (pivot < nextp) &&
-		     (nextp < k + p) )
-                {
-		    return nextp;
                 }
-	    }
-	    start = pivot;
+                else {
+                    nextp = start - 1;
+                }
+
+                if ( ( pivot < nextp ) && ( nextp < k + p ) ) {
+                    return nextp;
+                }
+            }
+            start = pivot;
             libhqr_attr_fallthrough;
 
-	case LIBHQR_KILLED_BY_LOCALTREE:
+        case LIBHQR_KILLED_BY_LOCALTREE:
 
-	    if ( lp > LIBHQR_KILLED_BY_LOCALTREE ) {
-		if ( start == pivot ) {
-		    nextp = start + (q-1) * p;
+            if ( lp > LIBHQR_KILLED_BY_LOCALTREE ) {
+                if ( start == pivot ) {
+                    nextp = start + ( q - 1 ) * p;
 
-		    while( (pivot < nextp) &&
-			   (nextp >= mt  ) )
-                    {
-			nextp -= p;
+                    while ( ( pivot < nextp ) && ( nextp >= mt ) ) {
+                        nextp -= p;
                     }
-		} else {
-		    nextp = start - p;
-		}
-
-		if ( (pivot < nextp ) &&
-		     (nextp < k + pq) )
-                {
-		    return nextp;
                 }
-	    }
-	    start = pivot;
+                else {
+                    nextp = start - p;
+                }
+
+                if ( ( pivot < nextp ) && ( nextp < k + pq ) ) {
+                    return nextp;
+                }
+            }
+            start = pivot;
             libhqr_attr_fallthrough;
 
-	case LIBHQR_KILLED_BY_TS:
-	    /* Search for predecessor in TS tree */
-	    if ( lp > LIBHQR_KILLED_BY_TS ) {
-		if ( start == pivot ) {
-		    nextp = mt - (mt - rpivot - 1)%pq - 1;
+        case LIBHQR_KILLED_BY_TS:
+            /* Search for predecessor in TS tree */
+            if ( lp > LIBHQR_KILLED_BY_TS ) {
+                if ( start == pivot ) {
+                    nextp = mt - ( mt - rpivot - 1 ) % pq - 1;
 
-		    while( pivot < nextp && nextp >= mt ) {
-			nextp -= pq;
+                    while ( pivot < nextp && nextp >= mt ) {
+                        nextp -= pq;
                     }
-		} else {
-		    nextp = start - pq;
-		}
-		assert(nextp < mt);
-		if ( pivot < nextp ) {
-		    return nextp;
                 }
-	    }
+                else {
+                    nextp = start - pq;
+                }
+                assert( nextp < mt );
+                if ( pivot < nextp ) {
+                    return nextp;
+                }
+            }
             libhqr_attr_fallthrough;
 
-	default:
-	    return mt;
-	}
+        default:
+            return mt;
+    }
 }
 
 /**
@@ -373,31 +364,32 @@ systolic_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
  *
  ******************************************************************************/
 int
-libhqr_initfct_sys( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, const libhqr_matrix_t *A,
-                    int p, int q )
+libhqr_initfct_sys( libhqr_tree_t         *qrtree,
+                    libhqr_facto_e         trans,
+                    const libhqr_matrix_t *A,
+                    int                    p,
+                    int                    q )
 {
-    if (qrtree == NULL) {
-	fprintf(stderr, "libhqr_initfct_sys: illegal value of qrtree");
-	return -1;
+    if ( qrtree == NULL ) {
+        fprintf( stderr, "libhqr_initfct_sys: illegal value of qrtree" );
+        return -1;
     }
 
-    if ((trans != LIBHQR_QR) &&
-	(trans != LIBHQR_LQ)) {
-	fprintf(stderr, "libhqr_initfct_sys: illegal value of trans");
-	return -2;
+    if ( ( trans != LIBHQR_QR ) && ( trans != LIBHQR_LQ ) ) {
+        fprintf( stderr, "libhqr_initfct_sys: illegal value of trans" );
+        return -2;
     }
-    if (A == NULL) {
-	fprintf(stderr, "libhqr_initfct_sys: illegal value of A");
-	return -3;
+    if ( A == NULL ) {
+        fprintf( stderr, "libhqr_initfct_sys: illegal value of A" );
+        return -3;
     }
     if ( p < 0 ) {
-	fprintf(stderr, "libhqr_initfct_sys: illegal value of p");
-	return -4;
+        fprintf( stderr, "libhqr_initfct_sys: illegal value of p" );
+        return -4;
     }
     if ( q < -1 ) {
-	fprintf(stderr, "libhqr_initfct_sys: illegal value of q");
-	return -5;
+        fprintf( stderr, "libhqr_initfct_sys: illegal value of q" );
+        return -5;
     }
 
     qrtree->getnbgeqrf = systolic_getnbgeqrf;
@@ -410,7 +402,7 @@ libhqr_initfct_sys( libhqr_tree_t *qrtree,
 
     qrtree->init  = LIBHQR_QRTREE_SYS;
     qrtree->facto = trans;
-    qrtree->mt    = (trans == LIBHQR_QR) ? A->mt : A->nt;
+    qrtree->mt    = ( trans == LIBHQR_QR ) ? A->mt : A->nt;
     qrtree->nt    = libhqr_imin( A->mt, A->nt );
 
     qrtree->a    = libhqr_imax( q, 1 );
@@ -420,14 +412,15 @@ libhqr_initfct_sys( libhqr_tree_t *qrtree,
     return 0;
 }
 
-
 int
-libhqr_initmtx_sys( libhqr_tree_t *qrtree,
-                    libhqr_facto_e trans, const libhqr_matrix_t *A,
-                    int p, int q )
+libhqr_initmtx_sys( libhqr_tree_t         *qrtree,
+                    libhqr_facto_e         trans,
+                    const libhqr_matrix_t *A,
+                    int                    p,
+                    int                    q )
 {
     libhqr_tree_t qrtreefct;
-    int rc;
+    int           rc;
 
     rc = libhqr_initfct_sys( &qrtreefct, trans, A, p, q );
     if ( rc != 0 ) {
@@ -443,9 +436,11 @@ libhqr_initmtx_sys( libhqr_tree_t *qrtree,
 }
 
 int
-libhqr_init_sys( libhqr_tree_t *qrtree,
-                 libhqr_facto_e trans, const libhqr_matrix_t *A,
-                 int p, int q )
+libhqr_init_sys( libhqr_tree_t         *qrtree,
+                 libhqr_facto_e         trans,
+                 const libhqr_matrix_t *A,
+                 int                    p,
+                 int                    q )
 {
     return libhqr_initmtx_sys( qrtree, trans, A, p, q );
 }

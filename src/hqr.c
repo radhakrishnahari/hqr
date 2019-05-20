@@ -314,14 +314,12 @@ hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
         switch( hqr_gettype( qrtree, k, m ) )
         {
         case 0:
-            tmp = lm / a;
-            /* tmpk = (k + p - 1 - m%p) / p / a;  */
+            tmp  = lm / a;
             tmpk = k / (p * a);
             return  ( tmp == tmpk ) ? k + (m-k)%p : tmp * a * p + rank ;
             break;
         case 1:
-            tmp = arg->llvl->currpiv(arg->llvl, k, m);
-            /* tmpk = (k + p - 1 - m%p) / p / a; */
+            tmp  = arg->llvl->currpiv(arg->llvl, k, m);
             tmpk = k / (p * a);
             return  ( tmp == tmpk ) ? k + (m-k)%p : tmp * a * p + rank ;
             break;
@@ -583,10 +581,6 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 
     case LIBHQR_KILLED_BY_TS:
         /* Search for predecessor in TS tree */
-        /* if ( ( start+p < gmt ) &&  */
-        /*      ( (((start+p) / p) % a) != 0 ) ) */
-        /*     return start + p; */
-
         if ( start == pivot ) {
             tmp = lpivot + a - 1 - lpivot%a;
             nextp = tmp * p + rpivot;
@@ -595,7 +589,7 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
                 nextp -= p;
             }
         } else {
-            nextp = start - p; /*(lstart - 1) * p + rpivot;*/
+            nextp = start - p;
         }
         assert(nextp < gmt);
         if ( pivot < nextp ) {
@@ -753,7 +747,7 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
 
     /* Compute parameters */
     if ( a == -1) {
-        a = 4; /* TODO: add automatic computation */
+        a = 4;
     }
     else {
         a = libhqr_imax( a, 1 );
@@ -983,10 +977,8 @@ libhqr_walk_stepk( const libhqr_tree_t *qrtree,
                 (qrtree->prevpiv(qrtree, k, p, p) != qrtree->mt) )
             {
                 libhqr_queue_tile_push(&tt,p);
-                /* printf("PUSH TT: %d\n", p); */
             }
             libhqr_queue_tile_push(&ts, p);
-            /* printf("PUSH TS: %d\n", p); */
             p = qrtree->prevpiv(qrtree, k, pivot, p);
             assert( p != -1 );
         }
@@ -998,12 +990,7 @@ libhqr_walk_stepk( const libhqr_tree_t *qrtree,
         while( (tsid != -1) &&
                (tsid != ttid) )
         {
-            /* printf( "TS=%d, TT=%d\n", tsid, ttid ); */
-
             tsid = libhqr_queue_tile_pop(&ts);
-            /* printf("POP TS: %d\n", tsid); */
-            /* printf("Call function on (%d, %d)\n",
-             qrtree->currpiv(qrtree, k, tsid), tsid ); */
             assert(m < (qrtree->mt-1));
             tiles[m] = tsid;
             m++;
@@ -1014,7 +1001,6 @@ libhqr_walk_stepk( const libhqr_tree_t *qrtree,
 
     tiles[m] = p;
 
-    //assert(m  == (qrtree->mt-1));
     assert(ts == NULL);
     assert(tt == NULL);
 

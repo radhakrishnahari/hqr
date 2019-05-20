@@ -137,7 +137,7 @@ rdmtx_nextpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
     libhqr_tile_info_t *tileinfo = args->tileinfo;
     int gmt = qrtree->mt;
-    //    myassert( (m > p) && (p >= k) );
+
     myassert( (m == gmt) || (p == rdmtx_currpiv( qrtree, k, m )) );
     if(m == qrtree->mt){
         id = (k * qrtree->mt) + p;
@@ -155,7 +155,7 @@ rdmtx_prevpiv(const libhqr_tree_t *qrtree, int k, int p, int m){
     libhqr_tile_args_t *args     = (libhqr_tile_args_t*)(qrtree->args);
     libhqr_tile_info_t *tileinfo = args->tileinfo;
     int gmt = qrtree->mt;
-    //myassert( m >= p && p >= k );
+
     myassert( m < gmt );
     myassert( m == p || p == rdmtx_currpiv( qrtree, k, m ) );
 
