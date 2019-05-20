@@ -29,8 +29,8 @@ libhqr_queue_tile_push( libhqr_queue_tile_t **queue_tile, int numero )
 {
     if (queue_tile != NULL)
     {
-        libhqr_queue_tile_t *p_l = NULL;
-        libhqr_queue_tile_t *p_p = NULL;
+        libhqr_queue_tile_t *p_l;
+        libhqr_queue_tile_t *p_p;
 
         assert( (*queue_tile) == NULL || (*queue_tile)->prev == NULL );
         p_l = *queue_tile;
@@ -71,8 +71,8 @@ libhqr_queue_tile_pop ( libhqr_queue_tile_t **queue_tile )
     int ret = -1;
     if (queue_tile != NULL)
     {
-        libhqr_queue_tile_t *p_l = NULL;
-        libhqr_queue_tile_t *p_p = NULL;
+        libhqr_queue_tile_t *p_l;
+        libhqr_queue_tile_t *p_p;
 
         p_l = *queue_tile;
         p_p = p_l->next;

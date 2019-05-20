@@ -156,13 +156,12 @@ hqr_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
 static int
 hqr_getm( const libhqr_tree_t *qrtree, int k, int i )
 {
-    int a = qrtree->a;
-    int p = qrtree->p;
-    int domino = qrtree->domino;
-
-    int pos1, j, pa = p * a;
+    int a        = qrtree->a;
+    int p        = qrtree->p;
+    int domino   = qrtree->domino;
+    int pa       = p * a;
     int nbextra1 = nbextra1_formula;
-    int nb23 = p + (domino ? k*(p-1) : nbextra1 );
+    int nb23     = p + (domino ? k*(p-1) : nbextra1 );
 
     /* Tile of type 2 or 3 or the 1 between the diagonal and the multiple after the diagonal */
     if ( i < nb23 ) {
@@ -170,7 +169,9 @@ hqr_getm( const libhqr_tree_t *qrtree, int k, int i )
     }
     /* Tile of type 1 */
     else {
-        j = i - nb23;
+        int j, pos1;
+
+        j  = i - nb23;
         pa = p * a;
         if ( domino ) {
             pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
@@ -196,7 +197,7 @@ hqr_geti( const libhqr_tree_t *qrtree, int k, int m )
     int domino = qrtree->domino;
     int lm = m;
 
-    int pos1, j, pa = p * a;
+    int pa = p * a;
     int nbextra1 = nbextra1_formula;
     int nb23 = p + ( domino ? k*(p-1) : nbextra1 );
     int end2 = p + ( domino ? k*p     : k + nbextra1 );
@@ -207,6 +208,8 @@ hqr_geti( const libhqr_tree_t *qrtree, int k, int m )
     }
     /* Tile of type 1 */
     else {
+        int pos1, j;
+
         if ( domino ) {
             pos1 = ( ( (p * (k+1)) + pa - 1 ) / pa ) * pa;
         }
@@ -266,7 +269,7 @@ static int
 hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
 {
     hqr_args_t *arg = (hqr_args_t*)(qrtree->args);
-    int tmp, tmpk;
+    int tmp;
     int lm, rank;
     int a = qrtree->a;
     int p = qrtree->p;
@@ -306,6 +309,8 @@ hqr_currpiv(const libhqr_tree_t *qrtree, int k, int m)
         }
     }
     else {
+        int tmpk;
+
         switch( hqr_gettype( qrtree, k, m ) )
         {
         case 0:
@@ -956,7 +961,6 @@ int
 libhqr_walk_stepk( const libhqr_tree_t *qrtree,
                    int k, int *tiles )
 {
-    int tsid = -1, ttid = -1;
     int p, pivot;
     int m = 0;
     libhqr_queue_tile_t *tt = libhqr_queue_tile_new();
@@ -969,6 +973,8 @@ libhqr_walk_stepk( const libhqr_tree_t *qrtree,
 
     while( tt )
     {
+        int tsid, ttid;
+
         /* Stack all elements killed on the way down */
         p = qrtree->prevpiv(qrtree, k, pivot, p);
         while( p != qrtree->mt ) {

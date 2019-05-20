@@ -285,8 +285,9 @@ static void
 drawsvg_lines_stepk( const libhqr_tree_t *qrtree, FILE *file,
                      int full, int k, int *tiles, int *step )
 {
-    int i, m, p, end;
+    int i;
     int imax = qrtree->mt - 1;
+
     if (!full) {
         imax -= k;
     }
@@ -295,10 +296,9 @@ drawsvg_lines_stepk( const libhqr_tree_t *qrtree, FILE *file,
     libhqr_walk_stepk( qrtree, k, tiles );
 
     for(i = 0; i < imax; i++){
-        m = tiles[i];
-        p = qrtree->currpiv(qrtree, k, m);
-
-        end = libhqr_imax( step[p], step[m] ) + 1;
+        int m = tiles[i];
+        int p = qrtree->currpiv(qrtree, k, m);
+        int end = libhqr_imax( step[p], step[m] ) + 1;
 
         /* Draw horizontal lines for rows p and m */
         drawsvg_lines_rowm( file, k, p, m, step[p], step[m], end );

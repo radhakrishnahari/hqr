@@ -332,7 +332,6 @@ libhqr_initmtx_tphqr( libhqr_tree_t         *qrtree,
         }
 
         assert( killer_index <= qrtree->mt );
-        /* assert( killer_index <= (low_mt*p) ); */
         args->nbgeqrf[k] = killer_index;
 
         /* Add the new element when performing a TT kernel */

@@ -73,7 +73,7 @@ hqr_high_binary_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start)
     myassert( start >= p && ( start == p || hqr_high_binary_currpiv( arg, k, start ) == p ) );
 
     if ( (start == p) && ( offset%2 == 0 ) ) {
-        int i, bit, tmp;
+        int i, bit;
         if ( offset == 0 ) {
             bit = (int)( log( (double)( libhqr_imin(arg->p, arg->ldd - k) ) ) / log( 2. ) );
         }
@@ -84,7 +84,7 @@ hqr_high_binary_prevpiv(const hqr_subpiv_t *arg, int k, int p, int start)
             }
         }
         for( i=bit; i>-1; i--){
-            tmp = offset | (1 << i);
+            int tmp = offset | (1 << i);
             if ( ( offset != tmp ) && ( tmp < arg->p ) && (tmp+k < arg->ldd) ) {
                 return tmp+k;
             }

@@ -144,7 +144,7 @@ svd_getm( const libhqr_tree_t *qrtree,
     int p = qrtree->p;
     int a = svd_geta(arg, k);
 
-    int pos1, j, pa = p * a;
+    int pa = p * a;
     int nbextra1 = nbextra1_formula;
     int nb23 = p + nbextra1;
 
@@ -154,9 +154,8 @@ svd_getm( const libhqr_tree_t *qrtree,
     }
     /* Tile of type 1 */
     else {
-        j = i - nb23;
-        pa = p * a;
-        pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
+        int j = i - nb23;
+        int pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
         return pos1 + (j/p) * pa + j%p;
     }
 }
@@ -175,9 +174,8 @@ svd_geti( const libhqr_tree_t *qrtree,
     int p = qrtree->p;
     int a = svd_geta(arg, k);
 
-    int pos1, j, pa = p * a;
+    int pa = p * a;
     int nbextra1 = nbextra1_formula;
-    int nb23 = p + nbextra1;
     int end2 = p + k + nbextra1;
 
     /* Tile of type 2 or 3 or the 1 between the diagonal and the multiple after the diagonal */
@@ -186,8 +184,9 @@ svd_geti( const libhqr_tree_t *qrtree,
     }
     /* Tile of type 1 */
     else {
-        pos1 = ( ( (p + k    ) + pa - 1 ) / pa ) * pa;
-        j = m - pos1;
+        int pos1 = ( ( (p + k) + pa - 1 ) / pa ) * pa;
+        int j    = m - pos1;
+        int nb23 = p + nbextra1;
         return nb23 + (j / pa) * p + j%pa;
     }
 }
@@ -362,7 +361,7 @@ static int svd_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
 
         /* no next of type 1, we reset start to search the next 2 */
         start = gmt;
-        lstart = ldd * a;
+        /* lstart = ldd * a; */
         libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_DISTTREE:

@@ -91,7 +91,7 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
 
     if ( domino )
     {
-        int j, k, height, start, end, firstk = 0;
+        int j, k, start, end, firstk = 0;
         int *nT, *nZ;
 
         arg->minMN =  libhqr_imin( minMN, mt*a );
@@ -108,8 +108,9 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
         k = 0;
         while ( (!( ( nT[minMN-1] == mt - ( (minMN - 1) / a ) ) &&
                     ( nZ[minMN-1]+1 == nT[minMN-1] ) ) )
-                && ( firstk < minMN ) ) {
-            height = (nT[k] - nZ[k]) / 2;
+                && ( firstk < minMN ) )
+        {
+            int height = (nT[k] - nZ[k]) / 2;
             if ( height == 0 ) {
                 while ( (firstk < minMN) &&
                         ( nT[firstk] == mt - ( firstk / a ) ) &&
@@ -148,7 +149,7 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
     }
     else
     {
-        int j, k, myrank, height, start, end, firstk = 0;
+        int j, k, myrank, height, start, end;
         int *nT2DO = (int*)malloc(minMN*sizeof(int));
         int *nT = (int*)malloc(minMN*sizeof(int));
         int *nZ = (int*)malloc(minMN*sizeof(int));
@@ -157,6 +158,7 @@ hqr_low_greedy_init(hqr_subpiv_t *arg, int minMN) {
         ipiv = arg->ipiv;
 
         for ( myrank=0; myrank<p; myrank++ ) {
+            int firstk;
             int lminMN = minMN;
 
             memset( nT2DO, 0, minMN*sizeof(int));
