@@ -121,20 +121,18 @@ main(int argc, char ** argv)
         }
     }
 
+    if ( check > 1 ) {
+        printf( "<DartMeasurement name=\"failures\" type=\"numeric/integer\"\n"
+                "                 encoding=\"none\" compression=\"none\">\n"
+                "%d\n"
+                "</DartMeasurement>\n",
+                ret );
+    }
     if ( ret == 0 ) {
         return EXIT_SUCCESS;
     }
     else {
-        if ( check > 1 ) {
-            printf( "<DartMeasurement name=\"failures\" type=\"numeric/integer\"\n"
-                    "                 encoding=\"none\" compression=\"none\">\n"
-                    "%d\n"
-                    "</DartMeasurement>\n",
-                    ret );
-        }
-        else {
-            printf( "%d tests failed !!!\n", ret  );
-        }
+        printf( "%d tests failed !!!\n", ret  );
         return EXIT_FAILURE;
     }
 }

@@ -35,19 +35,27 @@ main(int argc, char ** argv)
     matrix.mt    = MT;
     matrix.nt    = NT;
 
-    rc = libhqr_init_tphqr( &qrtree, LIBHQR_TSQR, NT, 0, &matrix, LIBHQR_FLAT_TREE, qr_a, qr_p );
+    rc = libhqr_init_tphqr( &qrtree, LIBHQR_TSQR, NT, NT-1, &matrix, LIBHQR_FLAT_TREE, qr_a, qr_p );
     if ( rc != 0 ) {
         return EXIT_FAILURE;
     }
     libhqr_print_svg( &qrtree, "tphqr.svg" );
     libhqr_finalize( &qrtree );
 
-    rc = libhqr_init_tshqr( &qrtree, 0, LIBHQR_TSQR, NT, 0, &matrix );
+    rc = libhqr_init_tshqr( &qrtree, 0, LIBHQR_TSQR, NT, NT-1, &matrix );
     if ( rc != 0 ) {
         return EXIT_FAILURE;
     }
-    libhqr_print_svg( &qrtree, "tshqr.svg" );
+    qrtree.facto = LIBHQR_QR;
+    libhqr_print_svg( &qrtree, "tshqr_flat.svg" );
     libhqr_finalize( &qrtree );
 
+    rc = libhqr_init_tshqr( &qrtree, 1, LIBHQR_TSQR, NT, NT-1, &matrix );
+    if ( rc != 0 ) {
+        return EXIT_FAILURE;
+    }
+    qrtree.facto = LIBHQR_QR;
+    libhqr_print_svg( &qrtree, "tshqr_rr.svg" );
+    libhqr_finalize( &qrtree );
     return EXIT_SUCCESS;
 }
