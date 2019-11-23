@@ -76,7 +76,7 @@ libhqr_initmtx_tshqr( libhqr_tree_t         *qrtree,
     args->tileinfo = malloc( qrtree->mt * qrtree->nt * sizeof( libhqr_tile_info_t ) );
     args->killers  = NULL;
     args->pivots   = malloc( qrtree->nt * sizeof( int ) );
-    args->nbgeqrf  = roundrobin ? malloc(1) : NULL;
+    args->nbgeqrf  = roundrobin ? malloc( sizeof(int) ) : NULL;
     tileinfo       = args->tileinfo;
     pivots         = args->pivots;
 

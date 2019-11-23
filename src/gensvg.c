@@ -272,9 +272,6 @@ drawsvg_lines_rowm( FILE *file, int k,
  *             The reduction tree structure
  * @param[in,out] file
  *             The opened file decriptor on which the data is written
- * @param[in] full
- *             Defines if all the rows are involved in the process (tpqrt
- *             kernels), or only the lower triangular (geqrt kernels)
  * @param[in] k
  *             The factorization step that defines the color.
  * @param[in,out] tiles
@@ -287,14 +284,10 @@ drawsvg_lines_rowm( FILE *file, int k,
  */
 static void
 drawsvg_lines_stepk( const libhqr_tree_t *qrtree, FILE *file,
-                     int full, int k, int *tiles, int *step )
+                     int k, int *tiles, int *step )
 {
     int i;
-    int imax = qrtree->mt - 1;
-
-    if (!full) {
-        imax -= k;
-    }
+    int imax;
 
     /* Get order for step k */
     imax = libhqr_walk_stepk( qrtree, k, tiles );
@@ -361,7 +354,6 @@ libhqr_print_svg( const libhqr_tree_t *qrtree,
     FILE *file;
     int  *tiles, *steps;
     int   k, i;
-    int   full = (qrtree->facto == LIBHQR_TSQR) || (qrtree->facto == LIBHQR_TSLQ);
     tiles = (int*)calloc( qrtree->mt, sizeof(int) );
     steps = (int*)calloc( qrtree->mt, sizeof(int) );
 
@@ -370,7 +362,7 @@ libhqr_print_svg( const libhqr_tree_t *qrtree,
     drawsvg_header(file);
     for (k = 0; k < qrtree->nt; k++) {
         /* Drawing the lines */
-        drawsvg_lines_stepk( qrtree, file, full, k, tiles, steps );
+        drawsvg_lines_stepk( qrtree, file, k, tiles, steps );
 
         /* Drawing the rectangles */
         for (i = 0; i < qrtree->mt; i++) {

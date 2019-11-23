@@ -950,6 +950,8 @@ libhqr_getfirst_pivot( const libhqr_tree_t *qrtree, int k )
  *         Array of size qrtree->mt that stores in the first entries the tiles
  *         to kill in the right order to walk through the tree.
  *         The last entry corresponds to the main pivot.
+ *
+ * @return The number of tiles used in the reduction tree.
  */
 int
 libhqr_walk_stepk( const libhqr_tree_t *qrtree,
