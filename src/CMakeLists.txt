@@ -1,8 +1,7 @@
 ###
 #
-#  @copyright 2017-2019 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+#  @copyright 2017-2020 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
 #                       Univ. Bordeaux. All rights reserved.
-#  @copyright 2020 Inria. All rights reserved.
 #
 #  @version 0.1.0
 #  @author Mathieu Faverge
@@ -18,6 +17,7 @@ set(HEADER_LIST
   ${HQR_SOURCE_DIR}/include/libhqr_internal.h
   ${HQR_SOURCE_DIR}/include/libhqr_queue.h
 )
+
 set(SOURCE_LIST
   # Low level tree functions
   low_flat.c
