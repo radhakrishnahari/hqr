@@ -59,8 +59,8 @@ hqr_sonar:
       - sonar.log
   script:
     - ./analysis.sh
-#  only:
-#    - master@solverstack/hqr
+  only:
+    - master@solverstack/hqr
 
 # pages:
 #   stage: deploy
