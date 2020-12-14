@@ -9,8 +9,6 @@
 #
 ###
 
-include_directories(${CMAKE_CURRENT_SOURCE_DIR})
-
 if ( BUILD_SUBPROJECT )
   set( HQR_INSTALL_DIR bin/hqr )
 else()
@@ -32,7 +30,7 @@ foreach (_file ${TESTINGS})
   get_filename_component(_name_we ${_file} NAME_WE)
   add_executable(${_name_we}
     ${_file} common.c)
-  target_link_libraries(${_name_we} hqr)
+  target_link_libraries(${_name_we} PRIVATE hqr)
 
   install(
     TARGETS ${_name_we}
