@@ -9,4 +9,4 @@ set_and_check(HQR_LIB_DIR "@PACKAGE_LIB_INSTALL_DIR@")
 check_required_components(HQR)
 
 # Add the targets file
-include("${CMAKE_CURRENT_LIST_DIR}/HQRTargets.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/hqrTargets.cmake")

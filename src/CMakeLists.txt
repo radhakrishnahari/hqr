@@ -69,7 +69,6 @@ endif()
 
 # Target export
 install(EXPORT hqrTargets
-        FILE HQRTargets.cmake
         NAMESPACE HQR::
         DESTINATION lib/cmake/hqr)
 
