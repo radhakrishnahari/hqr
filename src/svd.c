@@ -79,6 +79,7 @@
  */
 #include "libhqr_internal.h"
 #include <stdlib.h>
+#include <string.h>
 
 /*
  * Common functions

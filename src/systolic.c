@@ -16,6 +16,7 @@
  *
  */
 #include "libhqr_internal.h"
+#include <string.h>
 
 static int
 systolic_getnbgeqrf( const libhqr_tree_t *qrtree, int k )
