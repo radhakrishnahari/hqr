@@ -109,6 +109,7 @@ libhqr_initmtx_tphqr( libhqr_tree_t         *qrtree,
         p = libhqr_imax( p, 1 );
     }
 
+    memset( qrtree, 0, sizeof( libhqr_tree_t ) );
     libhqr_rdmtx_initfct( qrtree );
     qrtree->init       = LIBHQR_QRTREE_MTX;
     qrtree->facto      = trans;

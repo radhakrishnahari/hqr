@@ -784,6 +784,7 @@ libhqr_initfct_hqr( libhqr_tree_t *qrtree,
 
     minMN = libhqr_imin(A->mt, A->nt);
 
+    memset( qrtree, 0, sizeof( libhqr_tree_t ) );
     qrtree->domino     = domino;
     qrtree->getnbgeqrf = hqr_getnbgeqrf;
     qrtree->getm       = hqr_getm;

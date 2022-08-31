@@ -604,6 +604,7 @@ libhqr_initfct_svd( libhqr_tree_t *qrtree,
     p = libhqr_imax( p, 1 );
     minMN = libhqr_imin(A->mt, A->nt);
 
+    memset( qrtree, 0, sizeof( libhqr_tree_t ) );
     qrtree->getnbgeqrf = svd_getnbgeqrf;
     qrtree->getm       = svd_getm;
     qrtree->geti       = svd_geti;

@@ -392,6 +392,7 @@ libhqr_initfct_sys( libhqr_tree_t         *qrtree,
         return -5;
     }
 
+    memset( qrtree, 0, sizeof( libhqr_tree_t ) );
     qrtree->getnbgeqrf = systolic_getnbgeqrf;
     qrtree->getm       = systolic_getm;
     qrtree->geti       = systolic_geti;
@@ -405,9 +406,10 @@ libhqr_initfct_sys( libhqr_tree_t         *qrtree,
     qrtree->mt    = ( trans == LIBHQR_QR ) ? A->mt : A->nt;
     qrtree->nt    = libhqr_imin( A->mt, A->nt );
 
-    qrtree->a    = libhqr_imax( q, 1 );
-    qrtree->p    = libhqr_imax( p, 1 );
-    qrtree->args = NULL;
+    qrtree->a      = libhqr_imax( q, 1 );
+    qrtree->p      = libhqr_imax( p, 1 );
+    qrtree->domino = 0;
+    qrtree->args   = NULL;
 
     return 0;
 }
