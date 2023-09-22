@@ -143,9 +143,10 @@ hqr_test_windows:
 sonarqube:
   stage: analyze
   tags: ["docker", "large"]
-  extends: .only-master-mr
+  interruptible: true
   rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH || $CI_COMMIT_BRANCH =~ /^ci-.*$/
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME !~ /^notest-.*$/
       when: manual
       allow_failure: true
   dependencies: [hqr_build_linux,hqr_test_linux]
