@@ -1,6 +1,7 @@
 image: registry.gitlab.inria.fr/solverstack/docker/distrib
 
 stages:
+  - pre
   - build
   - test
   - analyze
@@ -20,6 +21,18 @@ before_script:
   interruptible: true
   rules:
     - if: ($CI_PIPELINE_SOURCE == "merge_request_event" && $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME !~ /^notest-.*$/)
+
+preliminary_checks:
+  stage: pre
+  tags: ["docker", "large"]
+  interruptible: true
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  parallel:
+    matrix:
+      - TEST: [rebase, draft, header]
+  script:
+    - .gitlab/check_ci.sh $TEST
 
 hqr_build_linux:
   stage: build
