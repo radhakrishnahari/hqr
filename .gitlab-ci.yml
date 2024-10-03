@@ -5,7 +5,6 @@ stages:
   - build
   - test
   - analyze
-  - validate
 
 before_script:
   - git config --global --add safe.directory $CI_PROJECT_DIR
@@ -160,6 +159,8 @@ sonarqube:
       when: manual
       allow_failure: true
   needs: [hqr_build_linux,hqr_test_linux]
+  variables:
+    GIT_DEPTH: "0"
   script:
     - ./.gitlab/analysis.sh
   artifacts:
@@ -172,15 +173,3 @@ sonarqube:
       - sonar-project.properties
       - sonar.log
     when: always
-
-validate:
-  stage: validate
-  tags: ["docker", "large"]
-  extends: .only-mr
-  needs: [sonarqube]
-  parallel:
-    matrix:
-      - METRIC: [BUG, COVERAGE]
-  script:
-    - ./.gitlab/validate.sh $METRIC
-  allow_failure: true
