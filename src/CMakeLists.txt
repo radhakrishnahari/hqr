@@ -9,6 +9,7 @@
 #  @date 2020-12-14
 #
 ###
+cmake_minimum_required(VERSION 3.20)
 
 # Note that headers are optional, and do not affect add_library, but they will not
 # show up in IDEs unless they are listed in add_library.
@@ -97,8 +98,12 @@ write_basic_package_version_file(HQRConfigVersion.cmake
                                  COMPATIBILITY AnyNewerVersion)
 
 # Install config files
-install(FILES ${CMAKE_CURRENT_BINARY_DIR}/HQRConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/HQRConfigVersion.cmake
-        DESTINATION ${LIB_INSTALL_DIR}/cmake/hqr)
+cmake_path(SET hqr_cmake_install_path NORMALIZE ${LIB_INSTALL_DIR}/cmake/hqr)
+
+install( FILES
+  ${CMAKE_CURRENT_BINARY_DIR}/HQRConfig.cmake
+  ${CMAKE_CURRENT_BINARY_DIR}/HQRConfigVersion.cmake
+  DESTINATION ${hqr_cmake_install_path} )
 
 # Config files (pkg_config, hqr_env.sh)
 generate_hqr_pkgconfig_file()
