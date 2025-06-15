@@ -437,7 +437,7 @@ hqr_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
     next_2:
         /* no next of type 1, we reset start to search the next 2 */
         start = gmt;
-        lstart = arg->llvl->ldd * a;
+        //lstart = arg->llvl->ldd * a;  /* Commented to silent SonarQube */
         libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_DOMINO:
@@ -534,7 +534,7 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
         }
 
         start = pivot;
-        lstart = pivot / p;
+        //lstart = pivot / p;  /* Commented to silent SonarQube */
         libhqr_attr_fallthrough;
 
     case LIBHQR_KILLED_BY_DOMINO:
@@ -552,7 +552,7 @@ hqr_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
             }
         }
 
-        start = pivot;
+        //start = pivot;  /* Commented to silent SonarQube */
         lstart = pivot / p;
         libhqr_attr_fallthrough;
 

@@ -342,7 +342,7 @@ static int svd_nextpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
         {
             return nextp;
         }
-        start = gmt;
+        //start = gmt;  /* Commented to silent SonarQube */
         lstart = ldd * a;
         libhqr_attr_fallthrough;
 
@@ -444,7 +444,7 @@ svd_prevpiv(const libhqr_tree_t *qrtree, int k, int pivot, int start)
             }
         }
 
-        start = pivot;
+        //start = pivot; /* Commented to silent SonarQube */
         lstart = pivot / p;
         libhqr_attr_fallthrough;
 

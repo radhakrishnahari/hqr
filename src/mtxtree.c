@@ -210,6 +210,7 @@ libhqr_fct_to_mtx( const libhqr_tree_t *in, libhqr_tree_t *out )
     minMN = libhqr_imin( in->mt, in->nt );
 
     /* Copy the input tree to the output one */
+    assert( out != NULL );
     memcpy( out, in, sizeof(libhqr_tree_t) );
 
     /* Switch to matrix storage format and functions */
