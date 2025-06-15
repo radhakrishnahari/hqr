@@ -1,5 +1,16 @@
 #!/usr/bin/env bash
-
+###
+#
+#  @file check_ci.sh
+#  @copyright 2023-2025 Bordeaux INP, CNRS (LaBRI UMR 5800), Inria,
+#                       Univ. Bordeaux. All rights reserved.
+#
+#  @version 1.2.2
+#  @author Mathieu Faverge
+#  @author Florent Pruvost
+#  @date 2023-11-30
+#
+###
 success=1
 
 check_rebase()
@@ -54,9 +65,9 @@ check_draft()
 check_header()
 {
     echo " Checking file headers: "
-    SCRIPTDIR=$(dirname $0)
+    TOOLSDIR=$(dirname $0)
 
-    $SCRIPTDIR/check_header.sh
+    $TOOLSDIR/check_header.sh
     rc=$?
     if [ $rc -eq 0 ]
     then
