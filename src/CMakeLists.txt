@@ -98,7 +98,7 @@ write_basic_package_version_file(HQRConfigVersion.cmake
 
 # Install config files
 install(FILES ${CMAKE_CURRENT_BINARY_DIR}/HQRConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/HQRConfigVersion.cmake
-        DESTINATION ${LIB_INSTALL_DIR}/cmake/hqr)
+        DESTINATION lib/cmake/hqr)
 
 # Config files (pkg_config, hqr_env.sh)
 generate_hqr_pkgconfig_file()
