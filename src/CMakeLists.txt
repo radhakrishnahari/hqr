@@ -83,25 +83,22 @@ install(TARGETS hqr
         LIBRARY DESTINATION lib)
 
 # see https://cmake.org/cmake/help/latest/module/CMakePackageConfigHelpers.html
-include(GNUInstallDirs)
-set(BIN_INSTALL_DIR ${CMAKE_INSTALL_BINDIR}     CACHE PATH "Location of binary files" )
-set(INC_INSTALL_DIR ${CMAKE_INSTALL_INCLUDEDIR} CACHE PATH "Location of header files" )
-set(LIB_INSTALL_DIR ${CMAKE_INSTALL_LIBDIR}     CACHE PATH "Location of library files" )
+set(BIN_INSTALL_DIR "bin/"     CACHE PATH "Location of binary files" )
+set(INC_INSTALL_DIR "include/" CACHE PATH "Location of header files" )
+set(LIB_INSTALL_DIR "lib/"     CACHE PATH "Location of library files" )
 
 include(CMakePackageConfigHelpers)
 configure_package_config_file(HQRConfig.cmake.in
                               ${CMAKE_CURRENT_BINARY_DIR}/HQRConfig.cmake
-                              INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/hqr
+                              INSTALL_DESTINATION ${LIB_INSTALL_DIR}/cmake/hqr
                               PATH_VARS BIN_INSTALL_DIR INC_INSTALL_DIR LIB_INSTALL_DIR)
 write_basic_package_version_file(HQRConfigVersion.cmake
                                  VERSION ${HQR_VERSION}
                                  COMPATIBILITY AnyNewerVersion)
 
 # Install config files
-install(FILES
-  ${CMAKE_CURRENT_BINARY_DIR}/HQRConfig.cmake
-  ${CMAKE_CURRENT_BINARY_DIR}/HQRConfigVersion.cmake
-  DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/hqr)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/HQRConfig.cmake ${CMAKE_CURRENT_BINARY_DIR}/HQRConfigVersion.cmake
+        DESTINATION ${LIB_INSTALL_DIR}/cmake/hqr)
 
 # Config files (pkg_config, hqr_env.sh)
 generate_hqr_pkgconfig_file()
